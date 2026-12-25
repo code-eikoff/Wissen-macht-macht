@@ -16,6 +16,7 @@ var SETS=[
  ["zoom","Tiere und Dinge langsam aufzoomen",0,[[0,"Nein, gleich ganz zeigen"],[1,"Ja"]]],
  ["vid","Beim Klickschätzer","play",[["play","Video abspielen"],["pic","Nur Vorschaubild"]]],
  ["go","Weiter nach der Auflösung","all",[["all","Alle bereit"],["half","Mehrheit bereit"],[8,"Nach 8 s"],[15,"Nach 15 s"]]],
+ ["mod","Spielleiter","auto",[["auto","Mit Stimme"],["handy","Stimme am Handy"],["text","Nur Text"],["aus","Aus"]]],
  ["snd","Geräusche",1,[[1,"An"],[0,"Aus"]]],
  ["gone","Handy gilt als weg nach",60,[[30,"30 s"],[60,"1 min"],[180,"3 min"]]]
 ];
@@ -44,12 +45,18 @@ function done(p){
  if(g==="door")return(G.t&&G.t!==p.id)||p.v!=null;
  return g==="load"||g==="intro"?false:p.v!=null; // ask, write, pick
 }
-function limit(){return{door:15,intro:2.6,ask:G.f?(G.Q&&G.Q.t==="c"&&!(G.Q.m&&G.Q.m.k==="ton")?18:30):G.Q&&G.Q.t!=="c"?Math.max(30,S.sec):S.sec,write:S.wt,pick:Math.max(30,S.sec)}[G.p]||0}
-function begin(p){clearTimeout(autoT);G.p=p;G.s++;G.at=Date.now();P.forEach(function(x){x.rdy="";if(p!=="load"&&p!=="reveal")x.v=null});endsAt=Date.now()+limit()*1000;sync()}
+function limit(){return{door:15,intro:S.mod==="auto"||S.mod==="handy"?4:2.8,ask:G.f?(G.Q&&G.Q.t==="c"&&!(G.Q.m&&G.Q.m.k==="ton")?18:30):G.Q&&G.Q.t!=="c"?Math.max(30,S.sec):S.sec,write:S.wt,pick:Math.max(30,S.sec)}[G.p]||0}
+function begin(p){clearTimeout(autoT);G.p=p;G.s++;G.at=Date.now();P.forEach(function(x){x.rdy="";if(p!=="load"&&p!=="reveal")x.v=null});endsAt=Date.now()+limit()*1000;ansage();sync()}
+function sprecher(){return S.mod==="aus"||S.mod==="text"?S.mod:S.mod==="auto"&&Moderator.kann()?"tv":"handy"} // wer spricht: tv = das leitende Gerät
+function ansage(){
+ if(S.mod==="aus"||G.p==="load")return;if(G.p==="lobby"){G.sa=null;return}
+ var neu="",l=P.slice().sort(function(a,b){return b.pts-a.pts});if(G.p==="reveal"&&!G.f&&l.length>1&&l[0].pts>l[1].pts){if(G.vorn&&G.vorn!==l[0].id)neu=l[0].name;G.vorn=l[0].id}
+ var t=Moderator.text(state(),neu);G.sa=t?[Date.now(),t[0],t[1]]:null;
+}
 // ---------- Ablauf ----------
 function start(){
  if(!all().length||!all().every(function(p){return p.rdy===tok()}))return;
- G.f=0;G.r=0;G.old=[];G.c=0;P.forEach(function(p){p.pts=0;p.st=0;p.turn=0;p.z={ok:0,fast:0,trick:0}});nextRound();
+ G.f=0;G.r=0;G.old=[];G.c=0;G.vorn="";P.forEach(function(p){p.pts=0;p.st=0;p.turn=0;p.z={ok:0,fast:0,trick:0}});nextRound();
 }
 function doors(){ // drei Karten mit verschiedenen Spielarten, möglichst nichts doppelt
  var T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0});
@@ -133,7 +140,7 @@ function reveal(){
  var F=A.filter(function(p){return res[p.id].ok}).sort(function(a,b){return a.t-b.t});if(F[0]&&q.t==="c"){F[0].z.fast++;res[F[0].id].f=1}
  P.forEach(function(p){if(res[p.id].ok)p.z.ok++});
  G.res=res;begin("reveal");
- if(G.f)auto(5200);else if(typeof S.go==="number")auto(S.go*1000);
+ if(G.f)auto(S.mod==="auto"||S.mod==="handy"?6800:5200);else if(typeof S.go==="number")auto(S.go*1000);
 }
 function auto(ms){var k=tok();autoT=setTimeout(function(){if(on&&tok()===k)forward()},ms)}
 function forward(){
@@ -168,6 +175,7 @@ function state(){
  var g=G.p,o={p:g,k:tok(),r:G.r,n:G.n,cn:G.top||G.f?count():1,f:S,c:chef(),nt:G.nt,h:own?1:0,pl:P.map(function(p){return[p.id,p.name,p.fig,p.pts,here(p)?1:0,done(p)?1:0,0,p.st||0]})};
  if(limit())o.e=Math.max(0,Math.round((endsAt-Date.now())/100)/10),o.lim=limit();
  if(g==="door"){o.d=G.doors;o.t=G.t;o.v=G.doors.map(function(x,i){return P.filter(function(p){return p.v===i}).map(function(p){return p.id})})}
+ o.sw=sprecher();if(G.sa&&o.sw!=="aus")o.sa=G.sa;
  if(G.top)o.top=G.top;if(G.f)o.fi=1;
  if(G.Q&&/ask|write|pick|reveal/.test(g)){
   o.q=pubQ(G.Q);
@@ -208,7 +216,7 @@ function msg(m){
    if(P.length>=MAXP){P=P.filter(function(x){return here(x)||G.p!=="lobby"})}
    if(P.length>=MAXP||(out[id]&&!m.x))return sync();delete out[id];
    var h=all(),mid=G.p!=="lobby"&&h.length;
-   p={id:id,name:n,fig:free(f,id)?f:anyFig(),pts:mid?Math.min.apply(null,h.map(function(x){return x.pts})):0,st:mid?Math.min.apply(null,h.map(function(x){return x.st||0})):0,turn:G.c,v:null,rdy:"",t:0,seen:0,z:{ok:0,fast:0,trick:0}};P.push(p);
+   p={id:id,name:n,fig:free(f,id)?f:anyFig(),pts:mid?Math.min.apply(null,h.map(function(x){return x.pts})):0,st:mid?Math.min.apply(null,h.map(function(x){return x.st||0})):0,turn:G.c,v:null,rdy:"",t:0,seen:0,z:{ok:0,fast:0,trick:0}};P.push(p);if(G.p==="lobby"&&S.mod!=="aus"){var gr=Moderator.gruss(n,p.fig);G.sa=[Date.now(),gr[0],gr[1]]}
   }
   p.name=n;
  }
