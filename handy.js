@@ -31,19 +31,19 @@ $("jform").onsubmit=function(e){
 };
 function enter(){
  joined=true;A.awake();A.screen("phone");$("pmain").textContent="";fill($("pmain"),[el("p","gross","Verbindung wird aufgebaut …")]);head();
- if(solo){A.unlock();Spiel.lead({own:my,view:draw,arm:A.arm,stop:A.halt,qr:function(){A.drawQR();if(O)draw(O)}});send("join",{n:me.n,l:me.f,x:1});return}
+ if(solo){A.unlock();Spiel.lead({own:my,view:draw,arm:A.arm,stop:A.halt,qr:function(){A.drawQR();if(O)draw(O)},emo:A.ruf});send("join",{n:me.n,l:me.f,x:1});return}
  dial();
 }
 function dial(){
  var n="AB".indexOf(code.charAt(0));
- vault(code).then(function(v){link=connect(Spiel.BROKERS[n],v.k,v.t+"alle",function(){B=v;send("join",{n:me.n,l:me.f,x:heard?0:1})},function(o){heard=Date.now();if(o&&o.pl)draw(o)},function(){B=null;setTimeout(dial,1500)})});
+ vault(code).then(function(v){link=connect(Spiel.BROKERS[n],v.k,v.t+"alle",function(){B=v;send("join",{n:me.n,l:me.f,x:heard?0:1})},function(o){heard=Date.now();if(o&&o.pl)draw(o);else if(o&&o.emo&&O&&O.h)A.ruf(o.emo[0],o.emo[1])},function(){B=null;setTimeout(dial,1500)})});
 }
 setInterval(function(){
  if(!joined)return;send("hi");
  if(!solo&&heard&&Date.now()-heard>14000)$("pnet").textContent="Keine Verbindung zum Fernseher. Es wird weiter versucht …";else $("pnet").textContent="";
  if(!solo&&!heard&&Date.now()-t0>12000)fill($("pmain"),[el("p","gross","Der Fernseher antwortet nicht. Ist das Spiel dort geöffnet und stimmt der Code?"),btn("","Code neu eingeben",function(){location.search="?c="})]);
 },4000);
-var t0=Date.now();
+var t0=Date.now(),lachen={};
 setInterval(function(){if(pend&&O&&pend.k===O.k&&Date.now()-pend.at>1600){var p=mine(O);if(p&&!p[5]){pend.at=Date.now();send("v",{k:O.k,v:pend.v})}}},800);
 window.addEventListener("pagehide",function(){if(O&&O.p==="lobby"&&!solo)send("bye")});
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&joined)send("join",{n:me.n,l:me.f})});
@@ -61,7 +61,15 @@ function draw(o){
  if($("phone").hidden)A.screen("phone");
  var m=$("pmain"),f={lobby:lobby,door:door,intro:intro,load:load,ask:frage,write:write,pick:vote,reveal:reveal,fin:finale,end:ende}[o.p];if(f)f(o,p,m,fresh);
  A.rede(o,solo?o.sw==="tv"||o.sw==="handy":o.sw==="handy"&&o.c===my);
+ rufleiste(o,p,m);
  var al=m.querySelector(".spruch");if(al)m.removeChild(al);if(o.h&&!/lobby|ask|load/.test(o.p)){var sp=A.spruch(o);if(sp)m.insertBefore(sp,m.firstChild)} // ohne Fernseher steht der Herold am Handy
+}
+// Reaktionen auf den Fernseher werfen: nach dem Antworten, bei der Auflösung und dazwischen
+function rufleiste(o,p,m){
+ var an=o.f.meme&&(/lobby|reveal|end|fin/.test(o.p)||/door|ask|write|pick/.test(o.p)&&p[5]),r=m.querySelector(".rufe");
+ if(!an){if(r)m.removeChild(r);return}
+ if(!r){r=box("rufe",Meme.RUFE.map(function(t,i){var b=btn("r"+i,t,function(){send("emo",{v:i});b.disabled=true;setTimeout(function(){b.disabled=false},1500)});return b}));r.setAttribute("aria-label","Reaktion schicken")}
+ if(m.lastChild!==r)m.appendChild(r);
 }
 function readyBtn(o,p,t){return btn("big"+(p[5]?" on":" go"),p[5]?"Bereit. Warte auf die anderen":t,function(){send("rdy",{k:o.k,v:p[5]?0:1})})}
 function rest(o){var l=A.missing(o).filter(function(p){return p[0]!==my});return el("p","leise",l.length?"Es fehlt noch: "+A.names(l):"")}
@@ -82,7 +90,7 @@ function door(o,p,m){
  var t=A.who(o,o.t);fill(m,[el("h2","",dran?o.t?"Du ziehst das Thema":"Welches Thema?":(t?t[1]:"")+" zieht das Thema"),box("doors",o.d.map(function(k,i){var b=btn("cbtn"+(i===mv?" on":""),"",function(){if(dran){put(i);draw(O)}});b.disabled=!dran;b.appendChild(A.karte(k,o,i));return b})),chief(o,"Jetzt auslosen")]);
 }
 function intro(o,p,m){var t=thema(o.top);m.className="mid";fill(m,[A.zeichen(o.top),el("h2","",t[1]),el("p","leise",TYPEN[typ(o.top)][1])])}
-function load(o,p,m){m.className="mid";fill(m,[el("p","gross","Gleich geht's los …")])}
+function load(o,p,m){m.className="mid";fill(m,[el("p","gross",o.f.meme?Meme.laden():"Gleich geht's los …")])}
 function kopfzeile(o){var m=o.q.m;return[o.h&&m?A.media(m,false,o):null,!o.h&&m?el("p","leise",{vid:"Das Video läuft auf dem Fernseher.",img:"Das Bild ist auf dem Fernseher zu sehen.",flag:"Die Flagge ist auf dem Fernseher zu sehen.",form:"Der Umriss ist auf dem Fernseher zu sehen.",ton:"Der Song läuft auf dem Fernseher."}[m.k]):null,o.nt?el("p","leise",o.nt):null,el("h2",o.q.q.length>70?"lang":"",o.q.q)]}
 function frage(o,p,m,fresh){
  m.className="";var q=o.q,f=q.t;
@@ -146,7 +154,9 @@ function reveal(o,p,m,fresh){
  if(q.t==="n"&&r.a!=null)why.push("Dein Tipp war "+zahl(r.a,q)+"."+(r.b?" Du warst am nächsten dran: 200 extra!":""));if(q.t==="o"&&r.a!=null)why.push(r.n===4?"Alles an der richtigen Stelle.":r.n+" von 4 an der richtigen Stelle.");
  if(r.f&&!o.fi)why.push("Du warst zuerst richtig.");
  if(r.tr)why.push(r.tr===1?"Einer ist auf dich hereingefallen.":r.tr+" sind auf dich hereingefallen.");if(r.no)why.push("Du kanntest die echte Erklärung.");
+ if(o.f.meme){if(!lachen[o.k])lachen[o.k]=Meme.ich(r,q);why.unshift(lachen[o.k])}
  if(why.length)L.push(el("p","",why.join(" ")));
+ if(o.me&&o.me.t)L.push(A.memeKarte(o));
  L.push(box("panel",[el("small","",q.q),el("b","gross",q.t==="c"?q.a[o.y]:q.t==="n"?zahl(o.v,q):q.t==="x"?(o.l.filter(function(x){return x[3]})[0]||[""])[0]:o.y.map(function(i){return q.a[i]}).join(", ")),o.i?el("p","",o.i):null]));
  if(!(o.fi||typeof o.f.go==="number")){L.push(readyBtn(o,p,o.la===2&&!o.f.fin?"Zur Siegerehrung":"Bereit für die nächste"));L.push(rest(o));if(p[5])L.push(chief(o))}
  if(o.h){if(q.m)L.push(A.media(q.m,true,o));L.push(box("klein-l",A.loesung(o)));if(o.cr)L.push(el("p","zusatz",A.zusatz(o)))}

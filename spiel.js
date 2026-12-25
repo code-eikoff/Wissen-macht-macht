@@ -18,6 +18,7 @@ var SETS=[
  ["go","Weiter nach der Auflösung","all",[["all","Alle bereit"],["half","Mehrheit bereit"],[8,"Nach 8 s"],[15,"Nach 15 s"]]],
  ["mod","Spielleiter","auto",[["auto","Mit Stimme"],["handy","Stimme am Handy"],["text","Nur Text"],["aus","Aus"]]],
  ["snd","Geräusche",1,[[1,"An"],[0,"Aus"]]],
+ ["meme","Memes und Sticker",1,[[1,"An"],[0,"Aus"]]],
  ["gone","Handy gilt als weg nach",60,[[30,"30 s"],[60,"1 min"],[180,"3 min"]]]
 ];
 function cleanSet(o){ // nur bekannte Werte übernehmen, sonst Standard
@@ -32,7 +33,7 @@ function pretty(s,n){s=tidy(s,n||400).replace(/[.\s]+$/,"");return s.charAt(0).t
 function hash(s){var a=2166136261,b=5381;for(var i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619)>>>0;b=(Math.imul(b,33)^s.charCodeAt(i))>>>0}return a.toString(36)+b.toString(36)}
 var Spiel=(function(){
 var BROKERS=window.WMM_BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"]; // 1. Zeichen des Codes: A oder B
-var on=false,own="",view=null,arm=null,stop=null,qr=null,link=null,box=null,code="",S=cleanSet(store("wmm_set")),P=[],G=null,out={},endsAt=0,syncT=0,next=null,gen=0,autoT=0;
+var on=false,own="",emo=null,view=null,arm=null,stop=null,qr=null,link=null,box=null,code="",S=cleanSet(store("wmm_set")),P=[],G=null,out={},endsAt=0,syncT=0,next=null,gen=0,autoT=0;
 function blank(){G={p:"lobby",s:0,r:0,n:0,id:Math.random().toString(36).slice(2,8),t:"",c:0,doors:[],top:"",old:[],Q:null,nt:"",f:0,res:{},lv:0}}
 function here(p){return p.id===own||Date.now()-p.seen<S.gone*1000}
 function all(){return P.filter(here)}
@@ -56,7 +57,7 @@ function ansage(){
 // ---------- Ablauf ----------
 function start(){
  if(!all().length||!all().every(function(p){return p.rdy===tok()}))return;
- G.f=0;G.r=0;G.old=[];G.c=0;G.vorn="";P.forEach(function(p){p.pts=0;p.st=0;p.turn=0;p.z={ok:0,fast:0,trick:0}});nextRound();
+ G.f=0;G.r=0;G.old=[];G.c=0;G.vorn="";G.mom={};G.blitzR=-9;P.forEach(function(p){p.lauf=0;p.pts=0;p.st=0;p.turn=0;p.z={ok:0,fast:0,trick:0}});nextRound();
 }
 function doors(){ // drei Karten mit verschiedenen Spielarten, möglichst nichts doppelt
  var T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0});
@@ -73,7 +74,7 @@ function doors(){ // drei Karten mit verschiedenen Spielarten, möglichst nichts
 function nextRound(){
  if(!all().length)return lobby();
  if(G.r>=S.rn)return S.fin&&all().length?finale():finish();
- G.r++;G.n=0;G.nt="";G.Q=null;G.top="";G.doors=doors();
+ G.r++;G.n=0;G.nt="";G.Q=null;G.top="";G.doors=doors();G.me=Meme.runde(G,all(),S.rn);
  if(S.wahl==="los"||G.doors.length<2){topic(pick(G.doors));return}
  G.t="";if(S.wahl==="rum"){var h=all().sort(function(a,b){return a.turn-b.turn||P.indexOf(a)-P.indexOf(b)})[0];h.turn=++G.c;G.t=h.id}
  begin("door");
@@ -139,7 +140,7 @@ function reveal(){
  }
  var F=A.filter(function(p){return res[p.id].ok}).sort(function(a,b){return a.t-b.t});if(F[0]&&q.t==="c"){F[0].z.fast++;res[F[0].id].f=1}
  P.forEach(function(p){if(res[p.id].ok)p.z.ok++});
- G.res=res;begin("reveal");
+ G.res=res;G.me=Meme.aufloesung(G,P,res,q);begin("reveal");
  if(G.f)auto(S.mod==="auto"||S.mod==="handy"?6800:5200);else if(typeof S.go==="number")auto(S.go*1000);
 }
 function auto(ms){var k=tok();autoT=setTimeout(function(){if(on&&tok()===k)forward()},ms)}
@@ -163,7 +164,7 @@ function toPick(){
 // ---------- Finale ----------
 function finale(){
  G.f=1;G.n=0;G.top="";G.t="";G.nt="";var h=all(),a=Math.min.apply(null,h.map(function(p){return p.pts})),b=Math.max.apply(null,h.map(function(p){return p.pts}));
- P.forEach(function(p){p.st=b>a?Math.max(0,Math.round(S.fin*.4*(p.pts-a)/(b-a))):0});load();begin("fin");
+ P.forEach(function(p){p.st=b>a?Math.max(0,Math.round(S.fin*.4*(p.pts-a)/(b-a))):0});load();G.me=Meme.finale();begin("fin");
 }
 function finish(){
  if(stop)stop();P.sort(function(a,b){return(S.fin?b.st-a.st:0)||b.pts-a.pts});var a=P[0];
@@ -189,7 +190,8 @@ function state(){
   if(g==="pick"){o.l=G.l.map(function(x){return x.t});o.no=G.no;o.by=G.l.map(function(x){return x.by})}
   if(g==="reveal"){o.res=G.res;o.y=G.Q.y;o.v=G.Q.v;o.i=G.Q.i||"";o.dd=G.Q.d||null;if(G.Q.m){o.cr=G.Q.m.c||"";if(G.Q.m.k==="ton"){o.q.m.art=G.Q.m.art;o.q.m.l=G.Q.m.l}}if(G.Q.t==="x"){o.l=G.l.map(function(x){return[x.t,x.by,x.v,x.y?1:0]});o.no=G.no}o.la=lastOf()}
  }
- if(g==="end")o.aw=awards();
+ if(g==="end"){o.aw=awards();if(S.meme)o.mo=Meme.rueckblick(G)}
+ if(S.meme&&G.me&&(g==="reveal"||g==="door"&&G.r>1||g==="fin"))o.me=G.me;
  return o;
 }
 function awards(){
@@ -229,6 +231,9 @@ function msg(m){
  }
  if(!p)return sync();
  p.seen=Date.now();
+ if(m.c==="emo"){ // Reaktion vom Handy: geht sofort weiter, ohne den Spielstand neu zu zeichnen
+  var v=m.v|0;if(!S.meme||!Meme.RUFE[v]||Date.now()-(p.emo||0)<1400)return;p.emo=Date.now();
+  if(link&&box)link.send(box.t+"alle",{emo:[id,v]});if(emo)emo(id,v);return}
  if(m.c==="bye"&&id!==own){kick(id);delete out[id];return}
  var g=G.p,cur=m.k===tok();
  if(m.c==="fig"&&g==="lobby"&&FIGUREN[m.v|0]&&free(m.v|0,id))p.fig=m.v|0;
@@ -279,7 +284,7 @@ return{
  again:function(){lobby()},skip:function(){if(G.p==="ask"&&!G.f){P.forEach(function(p){p.v=null});load();G.n--;ask()}},
  set:function(){return S},code:function(){return code},on:function(){return on},song:function(){return G&&G.Q&&G.Q.m},
  // o: own = eigene Kennung ohne Fernseher, view = zeichnen, arm = Bild/Ton bereitstellen, stop = Medien anhalten, qr = Code anzeigen
- lead:function(o){own=o.own||"";view=o.view;arm=o.arm;stop=o.stop;qr=o.qr;on=true;if(!G)restore();open(code?"AB".indexOf(code.charAt(0)):0);sync();Quellen.warm()},
+ lead:function(o){own=o.own||"";emo=o.emo;view=o.view;arm=o.arm;stop=o.stop;qr=o.qr;on=true;if(!G)restore();open(code?"AB".indexOf(code.charAt(0)):0);sync();Quellen.warm()},
  close:function(){on=false;if(stop)stop();G=null;P=[];if(link)link.close();link=box=null}
 };
 })();
