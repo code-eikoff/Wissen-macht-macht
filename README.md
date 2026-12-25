@@ -16,6 +16,10 @@ Ohne Fernseher geht es auch: „Ohne Fernseher spielen“ macht das erste Handy 
 
 Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es zu langsam, schaltet das Spiel von selbst auf das einfache Bild um. Von Hand geht das unter Einstellungen, „Bild am Fernseher“.
 
+## Siege des Abends
+
+Wer eine Partie gewinnt, trägt den Rest des Abends eine kleine Krone neben dem Namen. Nach zwölf Stunden Pause beginnt ein neuer Abend. Löschen geht in den Einstellungen.
+
 ## Spielleiter
 
 Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Er benutzt die im Gerät eingebaute deutsche Stimme. Hat der Fernseher keine, spricht das Handy, das die Runde leitet. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
@@ -35,7 +39,7 @@ Grün ist der Raum, Elfenbein der Inhalt, Messing alles, was man bedient oder wa
 
 ## Dateien
 
-- `fragen1.js`, `fragen2.js`: Wissensfragen, eine Zeile je Frage. Neue Fragen einfach ergänzen, die Schreibweise steht oben in `fragen1.js`
+- `fragen1.js`, `fragen2.js`, `fragen3.js`: Wissensfragen, eine Zeile je Frage. Neue Fragen einfach ergänzen, die Schreibweise steht oben in `fragen1.js`
 - `zahlen.js`: Schätzfragen und Reihenfolgen
 - `bilder.js`: Bilderrätsel (Gemälde von über 80 Malerinnen und Malern aus vier Epochen, Orte, Tiere, Dinge), `laender.js`: Flaggen, Hauptstädte, Umrisse
 - `songs.js`, `songs2.js`: Songliste aus Ohrwurm, `woerter.js`, `woerter2.js`: Fremdwörter aus Wortschwindel
