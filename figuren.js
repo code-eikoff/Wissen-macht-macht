@@ -98,4 +98,6 @@ var F=[
 ];
 return F.map(function(f){return{id:f[0],n:f[1],c:f[2],t:f[3],s:f[4]}});
 })();
-function figurSVG(i){return'<svg viewBox="0 0 200 206" aria-hidden="true" focusable="false">'+FIGUREN[i].s+'</svg>'}
+var HEROLD=24; // Der Spielleiter ist die Figur hinter den 24 wählbaren
+var HEROLD_BILD='<g stroke="#25061a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M22 206q4-60 60-64h36q56 4 60 64z" fill="#6a3fd0"/><path d="M52 146q8-14 22-6 10-12 26-2 16-10 26 2 14-8 22 6-6 20-24 12-10 14-24 4-14 10-24-4-18 8-24-12z" fill="#fff"/><circle cx="100" cy="92" r="46" fill="#ffd2b3"/><path d="M46 66q-6-34 54-38 60 4 54 38-54-18-108 0z" fill="#e8274b"/><path d="M136 36q30-34 44-20 4 18-34 28z" fill="#fff"/><path d="M100 108q-12-10-26-2-10 6-18-6 2 20 22 20 14 0 22-8 8 8 22 8 20 0 22-20-8 12-18 6-14-8-26 2z" fill="#7a4a1c"/></g><g fill="#25061a"><circle cx="82" cy="86" r="7"/><circle cx="118" cy="86" r="7"/></g>';
+function figurSVG(i){return'<svg viewBox="0 0 200 206" aria-hidden="true" focusable="false">'+(FIGUREN[i]?FIGUREN[i].s:HEROLD_BILD)+'</svg>'}

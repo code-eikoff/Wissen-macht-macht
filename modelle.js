@@ -1,4 +1,4 @@
-// Die 24 Figuren als 3D-Modelle. Alles entsteht aus einfachen Körpern, jede Figur wird zu wenigen Netzen verschmolzen,
+// Die 24 Figuren und der Herold als 3D-Modelle. Alles entsteht aus einfachen Körpern, jede Figur wird zu wenigen Netzen verschmolzen,
 // damit auch ein Fernseher zehn Stück gleichzeitig schafft. Maß: etwa 2 breit und 2,6 hoch, Füße bei y = 0, Blick nach +z.
 var Modelle=(function(){
 "use strict";
@@ -184,7 +184,16 @@ function(b){ // Quietsche-Herzogin Enta
 function(b){ // Faultier-Fürst Fauli
  b.L([[.02,0],[.84,0],[.86,.3],[.72,.78],[.44,1],[.02,1.04]],0x5b8fd6).E([[-.2,0],[.2,0],[.07,.7],[-.07,.7]],.06,W,0,.12,.72,{rx:-.3,o:.5}).S(0,1.5,0,.62,.55,.52,0x9a7a5c).S(0,1.44,.2,.48,.4,.38,0xf0dcc0,{o:.6}).S(-.23,1.5,.5,.17,.12,.09,0x5f4632,{rz:.35,o:0}).S(.23,1.5,.5,.17,.12,.09,0x5f4632,{rz:-.35,o:0}).S(0,1.38,.6,.09,.065,.05,INK,{o:0});
  b.in("n");[-.22,.22].forEach(function(x){b.S(x,1.5,.57,.085,.05,.05,W,{o:.3}).S(x,1.485,.62,.04,.03,.02,INK,{o:0,s:7})});b.R(bogen(0,1.24,.58,.34,-.06),.025,INK,{o:0}).in("j");[-.22,.22].forEach(function(x){b.R(bogen(x,1.48,.6,.18,.09),.025,W,{o:0})});b.S(0,1.23,.56,.16,.09,.05,0x8f1433,{o:.5}).in("t");[-.22,.22].forEach(function(x){b.R(bogen(x,1.52,.6,.18,-.06),.025,W,{o:0})});b.R(bogen(0,1.18,.58,.26,.07),.025,INK,{o:0}).S(.34,1.36,.56,.04,.08,.04,0x6fcfff,{o:.4}).in("k");
- b.S(0,1.98,-.05,.34,.14,.3,0x7d6148).krone(.1,2,0,.28,GOLD,{rz:-.25}).R([[-.66,.8,0],[-1.02,1.3,.1],[-.92,1.95,.15]],.15,0x9a7a5c).R([[-.98,1.9,.3],[-.95,2.12,.32]],.03,W).R([[-.86,1.9,.3],[-.83,2.12,.32]],.03,W).R([[.66,.8,0],[.95,.5,.3],[.74,.4,.62]],.15,0x9a7a5c).C(.62,.56,.74,.17,.15,.3,ROT).T(.62,.56,.93,.09,.03,ROT,{ry:PI/2,o:.6}).C(.62,.7,.74,.14,.14,.03,0x5f3a1c,{o:0})}
+ b.S(0,1.98,-.05,.34,.14,.3,0x7d6148).krone(.1,2,0,.28,GOLD,{rz:-.25}).R([[-.66,.8,0],[-1.02,1.3,.1],[-.92,1.95,.15]],.15,0x9a7a5c).R([[-.98,1.9,.3],[-.95,2.12,.32]],.03,W).R([[-.86,1.9,.3],[-.83,2.12,.32]],.03,W).R([[.66,.8,0],[.95,.5,.3],[.74,.4,.62]],.15,0x9a7a5c).C(.62,.56,.74,.17,.15,.3,ROT).T(.62,.56,.93,.09,.03,ROT,{ry:PI/2,o:.6}).C(.62,.7,.74,.14,.14,.03,0x5f3a1c,{o:0})},
+function(b){ // Herold Trarabert, der Spielleiter
+ b.L([[.02,0],[.88,0],[.86,.3],[.72,.68],[.46,.9],[.02,.94]],0x6a3fd0).E([[-.13,0],[.13,0],[.09,.72],[-.09,.72]],.05,GOLD,0,.1,.78,{rx:-.3,o:.5});[.26,.46,.64].forEach(function(y){b.S(0,y,.86-y*.36,.05,.05,.04,ROT,{o:.4})});
+ for(var i=0;i<12;i++){var a=i/12*PI*2;b.S(Math.cos(a)*.44,.97,Math.sin(a)*.4,.17,.13,.17,W,{s:10,o:.8})}
+ b.S(0,1.52,.02,.54,.55,.5,HAUT).S(0,1.5,.55,.12,.11,.12,0xff9f7a,{o:.5}).S(-.52,1.5,0,.09,.13,.08,HAUT).S(.52,1.5,0,.09,.13,.08,HAUT);
+ [-1,1].forEach(function(s){b.V([[s*.02,1.36,.56],[s*.24,1.3,.56],[s*.44,1.36,.46],[s*.52,1.52,.42]],[.075,.095,.06,.025],0x7a4a1c)});
+ b.C(0,1.93,-.02,.56,.55,.14,GOLD,{s:22}).S(0,2.05,-.04,.7,.22,.66,ROT).S(.34,2.12,.36,.1,.1,.08,GOLD).V([[.36,2.12,.3],[.66,2.5,.1],[.55,2.84,-.1],[.22,2.92,-.2]],[.05,.15,.13,.03],W);
+ b.R([[-.74,.72,0],[-1,.5,.2],[-.8,.3,.5]],.12,0x6a3fd0).S(-.76,.3,.56,.17,.17,.17,W).R([[.74,.72,0],[1.04,.8,.2],[1.02,1.1,.42]],.12,0x6a3fd0).S(1.02,1.14,.46,.17,.17,.17,W);
+ b.C(1.04,1.62,.48,.045,.045,1.1,GOLD,{rz:-.08}).C(1.09,2.26,.48,.28,.05,.36,GOLD,{rz:-.08,s:16}).B(1.27,1.66,.46,.4,.52,.04,ROT,{r:.01}).S(1.27,1.68,.5,.1,.1,.03,GOLD,{o:.4});
+ b.G(.2,1.68,.44,.135,1.2,.5,.34,{br:0x7a4a1c})}
 ];
 // Gesicht seitlich versetzt
 function gx(b,e,y,z,s,my,mz,mw){var d=b.off,n={};["n","j","t"].forEach(function(k){n[k]=b.g[k].length});b.G(e,y,z,s,my,mz,mw);["n","j","t"].forEach(function(k){b.g[k].slice(n[k]).forEach(function(p){p.g.translate(d[0],d[1],d[2])})})}
@@ -210,9 +219,9 @@ function netz(geo,mat,ohne){var G=new THREE.Group();G.add(new THREE.Mesh(geo,mat
 function bauen(i){ // fertige Figur: laune("n"|"j"|"t"), grau(0..1), zeit(t) für kleine Eigenbewegungen
  var c=cache[i];if(!c){var b=new Bau();F[i](b);c=cache[i]={};for(var k in b.g)c[k]=schmelz(b.g[k])}
  var G=new THREE.Group(),m=stoffe().farbe(),T={};["k","n","j","t","x"].forEach(function(k){if(c[k]){T[k]=netz(c[k],m);G.add(T[k])}});
- if(T.x&&FIGUREN[i].id==="lade"){T.x.position.y=1.55;T.x.children.forEach(function(q){q.position.y=-1.55})}
+ if(T.x&&FIGUREN[i]&&FIGUREN[i].id==="lade"){T.x.position.y=1.55;T.x.children.forEach(function(q){q.position.y=-1.55})}
  G.userData={laune:function(l){["n","j","t"].forEach(function(k){if(T[k])T[k].visible=k===l})},grau:function(v){m.uniforms.grau.value=v},
-  zeit:function(t){if(!T.x)return;if(FIGUREN[i].id==="lade")T.x.rotation.z=-Math.floor(t*10)/10*PI*2*.9;else T.x.children.forEach(function(q){q.position.y=Math.sin(t*2.2)*.06})},weg:function(){m.dispose()}};
+  zeit:function(t){if(!T.x)return;if(FIGUREN[i]&&FIGUREN[i].id==="lade")T.x.rotation.z=-Math.floor(t*10)/10*PI*2*.9;else T.x.children.forEach(function(q){q.position.y=Math.sin(t*2.2)*.06})},weg:function(){m.dispose()}};
  G.userData.laune("n");return G;
 }
 // ---------- Bilder der Figuren für Handys und Listen: einmal gerendert, dann wie ein Foto benutzt ----------
