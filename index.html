@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#7a0f3c">
+<title>Wissen macht Macht</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M12 80L4 26l26 18L50 12l20 32 26-18-8 54z' fill='%23ffc83a' stroke='%2325061a' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css?v=1">
+</head>
+<body>
+<button id="fs" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+
+<main>
+<section id="start">
+ <h1>Wissen macht Macht</h1>
+ <p class="gross">Zwölf selbst ernannte Majestäten, ein einziger Thron. Quiz, Musik, Bilder, Klicks und geschwindelte Fremdwörter in einem Spiel.</p>
+ <div class="wahlen">
+  <button id="host" class="go" type="button">Auf diesem Fernseher starten</button>
+  <button id="play1" type="button">Mit dem Handy mitspielen</button>
+  <button id="solo" type="button">Ohne Fernseher spielen</button>
+ </div>
+ <p id="msg" role="alert"></p>
+ <div id="parade" aria-hidden="true"></div>
+</section>
+
+<section id="lobby" hidden>
+ <div class="kopfz">
+  <div id="qr"></div>
+  <div>
+   <h2>Handys raus!</h2>
+   <p>QR-Code scannen, Namen eingeben, Figur wählen. Oder die Seite am Handy öffnen und diesen Code eintippen:</p>
+   <p id="code"></p>
+   <p id="sum" class="leise"></p>
+   <div class="reihe"><button id="go" class="go" type="button">Spiel starten</button><button id="opts" type="button">Einstellungen</button><button id="leave" type="button">Zurück</button></div>
+   <p id="hint" class="gross" role="status"></p>
+  </div>
+ </div>
+ <div id="who"></div>
+</section>
+
+<section id="stage" hidden>
+ <header><div id="tag"></div><div id="prog"></div><div id="clock" class="clock"></div><button id="next" class="go" type="button">Weiter</button><button id="menu" type="button">Menü</button></header>
+ <div id="barw"><div id="bar"></div></div>
+ <div id="mid"></div>
+ <div id="cast"></div>
+ <div id="vid" hidden></div>
+</section>
+
+<section id="end" hidden>
+ <div id="champf"></div>
+ <h1 id="champ"></h1>
+ <p id="ctitle" class="gross"></p>
+ <div class="duo"><div id="final"></div><div id="awards"></div></div>
+ <button id="again" class="go" type="button">Neue Runde</button>
+ <p id="ewait" class="leise"></p>
+</section>
+
+<section id="settings" hidden>
+ <h2>Einstellungen</h2>
+ <div id="setl"></div>
+ <div class="reihe"><button id="sok" class="go" type="button">Fertig</button><button id="sdef" type="button">Alles auf Standard</button></div>
+</section>
+
+<section id="join" hidden>
+ <h1>Wissen macht Macht</h1>
+ <form id="jform">
+  <label for="name">Dein Name</label>
+  <input id="name" type="text" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="done">
+  <div id="jcode"><label for="jcodein">Code vom Fernseher</label><input id="jcodein" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+  <h2>Wähle deine Figur</h2>
+  <div id="jfigs" class="figs"></div>
+  <div id="jabout"></div>
+  <p id="jmsg" role="alert"></p>
+  <button id="jgo" class="big go" type="submit">Mitspielen</button>
+ </form>
+</section>
+
+<section id="phone" hidden>
+ <header><div id="pme"></div><span id="sr"></span><span id="pclock" class="clock"></span></header>
+ <div id="pbarw"><div id="pbar"></div></div>
+ <p id="pnet" role="status"></p>
+ <div id="pmain"></div>
+ <div hidden><div id="pqr"></div></div>
+</section>
+</main>
+
+<button id="sound" type="button" class="go" hidden>Ton einschalten</button>
+<div id="over" role="dialog" aria-modal="true" aria-labelledby="otext" hidden><div><p id="otext"></p><button id="oa" class="go" type="button"></button><button id="ob" type="button"></button><button id="oc" type="button"></button></div></div>
+
+<script src="netz.js?v=1"></script>
+<script src="figuren.js?v=1"></script>
+<script src="fragen1.js?v=1"></script>
+<script src="fragen2.js?v=1"></script>
+<script src="zahlen.js?v=1"></script>
+<script src="bilder.js?v=1"></script>
+<script src="laender.js?v=1"></script>
+<script src="songs.js?v=1"></script>
+<script src="songs2.js?v=1"></script>
+<script src="woerter.js?v=1"></script>
+<script src="woerter2.js?v=1"></script>
+<script src="quellen.js?v=1"></script>
+<script src="spiel.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script src="handy.js?v=1"></script>
+</body>
+</html>

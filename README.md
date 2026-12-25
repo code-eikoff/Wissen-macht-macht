@@ -26,7 +26,7 @@ Ohne Fernseher geht es auch: „Ohne Fernseher spielen“ macht das erste Handy 
 
 - `fragen1.js`, `fragen2.js`: Wissensfragen, eine Zeile je Frage. Neue Fragen einfach ergänzen, die Schreibweise steht oben in `fragen1.js`
 - `zahlen.js`: Schätzfragen und Reihenfolgen
-- `bilder.js`: Bilderrätsel, `laender.js` und `umrisse.js`: Flaggen, Hauptstädte, Umrisse
+- `bilder.js`: Bilderrätsel, `laender.js`: Flaggen, Hauptstädte, Umrisse
 - `songs.js`, `songs2.js`: Songliste aus Ohrwurm, `woerter.js`, `woerter2.js`: Fremdwörter aus Wortschwindel
 - `figuren.js`: die zwölf Figuren und ihre Mächte
 - `quellen.js`: baut aus den Daten fertige Fragen
@@ -39,11 +39,11 @@ Nach jeder Änderung in `index.html` die Zahl hinter `?v=` erhöhen, damit Ferns
 
 - **Fragen, Texte, Figuren:** für dieses Spiel selbst gemacht
 - **Gemälde, Tierbilder, alte Gegenstände:** National Gallery of Art, Washington, Open Access (CC0, gemeinfrei), geladen von `api.nga.gov`
-- **Länderumrisse:** Natural Earth, gemeinfrei
+- **Länderumrisse:** Natural Earth, gemeinfrei, aus dem Paket [world-atlas](https://github.com/topojson/world-atlas) über jsDelivr
 - **Länderdaten:** [world-countries](https://github.com/mledoze/countries), Open Database License (ODbL)
 - **Flaggen:** [flag-icons](https://github.com/lipis/flag-icons), MIT-Lizenz, über jsDelivr
 - **Hörproben:** iTunes Search API von Apple
 - **Videos und Aufrufe:** YouTube, die Liste kommt aus dem Repo `klicksch-tzen`
-- **Schriften:** Caprasimo und Atkinson Hyperlegible, SIL Open Font License 1.1
+- **Schriften:** Caprasimo und Atkinson Hyperlegible, SIL Open Font License 1.1, über jsDelivr
 
 Spielstand und Einstellungen liegen nur im Browser. Die Verbindung zwischen Fernseher und Handys läuft Ende-zu-Ende verschlüsselt über öffentliche MQTT-Vermittler. Es gibt keinen Schlüssel und kein Passwort in diesem Repo.
