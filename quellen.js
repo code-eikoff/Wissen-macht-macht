@@ -12,7 +12,8 @@ function zahl(v,q){
  if(q.log){if(v<1e6)return dots(v)+(q.u?NB+q.u:"");var g=v>=9.95e8,x=Math.round(v/(g?1e8:1e5))/10;return String(x).replace(".",",")+(g?NB+"Mrd.":NB+"Mio.")+(q.u?NB+q.u:"")}
  var s=q.u||v>=2100||v<1000?(v%1?String(v).replace(".",","):dots(v)):String(v);return s+(q.u?NB+String(q.u).replace(/ /g,NB):"");
 }
-var TYPEN={w:["Wissen","Vier Antworten, eine stimmt"],b:["Bilderrätsel","Schaut genau hin"],m:["Musik","Hört hin und erkennt den Song"],k:["Klickschätzer","Wie viele Aufrufe hat das Video?"],x:["Wortschwindel","Erfindet Erklärungen und führt die anderen aufs Glatteis"],s:["Schätzen","Wer am nächsten dran ist, bekommt extra"],r:["Reihenfolge","Vier Dinge, richtig sortiert"]};
+function ohneEinheit(v,q){var s=zahl(v,q);return q.u?s.slice(0,-String(q.u).length-1):s}
+var TYPEN={w:["Wissen","Vier Antworten, eine stimmt"],b:["Bilderrätsel","Schaut genau hin"],m:["Musik","Hört hin und erkennt den Song"],k:["Klickschätzer","Wie viele Aufrufe hat das Video?","YouTube"],x:["Wortschwindel","Erfindet Erklärungen und führt die anderen aufs Glatteis","Fremdwörter"],s:["Schätzen","Wer am nächsten dran ist, bekommt extra","Zahlen"],r:["Reihenfolge","Vier Dinge, richtig sortiert","Sortieren"]};
 // Themen: Schlüssel, Name, kurzer Hinweis
 var THEMEN=[["w:n","Natur & Tiere"],["w:g","Geschichte"],["w:e","Erdkunde"],["w:f","Film & Serie"],["w:k","Essen & Trinken"],["w:s","Sport"],["w:w","Wissenschaft & Technik"],["w:l","Sprache & Bücher"],["w:m","Musikwissen"],["w:b","Körper & Medizin"],["w:u","Unnützes Wissen"],["w:p","Games & Internet"],["w:a","Fremdwörter"],["w:h","Länder & Hauptstädte"],
 ["b:k","Wer hat's gemalt?"],["b:o","Orte auf Bildern"],["b:t","Tiere in alten Zeichnungen"],["b:d","Dinge vom Dachboden"],["b:g","Was passiert hier?"],["b:f","Flaggen"],["b:u","Länderumrisse"],

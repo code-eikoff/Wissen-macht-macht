@@ -20,6 +20,10 @@ Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es z
 
 Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Er benutzt die im Gerät eingebaute deutsche Stimme. Hat der Fernseher keine, spricht das Handy, das die Runde leitet. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
 
+## Aussehen
+
+Grün ist der Raum, Elfenbein der Inhalt, Messing alles, was man bedient oder was gewinnt. Rot gehört allein dem Thron. Die Farben stehen als Rollen ganz oben in `stil.css`, für den Thronsaal am Anfang von `welt.js`. Abstände folgen festen Stufen: .25, .5, .75, 1, 1.5, 2 und 3 rem.
+
 ## Punkte
 
 | Spielart | Punkte |
@@ -54,6 +58,6 @@ Nach jeder Änderung in `index.html` die Zahl hinter `?v=` erhöhen, damit Ferns
 - **Hörproben:** iTunes Search API von Apple
 - **Videos und Aufrufe:** YouTube, die Liste kommt aus dem Repo `klicksch-tzen`
 - **3D-Technik:** [three.js](https://github.com/mrdoob/three.js) r128, MIT-Lizenz, über jsDelivr. Alle Figuren und der Saal sind für dieses Spiel selbst gemacht
-- **Schriften:** Caprasimo und Atkinson Hyperlegible, SIL Open Font License 1.1, über jsDelivr
+- **Schriften:** Brygada 1918 und Commissioner, SIL Open Font License 1.1, über jsDelivr
 
 Spielstand und Einstellungen liegen nur im Browser. Die Verbindung zwischen Fernseher und Handys läuft Ende-zu-Ende verschlüsselt über öffentliche MQTT-Vermittler. Es gibt keinen Schlüssel und kein Passwort in diesem Repo.
