@@ -1,15 +1,13 @@
 #!/bin/bash
-# Wird von .github/workflows/stimme.yml gestartet: erzeugt die Tondateien und legt sie ins Repo.
-mkdir -p stimme/proben
-which ffmpeg sox >/dev/null || { sudo apt-get update -q; sudo apt-get install -yq ffmpeg sox; } >/dev/null
-{
- echo "== Gemini"; python3 stimme/gemini.py
- echo "== Qwen"
- if ! ls stimme/proben/qwen-*.mp3 >/dev/null 2>&1; then
-  python3 -m venv /tmp/v && /tmp/v/bin/pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu &&
-  /tmp/v/bin/pip install -q qwen-tts && timeout 4800 /tmp/v/bin/python stimme/qwen.py
- fi
-} 2>&1 | tee /tmp/log.txt
-tail -c 6000 /tmp/log.txt > stimme/proben/protokoll.txt
+# Wird von .github/workflows/stimme.yml gestartet: nimmt fehlende Sätze auf und legt sie ins Repo.
 git config user.name "Stimme"; git config user.email "stimme@users.noreply.github.com"
-git add stimme/proben && git commit -qm "Neue Hörproben" && git pull -q --rebase && git push -q
+{
+ which ffmpeg >/dev/null || { sudo apt-get update -q; sudo apt-get install -yq ffmpeg; } >/dev/null
+ pip install -q numpy soundfile sherpa-onnx
+ export WHISPER=/tmp/sherpa-onnx-whisper-small
+ curl -sSfL https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-small.tar.bz2 | tar xj -C /tmp
+ git rm -rq --ignore-unmatch stimme/proben
+ python3 stimme/bauen.py 2>&1 | grep --line-buffered -v -E "resampler|sample_rate|^$"
+} > /tmp/log.txt 2>&1
+tail -c 30000 /tmp/log.txt; tail -c 30000 /tmp/log.txt > stimme/protokoll.txt
+git add stimme && git commit -qm "Protokoll der Aufnahme" && git pull -q --rebase && git push -q
