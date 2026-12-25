@@ -9,8 +9,7 @@ var SETS=[
  ["df","Schwierigkeit","mix",[["leicht","Leicht"],["mix","Gemischt"],["schwer","Schwer"]]],
  ["sec","Zeit zum Antworten",25,[[15,"15 s"],[25,"25 s"],[40,"40 s"],[60,"60 s"]]],
  ["tempo","Tempo zählt",1,[[1,"Ja, schnell bringt mehr"],[0,"Nein"]]],
- ["mp","Mächte","eigen",[["eigen","Macht der Figur"],["los","Jede Runde zufällig"],["aus","Aus"]]],
- ["mc","Einsätze pro Spiel",3,[[1,"1"],[2,"2"],[3,"3"],[5,"5"],[99,"Jede Runde"]]],
+ ["mp","Mächte zum Ärgern","an",[["an","Ab Runde 2"],["aus","Aus"]]],
  ["wt","Zeit zum Schwindeln",90,[[60,"1 min"],[90,"1½ min"],[150,"2½ min"]]],
  ["fin","Finale: Stufen bis zum Thron",10,[[0,"Kein Finale"],[7,"7"],[10,"10"],[13,"13"]]],
  ["mus","Musikauswahl","all",[["all","Alles"],["de","Deutsch"],["int","International"],["alt","Bis 1999"],["neu","Ab 2000"]]],
@@ -31,7 +30,6 @@ function cleanSet(o){ // nur bekannte Werte übernehmen, sonst Standard
 function tidy(s,n){return String(s||"").replace(/[\u0000-\u001f\u200b-\u200f\u2028-\u202f]+/g," ").replace(/\s+/g," ").trim().slice(0,n)}
 function pretty(s,n){s=tidy(s,n||400).replace(/[.\s]+$/,"");return s.charAt(0).toUpperCase()+s.slice(1)}
 function hash(s){var a=2166136261,b=5381;for(var i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619)>>>0;b=(Math.imul(b,33)^s.charCodeAt(i))>>>0}return a.toString(36)+b.toString(36)}
-function macht(k){return FIGUREN.filter(function(f){return f.k===k})[0]}
 var Spiel=(function(){
 var BROKERS=window.WMM_BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"]; // 1. Zeichen des Codes: A oder B
 var on=false,own="",view=null,arm=null,stop=null,qr=null,link=null,box=null,code="",S=cleanSet(store("wmm_set")),P=[],G=null,out={},endsAt=0,syncT=0,next=null,gen=0,autoT=0;
@@ -42,8 +40,19 @@ function byId(i){return P.filter(function(p){return p.id===i})[0]}
 function chef(){if(own)return own;var h=all();return h.length?h[0].id:""}
 function tok(){return G.id+G.s+G.p}
 function wait(p){return p==="lobby"||p==="reveal"||p==="fin"||p==="end"} // Phasen, in denen auf „bereit“ gewartet wird
-function charged(p){return S.mp!=="aus"&&p.pw>0}
-function power(p){return S.mp==="los"?p.rk:FIGUREN[p.fig].k}
+var VOLL=3; // mehr Angriffe pro Runde muss niemand aushalten
+function charged(p){return S.mp!=="aus"&&!!macht(p.rk)}
+function treffer(id){return P.filter(function(p){return p.use===id}).length}
+// Mächte verteilen: Runde 1 ohne, danach zufällig. Je weiter hinten jemand liegt, desto fieser
+function verteilen(k){
+ var zahl=/^[ks]/.test(k)||/:j$/.test(k),L=[0,1,2,3].map(function(s){return shuffle(MAECHTE.filter(function(m){return m.s===s&&!(zahl&&/mimimi|fehlt/.test(m.k))}))}),n=P.length;
+ P.forEach(function(p){
+  var alt=p.rk;p.rk="";p.lv=0;if(S.mp==="aus"||G.r<2||n<2||typ(k)==="x")return;
+  var vor=P.filter(function(x){return x.pts>p.pts}).length,nach=P.filter(function(x){return x.pts<p.pts}).length,r=(vor+n-1-nach)/2/(n-1); // 0 = ganz vorn, 1 = ganz hinten
+  p.lv=!vor&&!nach?2:!nach?3:!vor?1:r<.33?1:r>.67?3:2; // Erste und Letzte bekommen auch bei Gleichstand immer 1 und 3
+  var l=L[p.lv],i=l[0].k===alt?1:0,m=l.splice(i,1)[0];l.push(m);p.rk=m.k;
+ });
+}
 function done(p){
  var g=G.p;if(wait(g))return p.rdy===tok();
  if(g==="door")return(G.t&&G.t!==p.id)||p.v!=null;
@@ -55,7 +64,7 @@ function begin(p){clearTimeout(autoT);G.p=p;G.s++;G.at=Date.now();P.forEach(func
 // ---------- Ablauf ----------
 function start(){
  if(!all().length||!all().every(function(p){return p.rdy===tok()}))return;
- G.f=0;G.r=0;G.old=[];G.c=0;P.forEach(function(p){p.pts=0;p.st=0;p.pw=S.mc;p.turn=0;p.z={ok:0,att:0,hit:0,fast:0,trick:0}});nextRound();
+ G.f=0;G.r=0;G.old=[];G.c=0;P.forEach(function(p){p.pts=0;p.st=0;p.rk="";p.lv=0;p.turn=0;p.z={ok:0,att:0,hit:0,fast:0,trick:0}});nextRound();
 }
 function names(k){return all().length>=k}
 function doors(){ // drei Karten mit verschiedenen Spielarten, möglichst nichts doppelt
@@ -73,7 +82,7 @@ function doors(){ // drei Karten mit verschiedenen Spielarten, möglichst nichts
 function nextRound(){
  if(!all().length)return lobby();
  if(G.r>=S.rn)return S.fin&&all().length?finale():finish();
- G.r++;G.n=0;G.fx={};G.ev=[];G.nt="";G.Q=null;G.top="";G.quick=0;P.forEach(function(p){p.use=null;p.rk=pick(FIGUREN).k});G.doors=doors();
+ G.r++;G.n=0;G.fx={};G.ev=[];G.nt="";G.Q=null;G.top="";G.quick=0;P.forEach(function(p){p.use=null});G.doors=doors();
  if(S.wahl==="los"||G.doors.length<2){topic(pick(G.doors));return}
  G.t="";if(S.wahl==="rum"){var h=all().sort(function(a,b){return a.turn-b.turn||P.indexOf(a)-P.indexOf(b)})[0];h.turn=++G.c;G.t=h.id}
  begin("door");
@@ -84,23 +93,16 @@ function doorsDone(){
 }
 function count(){return G.f?1:typ(G.top)==="x"||typ(G.top)==="k"?1:S.qn}
 function topic(k){
- G.top=k;G.old.push(k);Quellen.recent(k);load();
- G.quick=typ(k)==="x"||!all().some(charged)?1:0;if(typ(k)==="x")P.forEach(function(p){p.use=0});begin("intro");
+ G.top=k;G.old.push(k);Quellen.recent(k);load();verteilen(k);
+ G.quick=all().some(charged)?0:1;begin("intro");
 }
 function load(){var my=++gen,k=G.f?Quellen.reihum(["w:n","w:g","w:e","w:f","w:k","w:s","w:w","w:l","w:m","w:b","w:u","w:p","w:h","b:f"],"fin",String)[0]:G.top;next=Quellen.make(k,S).then(function(q){return q},function(){return Quellen.make("w:"+pick("ngefkswlmbup".split("")),S).then(function(q){q.nt=typ(k)==="m"?"Keine Hörprobe zu bekommen, dafür eine Wissensfrage.":"Das hat gerade nicht geladen, dafür eine Wissensfrage.";return q})});next.my=my}
-function fire(){ // Mächte wirken lassen. Ein Schild wirft Angriffe zurück
+function fire(){ // Mächte wirken lassen
  G.fx={};G.ev=[];
- var U=P.filter(function(p){return p.use&&p.use!==0&&charged(p)}),sh=U.filter(function(p){return power(p)==="schild"}).map(function(p){return p.id});
- U.forEach(function(p){
-  var k=power(p),f=macht(k),to=p.use,back=0;p.pw--;p.z.att+=f.an?1:0;
-  if(!f.an){G.ev.push([p.id,k,"",0]);(G.fx[p.id]=G.fx[p.id]||[]).push([k,p.id]);return}
-  if(!byId(to)||to===p.id)return;
-  if(sh.indexOf(to)>=0){back=1;if(sh.indexOf(p.id)>=0){G.ev.push([p.id,k,to,2]);return}}
-  var victim=back?p.id:to,by=back?to:p.id;G.ev.push([p.id,k,to,back]);byId(victim).z.hit++;(G.fx[victim]=G.fx[victim]||[]).push([k,by]);
- });
+ P.forEach(function(p){if(!p.use||!charged(p)||!byId(p.use)||p.use===p.id)return;
+  p.z.att++;byId(p.use).z.hit++;G.ev.push([p.id,p.rk,p.use]);(G.fx[p.use]=G.fx[p.use]||[]).push([p.rk,p.id])});
 }
 function introDone(){fire();ask()}
-function has(id,k){return(G.fx[id]||[]).some(function(x){return x[0]===k})}
 function ask(){ // Frage laden, Bild oder Ton bereitstellen, dann läuft die Uhr
  if(stop)stop();if(!next)load();G.n++;G.res={};G.Q=null;P.forEach(function(p){p.v=null;p.t=0});begin("load");
  var pr=next,k=tok(),tries=0;next=null;
@@ -112,20 +114,14 @@ function ask(){ // Frage laden, Bild oder Ton bereitstellen, dann läuft die Uhr
   arm(q,function(ok){if(over||tok()!==k)return;over=true;clearTimeout(t);if(ok)return ready(q);if(++tries>3)return Quellen.make("w:"+pick(["n","g","e"]),S).then(ready);Quellen.make(q.k,S).then(go,function(){Quellen.make("w:n",S).then(ready)})});
  }
  function ready(q){
-  if(tok()!==k)return;G.Q=q;G.nt=q.nt||"";G.hf={};
-  P.forEach(function(p){if(has(p.id,"halb"))G.hf[p.id]=hint(q)});
+  if(tok()!==k)return;G.Q=q;G.nt=q.nt||"";
   begin(q.t==="x"?"write":"ask");if(G.f||G.n<count())load();
  }
  setTimeout(function(){if(tok()===k)Quellen.make("w:"+pick(["n","g","e","f"]),S).then(ready)},24000); // nie hängen bleiben
  pr.then(go,function(){Quellen.make("w:n",S).then(ready)});
 }
-function hint(q){
- if(q.t==="c")return shuffle([0,1,2,3].filter(function(i){return i!==q.y})).slice(0,2);
- if(q.t==="o")return[q.y[0]];
- var L=function(v){return q.log?Math.log(v):v},E=function(v){return q.log?Math.exp(v):v},a=L(q.lo),b=L(q.hi),w=(b-a)*.35,s=Math.max(a,Math.min(b-w,L(q.v)-w*Math.random()));return[Math.round(E(s)),Math.round(E(s+w))];
-}
 // ---------- Auflösung ----------
-function speed(p){if(!S.tempo||has(p.id,"zeit"))return 500;var l=limit0;return Math.round(500*Math.max(0,Math.min(1,1-(p.t-l[0])/l[1])))}
+function speed(p){if(!S.tempo)return 500;var l=limit0;return Math.round(500*Math.max(0,Math.min(1,1-(p.t-l[0])/l[1])))}
 var limit0=[0,1];
 function near(q,v){if(q.log)return Math.max(0,1-Math.abs(Math.log(v/q.v))/Math.LN10/1.5);return Math.max(0,1-Math.abs(v-q.v)/((q.hi-q.lo)*.3))}
 function reveal(){
@@ -147,12 +143,6 @@ function reveal(){
   var f=A.filter(function(p){return res[p.id].ok}).sort(function(a,b){return a.t-b.t});
   P.forEach(function(p){res[p.id].p=0});f.forEach(function(p,i){var r=res[p.id];r.up=i?1:2;p.st+=r.up});
  }else{
-  P.forEach(function(p){if(has(p.id,"doppelt")&&res[p.id].p){res[p.id].p*=2;res[p.id].x2=1}});
-  P.forEach(function(p){var r=res[p.id];
-   if(has(p.id,"trost")&&r.a!=null&&!r.ok&&r.p<300){r.p=300;r.tw=1}
-   if(has(p.id,"schwarm")&&r.ok){var n=P.filter(function(x){return x!==p&&res[x.id].ok}).length;if(n){r.sw=n*150;r.p+=r.sw}}});
-  var top=Math.max.apply(null,P.map(function(p){return res[p.id].p}));
-  P.forEach(function(p){var h=Math.floor(top/20)*10,r=res[p.id];if(has(p.id,"gruppe")&&r.p<h){r.p=h;r.gr=1}});
   P.forEach(function(v){(G.fx[v.id]||[]).forEach(function(x){if(x[0]!=="klau")return;var t=res[x[1]],r=res[v.id];if(!t||!t.ok||r.p<=0)return;var h=Math.floor(r.p/20)*10;r.p-=h;r.lost=(r.lost||0)+h;t.p+=h;t.got=(t.got||0)+h})});
   P.forEach(function(p){p.pts+=res[p.id].p});
  }
@@ -191,15 +181,14 @@ function force(){var g=G.p;if(g==="lobby")start();else if(g==="door")doorsDone()
 // ---------- Stand verschicken ----------
 function pubQ(q){var o={t:q.t,q:q.q,k:q.k};if(q.a)o.a=q.a;if(q.t==="n"){o.lo=q.lo;o.hi=q.hi;o.u=q.u;if(q.log)o.log=1;if(q.dez)o.dez=1}if(q.t==="x")o.w=q.w;if(q.m){o.m={k:q.m.k};if(q.m.k!=="ton"){o.m.u=q.m.u;if(q.m.cut)o.m.cut=1;if(q.m.z){o.m.z=1;o.m.f=q.m.f}if(q.m.k==="vid")o.m.c=q.m.c}}return o}
 function state(){
- var g=G.p,o={p:g,k:tok(),r:G.r,n:G.n,cn:G.top||G.f?count():1,f:S,c:chef(),nt:G.nt,h:own?1:0,pl:P.map(function(p){return[p.id,p.name,p.fig,p.pts,here(p)?1:0,done(p)?1:0,p.pw,p.st||0]})};
+ var g=G.p,o={p:g,k:tok(),r:G.r,n:G.n,cn:G.top||G.f?count():1,f:S,c:chef(),nt:G.nt,h:own?1:0,pl:P.map(function(p){return[p.id,p.name,p.fig,p.pts,here(p)?1:0,done(p)?1:0,p.lv||0,p.st||0]})};
  if(limit())o.e=Math.max(0,Math.round((endsAt-Date.now())/100)/10),o.lim=limit();
  if(g==="door"){o.d=G.doors;o.t=G.t;o.v=G.doors.map(function(x,i){return P.filter(function(p){return p.v===i}).map(function(p){return p.id})})}
  if(G.top)o.top=G.top;if(G.f)o.fi=1;
- if(g==="intro"){o.quick=G.quick;o.mk=P.map(function(p){return[p.id,power(p),charged(p)?1:0]})}
+ if(g==="intro"){o.quick=G.quick;o.mk=P.map(function(p){return[p.id,p.rk||"",treffer(p.id)>=VOLL?1:0]})}
  if(/load|ask|reveal/.test(g)&&!G.f){o.fx=G.fx;o.ev=G.ev}
  if(G.Q&&/ask|write|pick|reveal/.test(g)){
   o.q=pubQ(G.Q);
-  if(g==="ask"){o.hf=G.hf;if(P.some(function(p){return has(p.id,"spion")}))o.sp=P.filter(function(p){return p.v!=null}).map(function(p){return[p.id,p.v]})}
   if(g==="pick"){o.l=G.l.map(function(x){return x.t});o.no=G.no;o.by=G.l.map(function(x){return x.by})}
   if(g==="reveal"){o.res=G.res;o.y=G.Q.y;o.v=G.Q.v;o.i=G.Q.i||"";o.dd=G.Q.d||null;if(G.Q.m){o.cr=G.Q.m.c||"";if(G.Q.m.k==="ton"){o.q.m.art=G.Q.m.art;o.q.m.l=G.Q.m.l}}if(G.Q.t==="x"){o.l=G.l.map(function(x){return[x.t,x.by,x.v,x.y?1:0]});o.no=G.no}o.la=lastOf()}
  }
@@ -216,7 +205,7 @@ function publish(){if(!on)return;var o=state();if(link&&box)link.send(box.t+"all
 function save(){store("wmm_game",{at:Date.now(),G:G,P:P.map(function(p){var o={};for(var k in p)if(k!=="seen")o[k]=p[k];return o})})}
 function restore(){
  var g=store("wmm_game");if(!g||!g.G||Date.now()-g.at>108e5||g.G.p==="end"||g.G.p==="lobby"||!g.P.length)return blank();
- G=g.G;P=g.P.map(function(p){p.seen=Date.now();return p});var x=G.p; // allen Zeit geben, sich wieder zu melden
+ G=g.G;P=g.P.map(function(p){p.seen=Date.now();return p});G.ev=(G.ev||[]).filter(function(e){return macht(e[1])});for(var f in G.fx)G.fx[f]=G.fx[f].filter(function(e){return macht(e[0])});var x=G.p; // allen Zeit geben, sich wieder zu melden
  if(/load|ask|write|pick/.test(x)){var q=G.Q;G.n=Math.max(0,G.n-1);if(q)next=Promise.resolve(q);else load();ask()}
  else if(x==="fin"){load();begin("fin")}else if(x==="intro"){load();begin("intro")}else begin(x);
 }
@@ -224,7 +213,7 @@ function restore(){
 function free(f,id){return!P.some(function(p){return p.fig===f&&p.id!==id&&(here(p)||G.p!=="lobby")})}
 function anyFig(){var l=FIGUREN.map(function(f,i){return i}).filter(function(i){return free(i,"")});return pick(l)}
 function okAns(q,v,p){
- if(q.t==="c")return v===(v|0)&&v>=0&&v<4&&!((G.hf[p.id]||[]).indexOf(v)>=0);
+ if(q.t==="c")return v===(v|0)&&v>=0&&v<4;
  if(q.t==="n")return typeof v==="number"&&isFinite(v)&&v>=q.lo*.99&&v<=q.hi*1.01;
  return Array.isArray(v)&&v.length===4&&[0,1,2,3].every(function(i){return v.indexOf(i)>=0});
 }
@@ -237,7 +226,7 @@ function msg(m){
    if(P.length>=MAXP){P=P.filter(function(x){return here(x)||G.p!=="lobby"})}
    if(P.length>=MAXP||(out[id]&&!m.x))return sync();delete out[id];
    var h=all(),mid=G.p!=="lobby"&&h.length;
-   p={id:id,name:n,fig:free(f,id)?f:anyFig(),pts:mid?Math.min.apply(null,h.map(function(x){return x.pts})):0,pw:S.mc,st:mid?Math.min.apply(null,h.map(function(x){return x.st||0})):0,turn:G.c,v:null,use:null,rk:pick(FIGUREN).k,rdy:"",t:0,seen:0,z:{ok:0,att:0,hit:0,fast:0,trick:0}};P.push(p);
+   p={id:id,name:n,fig:free(f,id)?f:anyFig(),pts:mid?Math.min.apply(null,h.map(function(x){return x.pts})):0,st:mid?Math.min.apply(null,h.map(function(x){return x.st||0})):0,turn:G.c,v:null,use:null,rk:"",lv:0,rdy:"",t:0,seen:0,z:{ok:0,att:0,hit:0,fast:0,trick:0}};P.push(p);
   }
   p.name=n;
  }
@@ -249,7 +238,7 @@ function msg(m){
  if(m.c==="rdy"&&cur&&wait(g))p.rdy=m.v?tok():"";
  if(m.c==="v"&&cur){
   if(g==="door"&&(!G.t||G.t===id)&&G.doors[m.v|0])p.v=m.v|0;
-  if(g==="intro"&&charged(p)&&p.use==null){var w=macht(power(p));if(m.v===0||(w.an?byId(m.v)&&m.v!==id:m.v===1))p.use=m.v}
+  if(g==="intro"&&!G.quick&&charged(p)&&p.use==null&&(m.v===0||(byId(m.v)&&m.v!==id&&treffer(m.v)<VOLL)))p.use=m.v;
   if(g==="ask"&&p.v==null&&okAns(G.Q,m.v,p)){p.v=m.v;p.t=Date.now()}
   if(g==="write"){var t=pretty(m.v,140);p.v=t.length>2?t:null}
   if(g==="pick"&&G.l[m.v|0]&&G.no.indexOf(id)<0&&G.l[m.v|0].by.indexOf(id)<0)p.v=m.v|0;

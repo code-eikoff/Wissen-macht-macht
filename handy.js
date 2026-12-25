@@ -16,10 +16,10 @@ function say(t){$("jmsg").textContent=t||""}
 
 // ---------- Beitreten ----------
 function figs(target,taken,cb,cur){
- fill(target,FIGUREN.map(function(f,i){var t=taken[i],b=btn("fsel"+(i===cur?" on":"")+(t?" off":""),"",function(){if(!t)cb(i)});b.style.background=f.c;b.disabled=!!t;b.setAttribute("aria-pressed",i===cur);b.setAttribute("aria-label",f.n+", Macht: "+f.m+(t?", vergeben an "+t:""));b.appendChild(A.figur(i,i===cur?"j":"n"));if(t)b.appendChild(el("small","",t));return b}));
+ fill(target,FIGUREN.map(function(f,i){var t=taken[i],b=btn("fsel"+(i===cur?" on":"")+(t?" off":""),"",function(){if(!t)cb(i)});b.style.background=f.c;b.disabled=!!t;b.setAttribute("aria-pressed",i===cur);b.setAttribute("aria-label",f.n+(t?", vergeben an "+t:""));b.appendChild(A.figur(i,i===cur?"j":"n"));if(t)b.appendChild(el("small","",t));return b}));
 }
 var S3=Modelle.schau();
-function about(i,laune){var f=FIGUREN[i],k=Modelle.kannGL();if(k)setTimeout(function(){S3.zeige(i,laune)},0);return box("about"+(k?" mit":""),[k?S3.canvas:null,box("",[el("h3","",f.n),box("p",[el("b","",f.m+": "),document.createTextNode(f.t)])])])}
+function about(i,laune){var f=FIGUREN[i],k=Modelle.kannGL();if(k)setTimeout(function(){S3.zeige(i,laune)},0);return box("about"+(k?" mit":""),[k?S3.canvas:null,box("",[el("h3","",f.n),el("p","",f.t)])])}
 function drawJoin(){figs($("jfigs"),{},function(i){me.f=i;keep();drawJoin()},me.f);fill($("jabout"),[about(me.f)])}
 $("name").value=me.n;show("jcode",!solo&&!CODE.test(code));$("jcodein").value=code;
 $("jgo").textContent=solo?"Spiel eröffnen":"Mitspielen";
@@ -79,12 +79,13 @@ function door(o,p,m){
  var t=A.who(o,o.t);fill(m,[el("h2","",dran?o.t?"Du ziehst das Thema":"Welches Thema?":(t?t[1]:"")+" zieht das Thema"),box("doors",o.d.map(function(k,i){var b=btn("cbtn"+(i===mv?" on":""),"",function(){if(dran){put(i);draw(O)}});b.disabled=!dran;b.appendChild(A.karte(k,o,i));return b})),chief(o,"Jetzt auslosen")]);
 }
 function intro(o,p,m){
- var t=thema(o.top),mk=(o.mk.filter(function(x){return x[0]===my})[0]||[])[1],f=macht(mk),can=p[6]>0&&!o.quick&&o.f.mp!=="aus",left=o.f.mc===99?"":"Noch "+p[6]+(p[6]===1?" Einsatz":" Einsätze");
+ var t=thema(o.top),voll={},f=null;o.mk.forEach(function(x){if(x[0]===my)f=macht(x[1]);if(x[2])voll[x[0]]=1});
+ if(pend&&pend.k===o.k&&!p[5]&&voll[pend.v])pend=null; // ein anderer war schneller, neues Ziel wählen
  var L=[A.zeichen(o.top),el("h2","",t[1]),el("p","leise",TYPEN[typ(o.top)][1])];
- if(can&&f){
+ if(f&&!o.quick){
   var set=p[5]||(pend&&pend.k===o.k);
-  L.push(box("panel macht",[el("b","",f.m),el("p","",f.t),left?el("small","",left):null].concat(set?[el("p","gross",pend&&pend.v===0?"Du sparst sie dir auf.":"Alles klar. Warte auf die anderen.")]:f.an?[el("p","","Wen trifft es?"),box("ziele",o.pl.filter(function(x){return x[0]!==my&&x[4]}).map(function(x){var b=btn("ziel","",function(){put(x[0]);draw(O)});b.appendChild(A.kopf(x));b.appendChild(el("span","",x[1]));return b}))]:[btn("big go","Einsetzen",function(){put(1);draw(O)})])));
-  if(!set)L.push(btn("","Aufsparen",function(){put(0);draw(O)}));L.push(chief(o,"Ohne weitere Mächte los"));
+  L.push(box("panel macht",[el("b","",f.m),el("p","",f.t),el("small","",["","Harmlos, denn du liegst vorn.","Mittelstark, denn du liegst im Mittelfeld.","Richtig fies, denn du liegst hinten."][p[6]]||"")].concat(set?[el("p","gross",pend&&pend.v===0?"Du lässt heute Gnade walten.":"Alles klar. Warte auf die anderen.")]:[el("p","","Wen willst du ärgern?"),box("ziele",o.pl.filter(function(x){return x[0]!==my&&x[4]}).map(function(x){var b=btn("ziel","",function(){put(x[0]);draw(O)});b.disabled=!!voll[x[0]];b.appendChild(A.kopf(x));b.appendChild(el("span","",x[1]));return b})),Object.keys(voll).length?el("small","","Wer blass ist, hat schon drei Angriffe abbekommen."):null])));
+  if(!set)L.push(btn("","Diesmal niemanden",function(){put(0);draw(O)}));L.push(chief(o,"Ohne weitere Mächte los"));
  }
  m.className="mid";fill(m,L);
 }
@@ -101,23 +102,21 @@ function frage(o,p,m,fresh){
  fill(m,kopfzeile(o).concat([wrap,box("nach",[])]));
  if(p[5]){pad.hidden=true;state2(o,p);return} // nach dem Neuladen schon beantwortet
  if(f==="c")pad.className+=q.a.some(function(a){return a.length>24})?" eins":"";
- var hf=o.hf&&o.hf[my];
  var weg=fx(o,"fehlt").length?shuffle([0,1,2,3]).slice(0,2):[],text=function(a,i){return weg.indexOf(i)>=0?"404, nicht gefunden":loch(a,o)};stubs=fx(o,"schubs").length;
- if(f==="c")q.a.forEach(function(a,i){var b=btn("wahl","",function(){if(ans!=null||schubs(b))return;ans=i;put(i);state2(O,mine(O))});b.setAttribute("data-i",i);b.appendChild(el("b","",A.LET.charAt(i)));b.appendChild(el("span","",text(a,i)));if(hf&&hf.indexOf(i)>=0){b.disabled=true;b.className+=" weg"}pad.appendChild(b)});
- if(f==="n")regler(o,pad,hf);
- if(f==="o")folge(o,pad,hf,text);
+ if(f==="c")q.a.forEach(function(a,i){var b=btn("wahl","",function(){if(ans!=null||schubs(b))return;ans=i;put(i);state2(O,mine(O))});b.setAttribute("data-i",i);b.appendChild(el("b","",A.LET.charAt(i)));b.appendChild(el("span","",text(a,i)));pad.appendChild(b)});
+ if(f==="n")regler(o,pad);
+ if(f==="o")folge(o,pad,text);
  stoer(o,wrap,pad);state2(o,p);
 }
-function state2(o,p){ // nach dem Abgeben: Eingabe sperren, bei Kaktus-Zarin die Tipps der anderen zeigen
+function state2(o,p){ // nach dem Abgeben: Eingabe sperren
  var pad=document.querySelector(".pad"),n=document.querySelector(".nach");if(!pad||!n)return;var q=o.q;
  if(ans!=null){pad.className=pad.className.replace(" zu","")+" zu";if(q.t==="c")Array.prototype.forEach.call(pad.querySelectorAll(".wahl"),function(b){b.className="wahl"+(+b.getAttribute("data-i")===ans?" on":" weg")})}
  var L=[];if(ans==null&&!p[5]&&katze===o.k)L.push(el("p","ereignis",KATZ));if(ans!=null||p[5])L.push(el("p","gross",ans!=null&&q.t==="n"?"Dein Tipp: "+zahl(ans,q):"Abgegeben!"),rest(o));
- if(fx(o,"spion").length&&o.sp){var s=o.sp.filter(function(x){return x[0]!==my});L.push(box("panel",[el("b","","Deine Stichprobe")].concat(s.length?s.map(function(x){var w=A.who(o,x[0]);return w?A.marke(w,A.antwort(o,x[1])):null}):[el("p","","Noch hat niemand getippt.")])))}
  if(ans!=null||p[5])L.push(chief(o,"Jetzt auflösen"));fill(n,L);
 }
 // ---------- Schieberegler ----------
-function regler(o,pad,hf){
- var q=o.q,lo=hf?hf[0]:q.lo,hi=hf?hf[1]:q.hi,R=hi-lo,st=q.dez?.5:R<=1500?1:Math.pow(10,Math.floor(Math.log(R)/Math.LN10+1e-9)-3)*(R/Math.pow(10,Math.floor(Math.log(R)/Math.LN10+1e-9))>5?5:1);if(st<1&&!q.dez)st=1;
+function regler(o,pad){
+ var q=o.q,lo=q.lo,hi=q.hi,R=hi-lo,st=q.dez?.5:R<=1500?1:Math.pow(10,Math.floor(Math.log(R)/Math.LN10+1e-9)-3)*(R/Math.pow(10,Math.floor(Math.log(R)/Math.LN10+1e-9))>5?5:1);if(st<1&&!q.dez)st=1;
  function snap(v){v=Math.max(lo,Math.min(hi,v));if(q.log){var e=Math.pow(10,Math.floor(Math.log(v)/Math.LN10+1e-9)-1);return Math.round(v/e)*e}return Math.max(lo,Math.min(hi,Math.round(v/st)*st))}
  function val(x){x/=1000;return snap(q.log?Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*x):lo+R*x)}
  function pos(v){return(q.log?(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(v-lo)/R)*1000}
@@ -131,10 +130,10 @@ function regler(o,pad,hf){
  var los=btn("big go","Abgeben",function(){if(ans!=null||schubs(los))return;ans=v;put(v);state2(O,mine(O))});pad.appendChild(los);
 }
 // ---------- Reihenfolge antippen ----------
-function folge(o,pad,hf,text){
- var q=o.q;if(hf&&!sel.length)sel=[hf[0]];
+function folge(o,pad,text){
+ var q=o.q;
  var go=btn("big go","Abgeben",function(){if(sel.length<4||ans!=null||schubs(go))return;ans=sel.slice();put(ans);state2(O,mine(O))});
- var L=q.a.map(function(a,i){var b=btn("wahl","",function(){if(ans!=null||(hf&&i===hf[0]))return;var j=sel.indexOf(i);if(j>=0)sel=sel.slice(0,j);else sel.push(i);up()});b.appendChild(el("b","",""));b.appendChild(el("span","",text(a,i)));pad.appendChild(b);return b});
+ var L=q.a.map(function(a,i){var b=btn("wahl","",function(){if(ans!=null)return;var j=sel.indexOf(i);if(j>=0)sel=sel.slice(0,j);else sel.push(i);up()});b.appendChild(el("b","",""));b.appendChild(el("span","",text(a,i)));pad.appendChild(b);return b});
  function up(){L.forEach(function(b,i){var j=sel.indexOf(i);b.firstChild.textContent=j>=0?j+1:"";b.className="wahl"+(j>=0?" on":"")});go.disabled=sel.length<4}
  pad.insertBefore(el("p","leise","Tippe sie der Reihe nach an, von 1 bis 4."),pad.firstChild);pad.appendChild(go);up();
 }
@@ -165,8 +164,8 @@ function stoer(o,wrap,pad){
   G.appendChild(el("b","",n));G.appendChild(el("span","",by("glas")+" hat dich eingelegt. Klopf den Deckel auf!"));wrap.appendChild(G);
  }
 }
-// Kater Karton: Der erste Versuch fällt vom Tisch
-var stubs=0,katze="",KATZ="Der Kater hat deine Antwort vom Tisch geschubst. Noch einmal!";
+// Vom Tisch: Der erste Versuch fällt vom Tisch
+var stubs=0,katze="",KATZ="Ein Kater hat deine Antwort vom Tisch geschubst. Noch einmal!";
 function schubs(b){
  if(!stubs)return false;stubs--;katze=O.k;var c=b.className;b.className=c+" faellt";
  var n=document.querySelector(".nach");if(n)fill(n,[el("p","ereignis",KATZ)]);setTimeout(function(){b.className=b.className.replace(" faellt","")},900);return true;
@@ -201,8 +200,7 @@ function reveal(o,p,m,fresh){
  L.push(el("h2","",o.fi?r.up?r.up>1?"Zwei Stufen hoch!":"Eine Stufe hoch!":r.a==null?"Zu spät":"Leider falsch":r.p?"+"+dots(r.p)+" Punkte":r.a==null&&q.t!=="x"?"Keine Antwort":"Keine Punkte"));
  var why=[];
  if(q.t==="n"&&r.a!=null)why.push("Dein Tipp war "+zahl(r.a,q)+"."+(r.b?" Du warst am nächsten dran: 200 extra!":""));if(q.t==="o"&&r.a!=null)why.push(r.n===4?"Alles an der richtigen Stelle.":r.n+" von 4 an der richtigen Stelle.");
- if(r.f&&!o.fi)why.push("Du warst zuerst richtig.");if(r.x2)why.push("Extraportion: doppelte Punkte.");if(r.got)why.push("Mundraub: "+dots(r.got)+" Punkte geschnappt.");if(r.lost)why.push("Mundraub: "+dots(r.lost)+" Punkte verloren.");
- if(r.tw)why.push("Trostlacher: 300 Punkte fürs Danebenliegen.");if(r.sw)why.push("Im Schwarm: "+dots(r.sw)+" extra.");if(r.gr)why.push("Gruppenarbeit: Der Beste hat für dich mitgearbeitet.");
+ if(r.f&&!o.fi)why.push("Du warst zuerst richtig.");if(r.got)why.push("Mundraub: "+dots(r.got)+" Punkte geschnappt.");if(r.lost)why.push("Mundraub: "+dots(r.lost)+" Punkte verloren.");
  if(r.tr)why.push(r.tr===1?"Einer ist auf dich hereingefallen.":r.tr+" sind auf dich hereingefallen.");if(r.no)why.push("Du kanntest die echte Erklärung.");
  if(why.length)L.push(el("p","",why.join(" ")));
  L.push(box("panel",[el("small","",q.q),el("b","gross",q.t==="c"?q.a[o.y]:q.t==="n"?zahl(o.v,q):q.t==="x"?(o.l.filter(function(x){return x[3]})[0]||[""])[0]:o.y.map(function(i){return q.a[i]}).join(", ")),o.i?el("p","",o.i):null]));
