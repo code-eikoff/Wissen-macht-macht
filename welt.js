@@ -121,7 +121,7 @@ function truppe(o){
   U.hak(!!(p[4]&&p[5]&&/lobby|door|ask|write|pick|reveal|fin/.test(o.p)&&!(o.fi&&o.p==="reveal")));
   U.plus(r?r.up?"+"+r.up:r.p?"+"+dots(r.p):"":"",P.length>6&&i%2);
   var z={x:q.x(i),y:-.3,z:4,s:q.s,ry:0};
-  if(L){var h=Math.min(N,p[7]);if(r&&r.up&&modus!==o.k){z.y=Math.min(N,p[7]-r.up)*u;spaeter(.7,function(){feder(R,{y:h*u},{k:40,d:9})})}else z.y=h*u;z.z=2}
+  if(A.gross(o))z.y=-8;else if(L){var h=Math.min(N,p[7]);if(r&&r.up&&modus!==o.k){z.y=Math.min(N,p[7]-r.up)*u;spaeter(.7,function(){feder(R,{y:h*u},{k:40,d:9})})}else z.y=h*u;z.z=2}
   if(o.p==="end"){var w=W.indexOf(p[0]),rest=P.filter(function(x){return W.indexOf(x[0])<0}),j=rest.indexOf(p),e=plaetze(rest.length,rest.length>6?-2.8:-3.5,4.6,1.9);
    if(w>=0)z={x:(w-(W.length-1)/2)*2.2,y:2.1,z:-3.6,s:1.35,ry:0};else z={x:e.x(j),y:.1,z:4.4,s:Math.min(.66,e.s*.86),ry:0}}
   U.thront=o.p==="end"&&W.indexOf(p[0])>=0;R.children[0].visible=R.children[1].visible=!U.thront;U.fig.position.y=U.thront?.2:1.2;U.fuss=U.fig.position.y;
@@ -157,7 +157,7 @@ function kachel(o,t,x,y,w,h,i){ // Antwort: t={z:Zeichen,s:Text,u:Unterzeile,l:K
   if(kw)koepfe(g,t.l,W-18,H*.15,H*.7,kw)})}};
 }
 function rahm(x,y,w,h){ // goldener Bilderrahmen, dahinter liegt das HTML-Bild
- return{key:"r"+w+h,x:x,y:y,z:0,bau:function(){var b=new Modelle.Bau(),G=0xffc83a,d=.34;b.B(0,h/2+.08,0,w+.7,.36,d,G).B(0,-h/2-.08,0,w+.7,.36,d,G).B(-w/2-.17,0,0,.36,h+.2,d,G).B(w/2+.17,0,0,.36,h+.2,d,G).B(0,0,-.1,w,h,.06,0x1a0412,{r:0});[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(e){b.S(e[0]*(w/2+.17),e[1]*(h/2+.08),.1,.3,.3,.2,0xe8274b)});
+ return{key:"r"+w+h,x:x,y:y,z:0,von:{s:1},bau:function(){var b=new Modelle.Bau(),G=0xffc83a,d=.34;b.B(0,h/2+.08,0,w+.7,.36,d,G).B(0,-h/2-.08,0,w+.7,.36,d,G).B(-w/2-.17,0,0,.36,h+.2,d,G).B(w/2+.17,0,0,.36,h+.2,d,G).B(0,0,-.1,w,h,.06,0x1a0412,{r:0});[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(e){b.S(e[0]*(w/2+.17),e[1]*(h/2+.08),.1,.3,.3,.2,0xe8274b)});
   var m=M.farbe(),R=Modelle.netz(Modelle.schmelz(b.g.k),m);[-w*.36,w*.36].forEach(function(q){var s=new THREE.Mesh(B.seil,B.gold);s.position.set(q,h/2+6.2,-.1);R.add(s)});R.userData={weg:function(){R.children[0].geometry.dispose();m.dispose()}};return R},bei:function(d){rahmen={o:d,w:w,h:h}}};
 }
 function plattenspieler(x,y){return{key:"ton",x:x,y:y,z:0,bau:function(){
@@ -176,44 +176,46 @@ function lineal(o,x,y,w,hh){ // Zahlenstrahl mit Köpfen
 function zeile(s,y,x,w){return s?{key:s,x:x||0,y:y,z:1.2,w:.25,von:{s:.01},bau:function(){return tafel(w||19,.78,"#4a0a28",function(g,W,H){text(g,s,16,3,W-32,H-6,31,{c:"#ffe3ec"})},{d:.12})}}:null}
 function dazu(w,k,v){if(v)w[k]=v}
 function szene(o){
- var g2,W={},q=o.q,t=o.top&&o.p!=="door"?thema(o.top):null,m=null;auf=null;
+ var hx=o.sw==="aus"?0:1.9,gw=hx?19.2:22.4,g2,W={},q=o.q,t=o.top&&o.p!=="door"?thema(o.top):null,m=null;auf=null;
  if(o.p==="door"){
-  var tp=A.who(o,o.t);W.kopf=brett(tp?tp[1]+" zieht das nächste Thema":"Welches Thema soll es sein?",0,9.95,15,1.05,{seil:1,px:.72});
-  o.d.forEach(function(k,i){W["k"+k]=karte(k,o,i,.15+i*.16,(i-1)*5.8,6.45,.92)});
+  var tp=A.who(o,o.t);W.kopf=brett(tp?tp[1]+" zieht das nächste Thema":"Welches Thema soll es sein?",hx,9.95,15,1.05,{seil:1,px:.72});
+  o.d.forEach(function(k,i){W["k"+k]=karte(k,o,i,.15+i*.16,hx+(i-1)*5.7,6.45,.92)});
  }else if(o.p==="intro"){
-  W["k"+o.top]=karte(o.top,o,0,0,-6.3,6.85,1.04);W["k"+o.top].bei=function(d){d.userData.K.st=[];if(d.userData.n!=="-"){d.userData.n="-";d.userData.nach()}};
-  W.kopf=brett(t[1],4,8.7,12.6,2.1,{seil:1,px:1.35,f:GOLD});W.sub=brett(TYPEN[typ(o.top)][1],4,5.7,12.6,2.2,{px:.72,d:0,w:.12});
+  W["k"+o.top]=karte(o.top,o,0,0,hx?-4.6:-6.3,6.85,1.04);W["k"+o.top].bei=function(d){d.userData.K.st=[];if(d.userData.n!=="-"){d.userData.n="-";d.userData.nach()}};
+  W.kopf=brett(t[1],hx?5:4,8.7,hx?12:12.6,2.1,{seil:1,px:1.35,f:GOLD});W.sub=brett(TYPEN[typ(o.top)][1],hx?5:4,5.7,hx?12:12.6,2.2,{px:.72,d:0,w:.12});
  }else if(o.p==="load"){
-  if(o.top==="k"&&o.f.vid==="play"){W.rahmen=rahm(-5.9,6.4,12.5,7.03);W.frage=brett("Wie oft wurde dieses Video angeklickt?",7.1,8.3,10.4,3.8,{seil:1,px:1.05});m=A.box("media vidslot",[])}
+  if(o.top==="k"&&o.f.vid==="play"){W.rahmen=riesig([20.89,11.75]);m=A.box("media vidslot",[])}
   else if(!o.fi)W.kopf=brett("Gleich geht's los …",0,7.5,9,1.5,{seil:1,px:.8});
  }else if(o.p==="write"){
-  W.kopf=brett("Was bedeutet das?",0,9.9,8.4,.95,{px:.6,d:0});W.wort={key:q.w,x:0,y:7.7,bau:function(){return tafel(19,2.9,GOLD,function(g,X,H){text(g,q.w,30,10,X-60,H-20,150,{d:1})},{seil:1})}};
-  W.sub=brett("Erfindet am Handy eine Erklärung, die alle glauben. 400 Punkte für jeden, der darauf hereinfällt, 800 fürs Erkennen der echten.",0,4.9,17,1.75,{px:.5,d:0,w:.15});
+  W.kopf=brett("Was bedeutet das?",hx,9.9,8.4,.95,{px:.6,d:0});W.wort={key:q.w,x:hx,y:7.7,bau:function(){return tafel(18.6,2.9,GOLD,function(g,X,H){text(g,q.w,30,10,X-60,H-20,150,{d:1})},{seil:1})}};
+  W.sub=brett("Erfindet am Handy eine Erklärung, die alle glauben. 400 Punkte für jeden, der darauf hereinfällt, 800 fürs Erkennen der echten.",hx,4.9,17,1.75,{px:.5,d:0,w:.15});
  }else if(o.p==="pick"){
-  W.kopf=brett(q.q,0,9.9,17,1.05,{seil:1,px:.72});gitter(W,o.l.map(function(s,i){return{z:A.LET.charAt(i),s:s,art:""}}),0,o.l.length>8?6.5:6.7,22.4,o.l.length>8?5.6:5,2);
- }else if((o.p==="ask"||o.p==="reveal")&&o.fi){
+  W.kopf=brett(q.q,hx,9.9,17,1.05,{seil:1,px:.72});gitter(W,o.l.map(function(s,i){return{z:A.LET.charAt(i),s:s,art:""}}),hx,o.l.length>8?6.5:6.7,gw,o.l.length>8?5.6:5,2);
+ }else if((o.p==="ask"&&!A.gross(o)||o.p==="reveal")&&o.fi){
   W.frage=brett(q.q,-7.2,o.p==="ask"?7.2:9.3,9.8,q.m&&o.p==="ask"?1.7:o.p==="ask"?4.6:2.5,{seil:1,px:.95,key:o.p});
   if(o.p==="ask"){if(q.m){g2=A.mass(q.m,o,9.6,6);if(q.m.k==="ton"){W.platte=plattenspieler(-7.2,5.4);W.platte.s=.88}else W.rahmen=rahm(-7.2,5.5,g2[0],g2[1]);W.frage.y=9.75;m=q.m.k==="ton"?null:A.media(q.m,false,o)}W.sub=zeile("Antwortet am Handy.",q.m?1.75:4.3,-7.2,9.4)}
   else{if(q.t==="c")gitter(W,q.a.map(function(s,i){return{z:i===o.y?"✓":A.LET.charAt(i),s:s,art:i===o.y?"yes":"no",l:tipp(o,i)}}),-7.2,5.4,9.8,4.9,1);if(q.t==="o")gitter(W,folge(o),-7.2,5.4,9.8,4.9,1);if(q.t==="n"){W.wert=wert(o,-7.2,7,9.8);W.lin=lineal(o,-7.2,5.5,8.2,3)}dazu(W,"zus",zeile(o.i,q.t==="n"?1.55:2.45,-7.2,9.4))}
+ }else if(o.p==="ask"&&A.gross(o)){W.rahmen=riesig(A.mass(q.m,o,23.4,11.75));m=A.media(q.m,false,o);
  }else if(o.p==="ask"){
   var hi=o.nt||({c:"Die Antworten stehen auf eurem Handy.",n:"Schätzt am Handy. Wer am nächsten dran ist, bekommt extra.",o:"Bringt die vier Dinge am Handy in die richtige Reihenfolge."}[q.t]);
   if(q.m){
-   if(q.m.k==="ton")W.platte=plattenspieler(-6,7.15);else{g2=A.mass(q.m,o,12.5,7.7);W.rahmen=rahm(-5.9,6.4,g2[0],g2[1]);m=A.media(q.m,false,o)}
-   W.frage=brett(q.q,7.1,8.3,10.4,3.8,{seil:1,px:1.05});W.sub=brett(hi,7.1,5.2,10.4,1.6,{px:.5,d:0,f:"#4a0a28",c:"#ffe3ec",w:.15});
-  }else{W.frage=brett(q.q,0,7.95,20.5,4.3,{seil:1,px:1.25});W.sub=zeile(hi,4.95,0,14)}
+   W.platte=plattenspieler(hx?-3.9:-6,7.15);
+   W.frage=brett(q.q,hx?6.7:7.1,8.3,10.2,3.8,{seil:1,px:1.05});W.sub=brett(hi,hx?6.7:7.1,5.2,10.2,1.6,{px:.5,d:0,f:"#4a0a28",c:"#ffe3ec",w:.15});
+  }else{W.frage=brett(q.q,hx,7.95,hx?18.8:20.5,4.3,{seil:1,px:1.25});W.sub=zeile(hi,4.95,hx,14)}
  }else if(o.p==="reveal"){
-  var M2=q.m,bx=M2?6.6:0,bw=M2?11.6:22.4,kl=M2&&M2.k!=="ton";
-  if(M2){if(M2.k==="ton"&&!M2.art)W.platte=plattenspieler(-6.3,7.1);else{g2=kl?A.mass(M2,o,11.6,6.9):[6.2,6.2];W.rahmen=rahm(-6.5,kl?6.85:7.1,g2[0],g2[1]);m=A.media(M2,true,o)}}
-  W.frage=brett(q.q,bx,9.85,M2?bw:20,1.1,{seil:1,px:.68,key:"r"});
+  var M2=q.m,kl=M2&&M2.k!=="ton",bx=kl?6.9:M2?hx?6.5:6.6:hx,bw=kl?11.2:M2?hx?10.8:11.6:gw;
+  if(M2){if(M2.k==="ton"&&!M2.art)W.platte=plattenspieler(hx?-4.3:-6.3,7.1);else{g2=kl?A.mass(M2,o,12.2,7.3):[6.2,6.2];W.rahmen=rahm(kl||!hx?-6.6:-4.4,kl?6.6:7.1,g2[0],g2[1]);m=A.media(M2,true,o)}}
+  W.frage=brett(q.q,bx,9.85,M2?bw:hx?18.6:20,1.1,{seil:1,px:.68,key:"r"});
   if(q.t==="c")gitter(W,q.a.map(function(s,i){return{z:i===o.y?"✓":A.LET.charAt(i),s:s,art:i===o.y?"yes":"no",l:tipp(o,i)}}),bx,kl?6.4:M2?6.9:7,bw,kl?5.4:M2?4.3:3.8,M2?1:2);
   if(q.t==="o")gitter(W,folge(o),bx,6.9,Math.min(bw,16),4.3,1);
-  if(q.t==="x")gitter(W,o.l.map(function(x,i){return{z:x[3]?"✓":A.LET.charAt(i),s:x[0],u:x[3]?"Die echte Erklärung":x[1].length?"erfunden von "+A.names(x[1].map(function(i){return A.who(o,i)}).filter(Boolean)):"aus dem Hut gezaubert",art:x[3]?"yes":"no",l:x[2].map(function(i){return A.who(o,i)}).filter(Boolean)}}),0,o.l.length>8?6.45:6.8,22.4,o.l.length>8?5.6:4.6,2);
-  if(q.t==="n"){W.wert=wert(o,bx,kl?8.1:8.4,M2?bw:13);W.lin=lineal(o,bx,kl?6.4:6.85,M2?9.6:19,kl?3.4:0)}
-  var zu=A.zusatz(o);dazu(W,"zus",zeile(zu,kl?2.45:q.t==="n"&&!M2?4.05:M2?3.65:4.1,q.t==="n"&&M2&&!kl?-6.3:0,q.t==="n"&&M2&&!kl?10.6:22));
+  if(q.t==="x")gitter(W,o.l.map(function(x,i){return{z:x[3]?"✓":A.LET.charAt(i),s:x[0],u:x[3]?"Die echte Erklärung":x[1].length?"erfunden von "+A.names(x[1].map(function(i){return A.who(o,i)}).filter(Boolean)):"aus dem Hut gezaubert",art:x[3]?"yes":"no",l:x[2].map(function(i){return A.who(o,i)}).filter(Boolean)}}),hx,o.l.length>8?6.45:6.8,gw,o.l.length>8?5.6:4.6,2);
+  if(q.t==="n"){W.wert=wert(o,bx,kl?8.1:8.4,M2?bw:13);W.lin=lineal(o,bx,kl?6.4:6.85,M2?hx&&!kl?9:9.6:hx?16.6:19,kl?3.4:0)}
+  var zu=A.zusatz(o);dazu(W,"zus",zeile(zu,kl?2.45:q.t==="n"&&!M2?4.05:M2?3.65:4.1,q.t==="n"&&M2&&!kl?hx?-4.4:-6.3:kl?0:hx,q.t==="n"&&M2&&!kl?hx?7:10.6:kl||!hx?22:19));
  }else if(o.p==="fin"){
   W.kopf=brett("Der Weg zum Thron",-7.2,9.6,9.4,1.6,{seil:1,px:.9,f:GOLD});W.sub=brett("Richtige Antwort: eine Stufe höher.\nDie schnellste: zwei Stufen.\nWer zuerst oben ist, gewinnt.\nEure Punkte geben den Vorsprung.",-7.2,5.9,9.4,4.3,{px:.52,d:0,w:.12});
  }
- if(o.fi&&/fin|ask|load|reveal/.test(o.p))W.ziel=ziellinie(o);
+ if(o.fi&&/fin|ask|load|reveal/.test(o.p)&&!A.gross(o))W.ziel=ziellinie(o);
+ if(hx&&/door|intro|write|pick/.test(o.p)||hx&&!o.fi&&(o.p==="ask"&&!A.gross(o)||o.p==="reveal"&&!kl||o.p==="load"&&!W.rahmen))herold(W,o,-10.7,4.35,0,1);
  if(!W.rahmen)rahmen=null;soll(W);bild3(m);
 }
 function ziellinie(o){return{key:"ziel",x:4.65,y:4.65,z:.4,von:{y:16},bau:function(){var b=new Modelle.Bau();b.B(0,0,-.4,13.6,.2,.5,0xffc83a,{r:.05});var m=M.farbe(),G=Modelle.netz(Modelle.schmelz(b.g.k),m),t=thronbau();setz(t,{y:.02,z:-1.2,s:.82});G.add(t);G.userData={weg:function(){m.dispose()}};return G}}}
@@ -221,11 +223,22 @@ function wert(o,x,y,w){return{key:"w"+o.v,x:x,y:y,z:.6,von:{s:.01},w:.15,k:120,d
 function folge(o){var q=o.q;return o.y.map(function(y,i){return{z:String(i+1),s:q.a[y],u:o.dd?o.dd[i]:"",art:"yes",l:o.pl.filter(function(p){var r=o.res[p[0]];return r&&r.a&&r.a[i]===y})}})}
 function tipp(o,i){return o.pl.filter(function(p){var r=o.res[p[0]];return r&&r.a===i})}
 function gitter(W,l,x,y,w,h,sp){var n=Math.ceil(l.length/sp),lw=.18,kh=Math.min(2.15,(h-(n-1)*lw)/n),kw=(w-(sp-1)*.3)/sp;l.forEach(function(t,i){var r=Math.floor(i/sp),c=i%sp;W["a"+i]=kachel(null,t,x+(c-(sp-1)/2)*(kw+.3),y+((n-1)/2-r)*(kh+lw),kw,kh,i)})}
+function riesig(g){var s=.66,r=rahm(0,5+(4.3-5)*s,g[0]*s,g[1]*s);r.z=8;return r} // näher an der Kamera, sonst verschwindet der untere Rand im Boden
+// ---------- Herold Trarabert in seiner Loge, dazu die Sprechblase ----------
+var redet=false;
+function herold(W,o,x,y,z,s){
+ W.herold={key:"herold",x:x,y:y,z:z,s:s,k:60,d:12,von:{x:x-7,y:y},bau:function(){
+  var G=new THREE.Group(),f=Modelle.bauen(HEROLD);G.add(f);
+  {f.position.y=-.55;var b=new Modelle.Bau();b.C(0,-.75,.1,1.5,1.32,1.5,0xe8274b,{s:26}).T(0,.02,.1,1.5,.13,0xffc83a,{rx:Math.PI/2,s:30}).T(0,-1.45,.1,1.34,.1,0xffc83a,{rx:Math.PI/2,s:30}).C(0,-1.85,.1,1.2,.15,.75,0xffc83a,{s:22});[-1,-.5,0,.5,1].forEach(function(a){b.S(Math.sin(a)*1.45,-.62,.1+Math.cos(a)*1.45,.17,.24,.07,0xffc83a,{ry:a,o:.6})});G.add(Modelle.netz(Modelle.schmelz(b.g.k),M.farbe({glanz:.4})))}
+  G.userData={fig:f,basis:f.position.y,fort:{x:x-8,y:y}};return G}};
+ if(o.sa&&o.sa[1]&&o.p!=="end")W.blase={key:o.sa[1],x:x+.35,y:9.35,z:.4,w:.3,k:110,d:12,von:{s:.01},bau:function(){var G=tafel(4.4,2.3,PAPIER,function(g,X,H){text(g,o.sa[1],12,10,X-24,H-20,44,{})},{d:.14}),b=new Modelle.Bau();b.C(0,-1.32,0,.32,.01,.5,0xfff6e6,{s:3});G.add(Modelle.netz(Modelle.schmelz(b.g.k),M.farbe({glanz:0})));G.userData.fort={s:.001};return G}};
+}
+function herolden(d){var f=d.userData.fig,a=redet?Math.floor(zeit*7.5)%2:0,l=a?"j":O&&O.p==="end"?"j":"n";if(d.userData.l!==l){d.userData.l=l;f.userData.laune(l)}var h=redet?Math.abs(Math.sin(zeit*6)):0;f.position.y=d.userData.basis+h*.07;f.scale.set(1-h*.015,1+Math.sin(zeit*2)*.012+h*.02,1);f.rotation.y=.28+Math.sin(zeit*.8)*.1;f.rotation.z=redet?Math.sin(zeit*3.1)*.04:0}
 // ---------- HTML-Bild in den Rahmen legen ----------
 function bild3(m){if(m3.firstChild)m3.textContent="";m3.hidden=true;auf=m;if(m)m3.appendChild(m)}
 function pos(x,y,z){var d=cam.position.z-z,h=2*d*Math.tan(FOV*Math.PI/360),H=cv.clientHeight,W=cv.clientWidth,k=H/h;return{x:W/2+(x-cam.position.x)*k,y:H/2-(y-cam.position.y)*k,k:k}}
 function decken(){
- if(!rahmen||!auf)return;var r=rahmen,p=r.o.position,a=pos(p.x-r.w/2,p.y+r.h/2,p.z+.05),b=pos(p.x+r.w/2,p.y-r.h/2,p.z+.05),ruht=!r.o.userData.f||Math.abs(r.o.userData.f.z.y-p.y)<.25,s=[a.x,a.y,b.x-a.x,b.y-a.y].map(Math.round).join();
+ if(!rahmen||!auf)return;var r=rahmen,p=r.o.position,a=pos(p.x-r.w/2,p.y+r.h/2,p.z+.05),b=pos(p.x+r.w/2,p.y-r.h/2,p.z+.05),ruht=!r.o.userData.f||Math.abs(r.o.userData.f.z.y-p.y)<.004&&Math.abs(r.o.userData.f.v.y||0)<.05,s=[a.x,a.y,b.x-a.x,b.y-a.y].map(Math.round).join();
  if(m3.hidden===ruht)m3.hidden=!ruht;if(m3.lage!==s){m3.lage=s;m3.style.left=a.x+"px";m3.style.top=a.y+"px";m3.style.width=b.x-a.x+"px";m3.style.height=b.y-a.y+"px"}if(ruht)A.placeVid();
 }
 function knoepfe(){ // unsichtbare Knöpfe der Lobby über die Figuren legen, damit man sie mit der Fernbedienung trifft
@@ -241,10 +254,10 @@ function kamera(){
 function takt(t){
  if(!laeuft)return;requestAnimationFrame(takt);var dt=Math.min(.05,(t-letzt)/1000||.016),echt=(t-letzt)/1000;letzt=t;zeit+=dt;tempo(echt);if(!laeuft)return;
  for(var i=wartend.length-1;i>=0;i--)if(wartend[i][0]<=zeit){var f=wartend[i][1];wartend.splice(i,1);f()}
- federn(dt);var k=1-Math.pow(.02,dt);cam.position.x+=(blick.x+Math.sin(zeit*.23)*.12-cam.position.x)*k;cam.position.y+=(blick.y+Math.sin(zeit*.31)*.06-cam.position.y)*k;cam.position.z+=(blick.z-cam.position.z)*k;
+ federn(dt);var k=1-Math.pow(.02,dt);cam.position.x+=(blick.x-cam.position.x)*k;cam.position.y+=(blick.y-cam.position.y)*k;cam.position.z+=(blick.z-cam.position.z)*k;
  for(var id in akt)leben(akt[id],dt);takte.slice().forEach(function(q){q.userData.takt(dt)});if(konfetti)konfetti.userData.takt(dt);
  if(dinge.platte)dinge.platte.userData.dreh.rotation.z-=dt*2.4;
- for(id in dinge)if(id.charAt(0)==="k"&&id!=="kopf"&&!dinge[id].userData.f)dinge[id].rotation.y=Math.sin(zeit*.9+dinge[id].position.x)*.07;
+ if(dinge.herold)herolden(dinge.herold);
  ren.render(sc,cam);decken();knoepfe();
 }
 function leben(R,dt){ // atmen, wippen, hüpfen, zusammenzucken
@@ -264,7 +277,7 @@ function ende(){
  ren=sc=cam=cv=null;akt={};dinge={};frei=[];takte=[];wartend=[];konfetti=null;rahmen=auf=null;O=null;modus="";B=null;
 }
 return{
- an:function(){return laeuft},
+ an:function(){return laeuft},sprich:function(v){redet=v},
  start:function(o){ // o.aus(warum) wird gerufen, wenn 3D nicht geht
   A=window.WMM;beiAus=o&&o.aus;if(laeuft)return Promise.resolve(true);if(!Modelle.kannGL())return Promise.reject(new Error("webgl"));
   return Promise.all([Modelle.laden(),document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load("40px Caprasimo"),document.fonts.load("700 40px Atkinson")]),new Promise(function(r){setTimeout(r,2500)})]).catch(function(){}):0]).then(function(){
@@ -281,7 +294,7 @@ return{
  },
  zeige:function(o){ // neuer Spielstand
   if(!laeuft)return;var erst=!O||modus!==o.k;if(!O)for(var i in akt)tilg(i);O=o;truppe(o);thron.visible=/lobby|door|intro|write|end/.test(o.p);
-  if(o.p==="lobby"||o.p==="end"){rahmen=null;soll({});bild3(null)}else if(erst||o.p==="door"||o.p==="intro")szene(o);
+  if(o.p==="lobby"||o.p==="end"){rahmen=null;var w={};if(o.p==="end"&&o.sw!=="aus")herold(w,o,8.1,3.1,-1,.86);soll(w);bild3(null)}else if(erst||o.p==="door"||o.p==="intro")szene(o);
   konf(o.p==="end");modus=o.k;kamera();
  },
  leer:function(){if(!laeuft)return;for(var i in akt)tilg(i);soll({});rahmen=null;bild3(null);konf(false);O=null;modus="";spaeter(1.1,Welt.parade)},

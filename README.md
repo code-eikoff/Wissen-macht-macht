@@ -16,6 +16,10 @@ Ohne Fernseher geht es auch: „Ohne Fernseher spielen“ macht das erste Handy 
 
 Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es zu langsam, schaltet das Spiel von selbst auf das einfache Bild um. Von Hand geht das unter Einstellungen, „Bild am Fernseher“.
 
+## Spielleiter
+
+Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Er benutzt die im Gerät eingebaute deutsche Stimme. Hat der Fernseher keine, spricht das Handy, das die Runde leitet. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
+
 ## Punkte
 
 | Spielart | Punkte |
@@ -32,6 +36,7 @@ Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es z
 - `bilder.js`: Bilderrätsel (Gemälde von über 80 Malerinnen und Malern aus vier Epochen, Orte, Tiere, Dinge), `laender.js`: Flaggen, Hauptstädte, Umrisse
 - `songs.js`, `songs2.js`: Songliste aus Ohrwurm, `woerter.js`, `woerter2.js`: Fremdwörter aus Wortschwindel
 - `figuren.js`: die 24 Figuren, `modelle.js`: ihre 3D-Modelle
+- `moderator.js`: Herold Trarabert, der Spielleiter: seine Sprüche und die Sprachausgabe
 - `welt.js`: der Thronsaal in 3D auf dem Fernseher
 - `quellen.js`: baut aus den Daten fertige Fragen
 - `spiel.js`: Regeln, Punkte und Einstellungen, `netz.js`: verschlüsselte Verbindung

@@ -27,7 +27,7 @@ $("jform").onsubmit=function(e){
  e.preventDefault();var n=tidy($("name").value,12);if(!n){say("Bitte gib deinen Namen ein.");$("name").focus();return}
  if(!solo&&!CODE.test(code)){code=cleanCode($("jcodein").value);if(!CODE.test(code)){say("Der Code hat 9 Zeichen und steht auf dem Fernseher.");$("jcodein").focus();return}}
  if(!subtle){say("Dieser Browser ist zu alt für die sichere Verbindung.");return}
- me.n=n;keep();say("");if(document.activeElement)document.activeElement.blur();enter();
+ Moderator.wecken();me.n=n;keep();say("");if(document.activeElement)document.activeElement.blur();enter();
 };
 function enter(){
  joined=true;A.awake();A.screen("phone");$("pmain").textContent="";fill($("pmain"),[el("p","gross","Verbindung wird aufgebaut …")]);head();
@@ -59,6 +59,8 @@ function draw(o){
  if(o.p==="lobby"&&A.setOpen()){if(o.c!==my)A.closeSet();else A.redrawSet();return}
  if($("phone").hidden)A.screen("phone");
  var m=$("pmain"),f={lobby:lobby,door:door,intro:intro,load:load,ask:frage,write:write,pick:vote,reveal:reveal,fin:finale,end:ende}[o.p];if(f)f(o,p,m,fresh);
+ A.rede(o,solo?o.sw==="tv"||o.sw==="handy":o.sw==="handy"&&o.c===my);
+ var al=m.querySelector(".spruch");if(al)m.removeChild(al);if(o.h&&!/lobby|ask|load/.test(o.p)){var sp=A.spruch(o);if(sp)m.insertBefore(sp,m.firstChild)} // ohne Fernseher steht der Herold am Handy
 }
 function readyBtn(o,p,t){return btn("big"+(p[5]?" on":""),p[5]?"Bereit. Warte auf die anderen":t,function(){send("rdy",{k:o.k,v:p[5]?0:1})})}
 function rest(o){var l=A.missing(o).filter(function(p){return p[0]!==my});return el("p","leise",l.length?"Es fehlt noch: "+A.names(l):"")}
