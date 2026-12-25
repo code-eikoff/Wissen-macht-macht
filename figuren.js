@@ -99,23 +99,3 @@ var F=[
 return F.map(function(f){return{id:f[0],n:f[1],c:f[2],t:f[3],s:f[4]}});
 })();
 function figurSVG(i){return'<svg viewBox="0 0 200 206" aria-hidden="true" focusable="false">'+FIGUREN[i].s+'</svg>'}
-// Die Mächte: Kürzel, Name, Stärke (1 harmlos, 2 mittel, 3 fies), Wirkung. Verteilt werden sie zufällig in spiel.js
-var MAECHTE=[
-["wackel","Wackelpudding",1,"Bei deinem Opfer wackelt und schwabbelt alles."],
-["klein","Banane zum Vergleich",1,"Die Antworten deines Opfers schrumpfen. Zum Größenvergleich liegt eine Banane daneben."],
-["mimimi","Mimimi",1,"Bei deinem Opfer wird jeder Vokal zum i. Mimimi!"],
-["spiegel","Frontkamera",1,"Dein Opfer sieht alles in Spiegelschrift."],
-["popup","Fensterplage",1,"Fünf Werbefenster springen bei deinem Opfer auf. Jedes muss einzeln weg."],
-["loch","Löcherkäse",2,"Bei deinem Opfer fehlen in allen Antworten Buchstaben."],
-["pixel","Kartoffelqualität",2,"Die Antworten deines Opfers sind so unscharf wie ein Handyfoto von 2004. Sie werden nur langsam klar."],
-["captcha","Kein Roboter?",2,"Dein Opfer muss erst alle Kronen antippen und beweisen, dass es kein Roboter ist."],
-["dreh","Verdreht",2,"Der ganze Bildschirm deines Opfers steht kopf."],
-["tausch","Tanzfieber",2,"Die Antworten deines Opfers tanzen und tauschen ständig die Plätze."],
-["lade","99 Prozent",3,"Dein Opfer sieht erst einmal nur einen Ladekreis. Er hängt bei 99 Prozent."],
-["wolle","Wollsturm",3,"Ein Gewitter aus Wollknäueln bedeckt die Antworten deines Opfers. Es muss sie erst wegwischen."],
-["glas","Eingelegt",3,"Dein Opfer sitzt im Gurkenglas. Erst nach acht Klopfern geht der Deckel auf."],
-["schubs","Vom Tisch",3,"Ein Kater schubst die erste Antwort deines Opfers vom Tisch. Es muss noch einmal ran."],
-["fehlt","Nicht gefunden",3,"Zwei Antworten deines Opfers sind leider nicht auffindbar."],
-["klau","Mundraub",3,"Liegst du richtig, schnappst du dir die halben Punkte deines Opfers."]
-].map(function(m){return{k:m[0],m:m[1],s:m[2],t:m[3]}});
-function macht(k){return MAECHTE.filter(function(m){return m.k===k})[0]}
