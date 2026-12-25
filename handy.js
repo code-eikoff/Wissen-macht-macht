@@ -62,14 +62,14 @@ function draw(o){
  A.rede(o,solo?o.sw==="tv"||o.sw==="handy":o.sw==="handy"&&o.c===my);
  var al=m.querySelector(".spruch");if(al)m.removeChild(al);if(o.h&&!/lobby|ask|load/.test(o.p)){var sp=A.spruch(o);if(sp)m.insertBefore(sp,m.firstChild)} // ohne Fernseher steht der Herold am Handy
 }
-function readyBtn(o,p,t){return btn("big"+(p[5]?" on":""),p[5]?"Bereit. Warte auf die anderen":t,function(){send("rdy",{k:o.k,v:p[5]?0:1})})}
+function readyBtn(o,p,t){return btn("big"+(p[5]?" on":" go"),p[5]?"Bereit. Warte auf die anderen":t,function(){send("rdy",{k:o.k,v:p[5]?0:1})})}
 function rest(o){var l=A.missing(o).filter(function(p){return p[0]!==my});return el("p","leise",l.length?"Es fehlt noch: "+A.names(l):"")}
 function chief(o,t){return o.c===my?btn("klein",t||"Ohne die anderen weiter",function(){var l=A.missing(o);A.ask(l.length?"Es fehlt noch: "+A.names(l):"Weiter?","Warten",A.unask,"Weiter",function(){A.unask();send("force",{k:o.k})})}):null}
 function lobby(o,p,m){
  var t={};o.pl.forEach(function(x){if(x[0]!==my)t[x[2]]=x[1]});var g=el("div","figs");figs(g,t,function(i){me.f=i;keep();send("fig",{v:i})},p[2]);
  var lead=o.c===my,all=!A.missing(o).length;
  fill(m,[el("h2","",p[5]?"Du bist bereit":"Wähle deine Figur"),o.nt?el("p","leise",o.nt):null,about(p[2],p[5]?"j":"n"),g,
-  lead&&p[5]&&all?btn("big go","Spiel starten",function(){send("go",{k:o.k})}):readyBtn(o,p,"Ich bin bereit"),lead&&p[5]&&all?null:rest(o),
+  lead&&p[5]&&all?btn("big go start","Spiel starten",function(){send("go",{k:o.k})}):readyBtn(o,p,"Ich bin bereit"),lead&&p[5]&&all?null:rest(o),
   lead?btn("","Einstellungen",function(){A.openSet({ph:1,get:function(){return O.f},set:function(s,v){send("set",{s:s,v:v})},done:function(){A.screen("phone");draw(O)}})}):null,
   box("panel",[el("b","",lead?"Du leitest das Spiel":"So spielt ihr"),el("p","",A.summary(o.f))]),
   solo?box("panel",[el("b","","Mitspieler einladen"),el("p","","QR-Code scannen oder diesen Code eingeben: "+spaced(Spiel.code())),qrBox()]):null,
@@ -105,7 +105,7 @@ function state2(o,p){ // nach dem Abgeben: Eingabe sperren
 // ---------- Schieberegler ----------
 function regler(o,pad){
  var q=o.q,lo=q.lo,hi=q.hi,R=hi-lo,st=q.dez?.5:R<=1500?1:Math.pow(10,Math.floor(Math.log(R)/Math.LN10+1e-9)-3)*(R/Math.pow(10,Math.floor(Math.log(R)/Math.LN10+1e-9))>5?5:1);if(st<1&&!q.dez)st=1;
- function ohne(v){var s=zahl(v,q);return q.u?s.slice(0,-q.u.length-1):s}
+ function ohne(v){return ohneEinheit(v,q)}
  function snap(v){v=Math.max(lo,Math.min(hi,v));if(q.log){var e=Math.pow(10,Math.floor(Math.log(v)/Math.LN10+1e-9)-1);return Math.round(v/e)*e}return Math.max(lo,Math.min(hi,Math.round(v/st)*st))}
  function val(x){x/=1000;return snap(q.log?Math.exp(Math.log(lo)+(Math.log(hi)-Math.log(lo))*x):lo+R*x)}
  function pos(v){return(q.log?(Math.log(v)-Math.log(lo))/(Math.log(hi)-Math.log(lo)):(v-lo)/R)*1000}

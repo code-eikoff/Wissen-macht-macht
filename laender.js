@@ -195,5 +195,5 @@ ae|Vereinigte Arabische Emirate|Abu Dhabi|as|1|83600|om sa|784
 us|USA|Washington|na|1|9372610|ca mx|840
 gb|Großbritannien|London|eu|1|242900|ie|826
 vn|Vietnam|Hanoi|as|1|331212|kh cn la|704
-cf|Zentralafrika. Republik|Bangui|af|3|622984|cm td cd cg ss sd|
+cf|Zentralafrikanische Republik|Bangui|af|3|622984|cm td cd cg ss sd|
 cy|Zypern|Nikosia|eu|2|9251||196`.split("\n").map(function(l){var p=l.split("|");return{k:p[0],n:p[1],h:p[2],r:p[3],d:Number(p[4]),f:Number(p[5]),g:p[6]?p[6].split(" "):[],u:p[7]}});
