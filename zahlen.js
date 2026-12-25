@@ -1,6 +1,21 @@
 // Schätzfragen: Frage|Lösung|kleinster Wert|größter Wert|Einheit|Zusatzwissen
 // Reihenfolge: Frage|1. | 2. | 3. | 4. (richtig sortiert)
-var SCHAETZ=`Wie hoch ist der Eiffelturm mit Antennen?|330|100|800|Meter
+var SCHAETZ=`Wie viele Jahre saß Queen Elizabeth II. auf dem Thron?|70|40|90|Jahre
+In welchem Jahr öffnete das erste McDonald's in Deutschland?|1971|1950|2000|
+In welchem Jahr wurde in Bayern das Reinheitsgebot für Bier erlassen?|1516|1200|1850|
+Wie viele Abgeordnete zogen nach der Wahl 2021 in den Bundestag ein?|736|300|1200|Abgeordnete
+Wie alt war Konrad Adenauer, als er Bundeskanzler wurde?|73|40|90|Jahre
+Für wie viele Millionen Dollar wurde 2017 das Gemälde „Salvator Mundi“ versteigert?|450|50|900|Millionen Dollar|Es gilt als teuerstes je versteigertes Bild
+Wie viele Jahre saß Nelson Mandela insgesamt in Haft?|27|5|45|Jahre
+Wie viele Jahre dauerte der Hundertjährige Krieg?|116|60|160|Jahre
+In welchem Jahr durften Frauen in Deutschland erstmals das Parlament wählen?|1919|1870|1960|
+In welchem Jahr wurde in den USA die Antibabypille zugelassen?|1960|1930|1990|
+Wie viele Bände hat Prousts „Auf der Suche nach der verlorenen Zeit“?|7|2|20|Bände
+In welchem Jahr erschien der erste „Spiegel“?|1947|1920|1975|
+Wie viele Ehefrauen hatte Heinrich VIII.?|6|1|15|Ehefrauen
+In welchem Jahr ging in Tübingen der erste deutsche Geldautomat in Betrieb?|1968|1950|1990|
+Wie viele Buchstaben hat der längste Ortsname in Wales?|58|20|90|Buchstaben|Kurz sagt man Llanfairpwll
+Wie hoch ist der Eiffelturm mit Antennen?|330|100|800|Meter
 Wie viele Stufen hat der Kölner Dom bis zur Aussichtsplattform?|533|100|1200|Stufen
 Wie hoch ist die Zugspitze?|2962|1500|4500|Meter
 Wie hoch ist der Mount Everest?|8849|6000|11000|Meter

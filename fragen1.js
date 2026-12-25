@@ -1,7 +1,7 @@
 // Wissensfragen: Thema+Schwierigkeit|Frage|richtig|falsch|falsch|falsch|Zusatzwissen (kann fehlen)
 // Themen: n Natur & Tiere, g Geschichte, e Erdkunde, f Film & Serie, k Essen & Trinken, s Sport, w Wissenschaft & Technik,
-// l Sprache & Bücher, m Musik, b Körper & Medizin, u Unnützes Wissen, p Games & Internet. Schwierigkeit 1 leicht bis 3 schwer.
-// Neue Fragen einfach als Zeile ergänzen. Geht in fragen2.js weiter. Alle Fragen sind für dieses Spiel selbst geschrieben.
+// l Sprache & Bücher, m Musik, b Körper & Medizin, u Unnützes Wissen, p Games & Internet, z Bar & Genuss, o Politik & Geld, t Kunst & Kultur, r Redensarten. Schwierigkeit 1 leicht bis 3 schwer.
+// Neue Fragen einfach als Zeile ergänzen. Geht in fragen2.js und fragen3.js weiter. Alle Fragen sind für dieses Spiel selbst geschrieben.
 var FRAGEN=[];
 function fragen(t){t.split("\n").forEach(function(l){var p=l.split("|");if(p.length>5)FRAGEN.push({c:p[0].charAt(0),d:Number(p[0].charAt(1)),q:p[1],a:p.slice(2,6),i:p[6]||""})})}
 fragen(`n1|Wie viele Beine hat eine Spinne?|8|6|10|12
