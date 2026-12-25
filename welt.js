@@ -103,10 +103,20 @@ function akteur(p,x){
  U.laun=function(l){if(U.laune!==l){U.laune=l;f.userData.laune(l);if(l==="j")U.hop=zeit+2.6}};
  U.hak=function(v){if(U.hv!==v){U.hv=v;feder(h,{s:v?1:.001},{k:160,d:12})}};
  U.plus=function(s,eng){if(U.pk===s)return;U.pk=s;pl.visible=!!s;if(s){pl.userData.mal(function(g,w,h){text(g,s,0,0,w,h,eng?54:66,{d:1,c:PAPIER,rand:1})});var ky=U.grz<1?2.75:3.9;setz(pl,{y:ky-1,s:.4});feder(pl,{y:ky,s:1},{k:90,d:12})}};
+ var kp=flaeche(1.9,1.05,96),br=null;kp.position.set(0,1.42,1.3);kp.visible=false;R.add(kp);
+ U.kleb=function(s,i){if(U.kk===s)return;U.kk=s;kp.visible=!!s;if(!s)return;var ky=U.grz<1?2.55:3.75;
+  kp.userData.mal(function(g,w,h){g.save();g.translate(w/2,h/2);g.rotate(i%2?.12:-.12);g.font="400 58px Anton, Impact, sans-serif";g.textAlign="center";g.textBaseline="middle";var b=Math.min(w-8,g.measureText(s).width+36);g.fillStyle=PAPIER;g.fillRect(-b/2,-38,b,76);g.fillStyle=TIEF;g.fillText(s,0,4,w-30);g.restore()});setz(kp,{y:ky-.4,s:.01});feder(kp,{y:ky,s:1},{k:170,d:12,w:.3+i*.08})};
+ U.cool=function(v){ // Pixel-Sonnenbrille fällt von oben auf die Nase
+  if(!!br===v)return;if(!v){f.remove(br);br.userData.weg();br=null;return}var a=f.userData.auge;if(!a)return;
+  var b=new Modelle.Bau(),e=a[0],s=a[3],px=s*.5,hb=Math.max(e*.86,s*1.5),z=0;
+  [-e,e].forEach(function(x){b.B(x,px*.45,z,hb*2-px*.3,px*.9,.05,0x0b0b0b,{r:0,o:0}).B(x,-px*.35,z,hb*1.5,px*.75,.05,0x0b0b0b,{r:0,o:0}).B(x,-px*.95,z,hb*.9,px*.5,.05,0x0b0b0b,{r:0,o:0}).B(x-px*.8,px*.4,z+.03,px*.45,px*.4,.02,0xffffff,{r:0,o:0}).B(x-px*.35,0,z+.03,px*.45,px*.4,.02,0xffffff,{r:0,o:0})});
+  b.B(0,px*.7,z,e*2+hb*1.9,px*.4,.06,0x0b0b0b,{r:0,o:0});var m=M.farbe();br=Modelle.netz(Modelle.schmelz(b.g.k),m);br.userData.weg=function(){br0.geometry.dispose();m.dispose()};var br0=br.children[0];
+  br.position.set(a[4]||0,a[1]+1.3,a[2]+s*.85);f.add(br);feder(br,{y:a[1]+s*.1},{k:70,d:13,w:.25});
+ };
  U.stapel=function(N,u){ // Finale: Stufenblöcke unter dem Podest, der Boden verdeckt, was noch nicht erreicht ist
   if(U.sn===N)return;U.sn=N;if(st){R.remove(st);st.userData.weg();st=null}if(!N)return;
   var b=new Modelle.Bau(),c=new THREE.Color(FIGUREN[p[2]].c),d=c.clone().multiplyScalar(.8);for(var i=0;i<N+1;i++)b.B(0,-(i+.5)*u,0,1.95,u*.93,1.1,(i%2?c:d).getHex(),{r:.05});var m=M.farbe({glanz:.3});st=Modelle.netz(Modelle.schmelz(b.g.k),m);st.userData.weg=function(){st.children[0].geometry.dispose();m.dispose()};R.add(st)};
- U.weg=function(){pod.userData.weg();t.userData.weg();pl.userData.weg();f.userData.weg();U.stapel(0)};
+ U.weg=function(){U.cool(false);kp.userData.weg();pod.userData.weg();t.userData.weg();pl.userData.weg();f.userData.weg();U.stapel(0)};
  U.nach=function(){};return R;
 }
 function sockel(c){ // Marmorblock mit Messingrand, obenauf ein Samtkissen
@@ -126,7 +136,7 @@ function truppe(o){
   var r=o.p==="reveal"&&o.res&&o.res[p[0]];
   U.laun(o.p==="lobby"?p[5]&&p[4]?"j":"n":o.p==="end"?W.indexOf(p[0])>=0?"j":rg.indexOf(p)===rg.length-1&&rg.length>1?"t":"n":A.mood(o,p));if(o.p==="end"&&W.indexOf(p[0])>=0)U.hop=zeit+999;else if(U.hop>zeit+9)U.hop=0;
   U.hak(!!(p[4]&&p[5]&&/lobby|door|ask|write|pick|reveal|fin/.test(o.p)&&!(o.fi&&o.p==="reveal")));
-  U.plus(r?r.up?"+"+r.up:r.p?"+"+dots(r.p):"":"",P.length>8);
+  var kleb=o.p==="reveal"&&o.me&&o.me.k[p[0]];U.plus(r?r.up?"+"+r.up:r.p?"+"+dots(r.p):"":"",P.length>8);U.kleb(kleb||"",i);U.cool(!!(o.p==="reveal"&&o.me&&o.me.b===p[0]));
   var z={x:q.x(i),y:-.3,z:4,s:q.s,ry:0};
   if(A.gross(o))z.y=-8;else if(L){var h=Math.min(N,p[7]);if(r&&r.up&&modus!==o.k){z.y=Math.min(N,p[7]-r.up)*u;spaeter(.7,function(){feder(R,{y:h*u},{k:40,d:9})})}else z.y=h*u;z.z=2}
   if(o.p==="end"){var w=W.indexOf(p[0]),rest=P.filter(function(x){return W.indexOf(x[0])<0}),j=rest.indexOf(p),e=plaetze(rest.length,rest.length>6?-2.8:-3.5,4.6,1.9);
@@ -192,7 +202,7 @@ function szene(o){
   W.kopf=brett(TYPEN[typ(o.top)][1]+(/[.?!]$/.test(TYPEN[typ(o.top)][1])?"":"."),hx?5:4,7.6,hx?12:12.6,3.4,{seil:1,px:1.05});
  }else if(o.p==="load"){
   if(o.top==="k"&&o.f.vid==="play"){W.rahmen=riesig([20.89,11.75]);m=A.box("media vidslot",[])}
-  else if(!o.fi)W.kopf=brett("Gleich geht's los …",0,7.5,9,1.5,{seil:1,px:.8});
+  else if(!o.fi)W.kopf=brett(o.f.meme?Meme.laden():"Gleich geht's los …",0,7.5,o.f.meme?14:9,1.5,{seil:1,px:.8});
  }else if(o.p==="write"){
   W.kopf=brett("Was bedeutet das?",hx,9.9,8.4,.95,{px:.6,d:0});W.wort={key:q.w,x:hx,y:7.7,bau:function(){return tafel(18.6,2.9,GOLD,function(g,X,H){text(g,q.w,30,10,X-60,H-20,150,{d:1})},{seil:1})}};
   W.sub=brett("Erfindet am Handy eine Erklärung, die alle glauben. 400 Punkte für jeden, der darauf hereinfällt, 800 fürs Erkennen der echten.",hx,4.9,17,1.75,{px:.5,d:0,w:.15});
@@ -285,9 +295,10 @@ function ende(){
 }
 return{
  an:function(){return laeuft},sprich:function(v){redet=v},
+ ort:function(id){var R=laeuft&&akt[id];if(!R)return null;var q=pos(R.position.x,R.position.y+3.1*R.scale.x,R.position.z);return{x:q.x,y:q.y}},
  start:function(o){ // o.aus(warum) wird gerufen, wenn 3D nicht geht
   A=window.WMM;beiAus=o&&o.aus;if(laeuft)return Promise.resolve(true);if(!Modelle.kannGL())return Promise.reject(new Error("webgl"));
-  return Promise.all([Modelle.laden(),document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load("600 40px 'Brygada 1918'"),document.fonts.load("600 40px Commissioner")]),new Promise(function(r){setTimeout(r,2500)})]).catch(function(){}):0]).then(function(){
+  return Promise.all([Modelle.laden(),document.fonts&&document.fonts.load?Promise.race([Promise.all([document.fonts.load("600 40px 'Brygada 1918'"),document.fonts.load("600 40px Commissioner"),document.fonts.load("400 40px Anton")]),new Promise(function(r){setTimeout(r,2500)})]).catch(function(){}):0]).then(function(){
    if(laeuft)return true;
    cv=document.createElement("canvas");cv.id="welt";cv.setAttribute("aria-hidden","true");document.body.insertBefore(cv,document.body.firstChild);
    ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"});ren.setClearColor(0x081512);sc=new THREE.Scene();cam=new THREE.PerspectiveCamera(FOV,16/9,.5,80);cam.position.set(0,6.5,30);
