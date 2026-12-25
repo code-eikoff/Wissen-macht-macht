@@ -1,4 +1,5 @@
-// Die zwölf Figuren samt ihrer Macht. Eigene Zeichnungen, Feld 200 mal 200, unten vom Podest abgeschnitten.
+// Die 24 Figuren samt ihrer Macht: Kürzel, Name, Farbe, Macht, Schlüssel der Macht, 1 = Angriff, Erklärung, Zeichnung.
+// Zu sehen sind normalerweise die 3D-Modelle aus modelle.js. Die flachen Zeichnungen hier sind die Reserve für Geräte ohne 3D.
 // Jede Figur hat drei Gesichter: n normal, j jubelt, t traurig. Welches zu sehen ist, steuert die Klasse am Rahmen.
 var FIGUREN=(function(){
 var K="#25061a",W="#fff",L='stroke="'+K+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
@@ -17,6 +18,7 @@ function g(x1,x2,y,s,mx,my,w,opt){
 }
 function krone(x,y,w,f){var h=w*.55;return p("M"+(x-w/2)+" "+y+"l"+(-w*.06)+" "+(-h)+"l"+w*.29+" "+h*.45+"L"+x+" "+(y-h*1.15)+"l"+w*.27+" "+h*.6+"l"+w*.29+" "+(-h*.45)+"L"+(x+w/2)+" "+y+"z",f||"#ffc83a")}
 function hermelin(y,f){return p("M14 206q4-"+(200-y)*.9+" 60-"+(200-y)+"h52q56 "+(200-y)*.1+" 60 "+(200-y)+"z",f)+p("M62 "+(y-2)+"q38 26 76 0q14 6 16 20q-54 34-108 0q2-14 16-20z",W)+z("M72 "+(y+14)+"l4 10l4-9zM97 "+(y+20)+"l4 10l4-10zM122 "+(y+14)+"l4 9l4-10z",K)}
+function b(f){return p("M22 206q4-60 60-64h36q56 4 60 64z","#25406e")+c(100,96,56,f)+g(80,120,92,13,100,116,28)+krone(100,48,54)} // schlichte Büste
 var F=[
 ["dose","Dosenkönig Detlef","#c9d3dc","Blechschild","schild",0,"Angriffe prallen an dir ab und treffen den Angreifer selbst.",
  p("M34 122q-22 14-14 44M166 122q22 14 14 44")+c(20,168,10,"#c9d3dc")+c(180,168,10,"#c9d3dc")+
@@ -79,7 +81,20 @@ var F=[
 ["schnecke","Schneckenfürst Schorsch","#ffb37a","Zeitlupe","zeit",0,"Lass dir Zeit: Du bekommst in dieser Runde immer den vollen Tempo-Bonus.",
  p("M12 206q-2-26 26-28h122q34 0 34 28z","#ffcf9e")+c(124,114,62,"#d9713c")+'<path d="M124 114q0-14 14-14t18 18-20 28-38-14-6-42 38-26 42 34" fill="none" stroke="'+K+'" stroke-width="6" stroke-linecap="round"/>'+z("M84 76q10-14 28-18l4 10q-16 4-24 14z","#f0a070")+
  '<g transform="rotate(16 134 52)">'+krone(134,56,50)+'</g>'+
- p("M22 196V122q0-28 30-28t32 28q2 34 6 62","#ffcf9e")+p("M40 98l-8-38M66 98l8-38")+'<g transform="translate(0 0)">'+g(31,75,54,15,54,136,28)+'</g>'+c(34,126,6,"#ff9f9f",0)+c(74,126,6,"#ff9f9f",0)+p("M36 166l18 12-18 12zM72 166l-18 12 18 12z","#3b6ef5")]
+ p("M22 196V122q0-28 30-28t32 28q2 34 6 62","#ffcf9e")+p("M40 98l-8-38M66 98l8-38")+'<g transform="translate(0 0)">'+g(31,75,54,15,54,136,28)+'</g>'+c(34,126,6,"#ff9f9f",0)+c(74,126,6,"#ff9f9f",0)+p("M36 166l18 12-18 12zM72 166l-18 12 18 12z","#3b6ef5")],
+// Neu, mit Humor aus dem Internet. Flach gibt es sie nur als schlichte Büste
+["kartoffel","Kartoffelkönig Knut","#d9b27a","Kartoffelqualität","pixel",1,"Die Antworten deines Opfers sind so unscharf wie ein Handyfoto von 2004. Sie werden nur langsam klar.",b("#d9b27a")],
+["lade","Lord Ladekreis","#8fb4e8","99 Prozent","lade",1,"Dein Opfer sieht erst einmal nur einen Ladekreis. Er hängt bei 99 Prozent.",b("#8fb4e8")],
+["captcha","Captcha-Comtesse Cora","#4fd1c0","Kein Roboter?","captcha",1,"Dein Opfer muss erst alle Kronen antippen und beweisen, dass es kein Roboter ist.",b("#4fd1c0")],
+["popup","Pop-up-Prinz Paul","#7ea2ff","Fensterplage","popup",1,"Fünf Werbefenster springen bei deinem Opfer auf. Jedes muss einzeln weg.",b("#7ea2ff")],
+["selfie","Selfie-Sissi","#ff9fd0","Frontkamera","spiegel",1,"Dein Opfer sieht alles in Spiegelschrift.",b("#ff9fd0")],
+["banane","Bananenbaronin Berta","#ffe36b","Banane zum Vergleich","klein",1,"Die Antworten deines Opfers schrumpfen. Zum Größenvergleich liegt eine Banane daneben.",b("#ffe36b")],
+["wurst","Leberwurst Lore","#d98b76","Mimimi","mimimi",1,"Bei deinem Opfer wird jeder Vokal zum i. Mimimi!",b("#d98b76")],
+["lachs","Sir Lachsalot","#ff9d82","Trostlacher","trost",0,"Liegst du daneben, bekommst du trotzdem 300 Punkte.",b("#ff9d82")],
+["kater","Kater Karton","#aeb6c8","Vom Tisch","schubs",1,"Die erste Antwort deines Opfers schubst der Kater vom Tisch. Es muss noch einmal ran.",b("#aeb6c8")],
+["fehler","Fürst Fehler 404","#cfc6ff","Nicht gefunden","fehlt",1,"Zwei Antworten deines Opfers sind leider nicht auffindbar.",b("#cfc6ff")],
+["ente","Quietsche-Herzogin Enta","#8fd0ff","Im Schwarm","schwarm",0,"Liegst du richtig, gibt es 150 Punkte extra für jeden anderen, der auch richtig liegt.",b("#8fd0ff")],
+["faul","Faultier-Fürst Fauli","#c2a78a","Gruppenarbeit","gruppe",0,"Die anderen arbeiten, du profitierst: Du bekommst mindestens halb so viele Punkte wie der Beste der Runde.",b("#c2a78a")]
 ];
 return F.map(function(f){return{id:f[0],n:f[1],c:f[2],m:f[3],k:f[4],an:f[5],t:f[6],s:f[7]}});
 })();

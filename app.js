@@ -22,8 +22,11 @@ var SY=(function(){
 })();
 function zeichen(k){return html("sy",'<svg viewBox="0 0 100 100" aria-hidden="true">'+SY[typ(k)]+'</svg>')}
 var THRON='<svg viewBox="0 0 200 190" aria-hidden="true"><g stroke="'+K+'" stroke-width="5" stroke-linejoin="round"><path d="M46 128V34q0-10 10-10h88q10 0 10 10v94z" fill="#ffc83a"/><path d="M62 118V46q38-18 76 0v72z" fill="#e8274b"/><path d="M52 24l-6-20 24 10L100 2l30 12 24-10-6 20z" fill="#ffc83a"/><path d="M26 100h22v52H26zM152 100h22v52h-22z" fill="#ffc83a"/><path d="M40 124h120v34H40z" fill="#e8274b"/><path d="M34 158h20v26H34zM146 158h20v26h-20z" fill="#ffc83a"/><circle cx="100" cy="30" r="7" fill="#3b6ef5"/></g><path d="M80 66l0 .1M100 60l0 .1M120 66l0 .1M80 90l0 .1M100 86l0 .1M120 90l0 .1" stroke="#ffc83a" stroke-width="8" stroke-linecap="round"/></svg>';
-function figur(i,mood){return html("fig m-"+(mood||"n"),figurSVG(i))}
-function kopf(p){var f=html("kopf",figurSVG(p[2]));f.style.background=FIGUREN[p[2]].c;f.title=p[1];return f}
+// Figuren als Foto des 3D-Modells. Solange die Fotos noch entstehen oder das Gerät kein 3D kann, springt die flache Zeichnung ein
+function malFig(d){var i=+d.getAttribute("data-f"),s=Modelle.foto(i,d.getAttribute("data-m"));if(s){var g=el("img");g.alt="";g.src=s;fill(d,[g])}else d.innerHTML=figurSVG(i);return d}
+function figur(i,mood){var d=el("div","fig m-"+(mood||"n"));d.setAttribute("data-f",i);d.setAttribute("data-m",mood||"n");return malFig(d)}
+setTimeout(function(){Modelle.fotos().then(function(){Array.prototype.forEach.call(document.querySelectorAll("[data-f]"),malFig)}).catch(function(){})},250);
+function kopf(p){var f=el("div","kopf");f.setAttribute("data-f",p[2]);f.setAttribute("data-m","n");malFig(f);f.style.background=FIGUREN[p[2]].c;f.title=p[1];return f}
 function marke(p,x){var c=box("marke",[kopf(p),el("span","",p[1])]);if(x)c.appendChild(el("b","",x));return c}
 function who(o,id){return o.pl.filter(function(p){return p[0]===id})[0]}
 function names(l){return l.map(function(p){return p[1]}).join(", ").replace(/, ([^,]*)$/," und $1")}
@@ -37,7 +40,7 @@ function fit(){
  var R=document.documentElement,W=window.innerWidth,H=window.innerHeight,s=SCREENS.filter(function(n){return!$(n).hidden})[0];if(!s||!W||!H)return;
  var a=document.activeElement;if(a&&(a.type==="text"||a.tagName==="TEXTAREA")&&fitS)return; // Tastatur offen
  var tall=W<H*1.05,mob=isPhone||s==="join"||(s==="settings"&&setView&&setView.ph),min=mob?12:4.5,size=mob?Math.max(15.5,Math.min(19,W/22)):tall?Math.min(W/25,H/44):Math.min(W/80,H/45);
- R.className=(tall?"tall ":"")+(mob?"mob":"");
+ R.className=(tall?"tall ":"")+(mob?"mob ":"")+(Welt.an()?"d3":"");
  if(fitH!==H){fitH=H;R.style.setProperty("--h",H+"px")}
  for(var i=0;i<14;i++){
   if(fitS!==size){fitS=size;R.style.fontSize=size+"px"}
@@ -47,7 +50,7 @@ function fit(){
  }
  placeVid();
 }
-window.addEventListener("resize",fit);window.addEventListener("orientationchange",function(){setTimeout(fit,300)});
+window.addEventListener("resize",function(){Welt.groesse();fit()});window.addEventListener("orientationchange",function(){setTimeout(fit,300)});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 var RE=document.documentElement,reqFS=RE.requestFullscreen||RE.webkitRequestFullscreen;
 function isFS(){return!!(document.fullscreenElement||document.webkitFullscreenElement)}
@@ -124,18 +127,22 @@ function media(m,offen,o){
  return d;
 }
 function antwort(o,v){var q=o.q;if(v==null)return"keine Antwort";return q.t==="c"?q.a[v]:q.t==="n"?zahl(v,q):q.t==="o"?v.map(function(i){return LET.charAt(i)}).join(" "):""}
+// Zahlenstrahl: wo die Lösung und die Tipps liegen, in Prozent
+function linie(o){
+ var q=o.q,r=o.res;
+ var L=function(v){return q.log?Math.log(v):v},A=[];o.pl.forEach(function(p){var x=r[p[0]];if(x&&x.a!=null)A.push([p,x.a])});
+  var lo=L(q.lo),hi=L(q.hi),all=A.map(function(a){return L(a[1])}).concat(L(o.v)),mi=Math.min.apply(null,all),ma=Math.max.apply(null,all),pad=Math.max((hi-lo)*.04,(ma-mi)*.18);lo=Math.max(lo,mi-pad);hi=Math.min(hi,ma+pad); // Ausschnitt, in dem die Tipps liegen
+  var X=function(v){return Math.max(3,Math.min(97,(L(v)-lo)/(hi-lo)*100))};A.sort(function(a,b){return a[1]-b[1]});var last=[-99,-99,-99];
+ return{soll:X(o.v),tips:A.map(function(a){var x=X(a[1]),row=0,D=q.m?15:9;while(row<2&&x-last[row]<D)row++;if(x-last[row]<D)row=last.indexOf(Math.min.apply(null,last));last[row]=x;return{p:a[0],x:x,row:row,b:r[a[0][0]].b,s:zahl(a[1],{u:"",log:q.log})}})};
+}
 // Auflösung für Fernseher und Handy
 function loesung(o){
  var q=o.q,r=o.res,has=function(f){return o.pl.filter(function(p){return r[p[0]]&&r[p[0]].a!=null&&f(r[p[0]].a)}).map(kopf)};
  if(q.t==="c")return[box("grid2",q.a.map(function(a,i){return box("ans"+(i===o.y?" yes":" no"),[el("b","",i===o.y?"✓":LET.charAt(i)),el("span","",a),box("heads",has(function(v){return v===i}))])}))];
  if(q.t==="o")return[box("ord",o.y.map(function(y,i){return box("ans yes",[el("b","",i+1),box("tx",[el("span","",q.a[y]),o.dd?el("small","",o.dd[i]):null]),box("heads",has(function(v){return v[i]===y}))])}))];
  if(q.t==="n"){
-  var L=function(v){return q.log?Math.log(v):v},A=[];o.pl.forEach(function(p){var x=r[p[0]];if(x&&x.a!=null)A.push([p,x.a])});
-  var lo=L(q.lo),hi=L(q.hi),all=A.map(function(a){return L(a[1])}).concat(L(o.v)),mi=Math.min.apply(null,all),ma=Math.max.apply(null,all),pad=Math.max((hi-lo)*.04,(ma-mi)*.18);lo=Math.max(lo,mi-pad);hi=Math.min(hi,ma+pad); // Ausschnitt, in dem die Tipps liegen
-  var X=function(v){return Math.max(3,Math.min(97,(L(v)-lo)/(hi-lo)*100))};A.sort(function(a,b){return a[1]-b[1]});
-  var line=box("line",[]),last=[-99,-99,-99];
-  A.forEach(function(a){var x=X(a[1]),row=0,D=q.m?15:9;while(row<2&&x-last[row]<D)row++;if(x-last[row]<D)row=last.indexOf(Math.min.apply(null,last));last[row]=x;var t=box("tip r"+row+(r[a[0][0]].b?" best":""),[kopf(a[0]),el("small","",zahl(a[1],{u:"",log:q.log}).replace(/^(\d{4})$/,"$1"))]);t.style.left=x+"%";line.appendChild(t)});
-  var s=box("soll",[]);s.style.left=X(o.v)+"%";line.appendChild(s);
+  var li=linie(o),line=box("line",[]);li.tips.forEach(function(a){var t=box("tip r"+a.row+(a.b?" best":""),[kopf(a.p),el("small","",a.s)]);t.style.left=a.x+"%";line.appendChild(t)});
+  var s=box("soll",[]);s.style.left=li.soll+"%";line.appendChild(s);
   return[el("div","wert",zahl(o.v,q)),line];
  }
  return[box("grid2",o.l.map(function(x,i){return box("ans"+(x[3]?" yes":" no"),[el("b","",x[3]?"✓":LET.charAt(i)),box("tx",[el("span","",x[0]),x[3]?el("small","","Die echte Erklärung"):x[1].length?el("small","","erfunden von "+names(x[1].map(function(i){return who(o,i)}).filter(Boolean))):el("small","","aus dem Hut gezaubert")]),box("heads",x[2].map(function(i){var p=who(o,i);return p&&kopf(p)}))])}))];
@@ -154,9 +161,18 @@ function satz(o,e){ // Was eine Macht bewirkt hat
 var O=null,lastK="",drawn="",clockEnd=0,clockLen=1,lastTick=0;
 function hostTV(){
  if(isLocal)return;if(!subtle){$("msg").textContent="Dieser Browser ist zu alt für die sichere Verbindung. Bitte einen aktuelleren verwenden.";return}
- tv=true;unlock();full(true);awake();screen("lobby");Spiel.lead({view:drawTV,arm:arm,stop:halt,qr:drawQR});$("opts").focus();
+ tv=true;unlock();full(true);awake();screen("lobby");saal3(Spiel.set().d3);Spiel.lead({view:drawTV,arm:arm,stop:halt,qr:drawQR});$("opts").focus();
 }
-function closeTV(){Spiel.close();tv=false;O=null;lastK=drawn="";show("over",false);screen("start");$("host").focus()}
+function closeTV(){Spiel.close();tv=false;O=null;lastK=drawn="";show("over",false);screen("start");Welt.leer();$("host").focus()}
+// Thronsaal in 3D an- oder ausschalten. Geht es nicht, bleibt das einfache Bild
+var kein3=false,alt3=null; // nach einem Fehlschlag erst wieder versuchen, wenn jemand die Einstellung umschaltet
+function melde(t){var d=$("melde");d.textContent=t;d.hidden=false;clearTimeout(melde.t);melde.t=setTimeout(function(){d.hidden=true},9000)}
+function ohne3(warum){kein3=true;if(tv&&Spiel.on()){Spiel.change("d3",0);if(warum)melde(warum)}drawn=lastK="";if(O&&tv)drawTV(O);fit()}
+function saal3(an){
+ if(!an){if(Welt.an()){Welt.stopp();drawn=lastK="";fit()}return}
+ if(Welt.an()||kein3||isPhone)return;
+ Welt.start({aus:ohne3}).then(function(){fit();if(tv){drawn=lastK="";if(O)drawTV(O)}else Welt.parade()}).catch(function(e){kein3=true;if(e&&e.message==="webgl"&&tv)ohne3("Dieser Fernseher kann kein 3D zeigen. Es geht mit dem einfachen Bild weiter.");fit()});
+}
 function joinUrl(){return location.origin+location.pathname+"?c="+Spiel.code()}
 var PQ=$("pqr"),TQ=$("qr");
 function drawQR(){
@@ -203,7 +219,7 @@ function drawTV(o){
  if(o.p==="lobby"&&setView){drawSet();return}
  var now=JSON.stringify(o,function(k,v){return k==="e"?undefined:v})+Spiel.code()+vidOn;if(now===drawn)return;drawn=now;
  var fresh=o.k!==lastK;lastK=o.k;if(fresh)show("over",false);
- if(o.p==="lobby")return tvLobby(o,fresh);
+ if(o.p==="lobby"){if(o.f.d3!==alt3){alt3=o.f.d3;kein3=false}saal3(o.f.d3);return tvLobby(o,fresh)}
  if(o.p==="end")return tvEnd(o,fresh);
  if($("stage").hidden)screen("stage");
  $("stage").className=o.fi?"fin":"";show("cast",!o.fi);
@@ -212,6 +228,12 @@ function drawTV(o){
  $("prog").textContent=o.fi?(o.p==="fin"?"":"Frage "+Math.max(1,o.n)):"Runde "+o.r+" von "+o.f.rn+(o.cn>1&&o.n?", Frage "+o.n+" von "+o.cn:"");
  $("next").textContent={door:"Auslosen",intro:"Los",ask:"Auflösen",write:"Abstimmen",pick:"Auflösen",reveal:o.la===2?o.f.fin?"Zum Finale":"Zur Siegerehrung":"Weiter",fin:"Los"}[o.p]||"Weiter";$("next").disabled=o.p==="load";
  var mid=$("mid"),miss=missing(o);
+ if(Welt.an()){ // alles Weitere spielt im Thronsaal
+  mid.textContent="";Welt.zeige(o);
+  $("w3").textContent=o.p==="reveal"&&!o.fi&&typeof o.f.go!=="number"||o.p==="fin"?miss.length?"Weiter, sobald alle bereit sind. Es fehlt noch: "+names(miss):"Es geht weiter …":o.p==="door"&&!who(o,o.t)?"Tippt am Handy auf eine Karte. Die meisten Stimmen gewinnen.":"";
+  if(fresh){if($("over").hidden)$("next").focus();var sd={door:"door",ask:"go",write:"go",fin:"ende",reveal:o.pl.some(function(p){return mood(o,p)==="j"})?"gut":"go"}[o.p];if(sd)play(sd)}
+  return fit();
+ }
  if(o.p==="door"){
   var tp=who(o,o.t);fill(mid,[el("h2","",tp?tp[1]+" zieht das nächste Thema":"Welches Thema soll es sein?"),box("doors",o.d.map(function(k,i){return karte(k,o,i)})),el("p","leise",tp?"":"Tippt am Handy auf eine Karte. Die meisten Stimmen gewinnen.")]);
  }else if(o.p==="intro"){
@@ -255,7 +277,7 @@ function tvLobby(o,fresh){
  fill($("who"),o.pl.map(function(p){var b=btn("act"+(p[4]?"":" off")+(p[5]&&p[4]?" done":""),"",function(){ask(p[1]+" aus der Runde nehmen?","Behalten",unask,"Entfernen",function(){unask();Spiel.kick(p[0])})});b.appendChild(figur(p[2],p[5]?"j":"n"));var d=box("pod",[el("span","",p[1]),el("small","",!p[4]?"weg":p[5]?"bereit":"noch nicht bereit")]);d.style.background=FIGUREN[p[2]].c;b.appendChild(d);return b}));
  $("hint").textContent=!Spiel.code()?"Verbindung wird aufgebaut …":(o.nt?o.nt+" ":"")+(!n?"Noch ist niemand da. Bis zu 10 Handys können mitmachen.":m.length?"Es fehlt noch: "+names(m):"Alle bereit!");
  $("sum").textContent=summary(o.f);$("go").disabled=!n||!!m.length;
- if(!$("go").disabled&&$("over").hidden&&(document.activeElement===document.body||document.activeElement===$("opts")))$("go").focus();fit();
+ if(!$("go").disabled&&$("over").hidden&&(document.activeElement===document.body||document.activeElement===$("opts")))$("go").focus();Welt.zeige(o);fit();
 }
 function sieger(o){var l=rank(o),a=l[0];return l.filter(function(p){return(!o.f.fin||p[7]===a[7])&&p[3]===a[3]})}
 function awards(o){return box("aw",o.aw.map(function(a){var p=who(o,a[2]);return p?box("",[kopf(p),box("",[el("b","",a[0]+": "+p[1]),el("small","",a[1]+" ("+a[3]+")")])]):null}))}
@@ -264,8 +286,8 @@ function tvEnd(o,fresh){
  if($("end").hidden)screen("end");var w=sieger(o);
  fill($("champf"),[html("thron",THRON)].concat(w.slice(0,3).map(function(p){return figur(p[2],"j")})));$("champ").textContent=w.length>1?names(w)+" teilen sich den Thron!":w[0][1]+" besteigt den Thron!";
  $("ctitle").textContent=w.length===1?FIGUREN[w[0][2]].n+" regiert ab sofort alles.":"";fill($("final"),endList(o));fill($("awards"),[awards(o)]);$("awards").parentNode.className=o.aw.length?"duo":"duo eins";
- $("ewait").textContent=missing(o).length?"Neue Runde, sobald alle bereit sind. Es fehlt noch: "+names(missing(o)):"";
- if(fresh){$("again").focus();play("ende")}fit();
+ var fe=missing(o);$("ewait").textContent=!fe.length?"":"Neue Runde, sobald alle bereit sind."+(document.documentElement.className.indexOf("d3")>=0&&fe.length>3?" Es fehlen noch "+fe.length+".":" Es fehlt noch: "+names(fe));$("final").className=o.pl.length>7?"eng":"";
+ if(fresh){$("again").focus();play("ende")}Welt.zeige(o);fit();
 }
 setInterval(function(){ // Uhr
  if(!O||!(tv||isPhone))return;var on=clockEnd&&!(O.p==="intro"&&O.quick),s=Math.max(0,clockEnd-Date.now())/1000,c=tv?$("clock"):$("pclock"),b=tv?$("bar"):$("pbar"),n=Math.ceil(s);
@@ -309,10 +331,11 @@ document.addEventListener("keydown",function(e){
   if(b===a||(dx?x*dx<5||(B.top>=A.bottom||B.bottom<=A.top):y*dy<5))return;var ovl=dx||(B.left<A.right&&B.right>A.left),d=Math.abs(dx?x:y)+Math.abs(dx?y:x)*(ovl?.2:2);if(d<bd){bd=d;best=b}});
  if(best)best.focus();
 });
-window.WMM={$:$,pqr:PQ,show:show,el:el,fill:fill,box:box,btn:btn,html:html,LET:LET,zeichen:zeichen,figur:figur,kopf:kopf,marke:marke,who:who,names:names,missing:missing,rank:rank,screen:screen,fit:fit,unlock:unlock,awake:awake,play:play,arm:arm,halt:halt,media:media,loesung:loesung,zusatz:zusatz,antwort:antwort,satz:satz,karte:karte,summary:summary,sieger:sieger,awards:awards,endList:endList,drawQR:drawQR,openSet:openSet,closeSet:closeSet,ask:ask,unask:function(){show("over",false)},THRON:THRON,
+window.WMM={SY:SY,linie:linie,mood:mood,placeVid:placeVid,$:$,pqr:PQ,show:show,el:el,fill:fill,box:box,btn:btn,html:html,LET:LET,zeichen:zeichen,figur:figur,kopf:kopf,marke:marke,who:who,names:names,missing:missing,rank:rank,screen:screen,fit:fit,unlock:unlock,awake:awake,play:play,arm:arm,halt:halt,media:media,loesung:loesung,zusatz:zusatz,antwort:antwort,satz:satz,karte:karte,summary:summary,sieger:sieger,awards:awards,endList:endList,drawQR:drawQR,openSet:openSet,closeSet:closeSet,ask:ask,unask:function(){show("over",false)},THRON:THRON,
  phone:function(){isPhone=true},state:function(o){O=o;if(o.e!=null){clockEnd=Date.now()+o.e*1000;clockLen=o.lim}else clockEnd=0},redrawSet:drawSet,setOpen:function(){return!!setView}};
 var isLocal=!/^https?:$/.test(location.protocol);
 if(isLocal){$("msg").textContent="Bitte über die https-Adresse öffnen, als Datei funktioniert das Spiel nicht.";$("host").disabled=true}
-fill($("parade"),FIGUREN.map(function(f,i){return figur(i,i%3===1?"j":"n")}));
+fill($("parade"),shuffle(FIGUREN.map(function(f,i){return i})).slice(0,13).map(function(f,i){return figur(f,i%3===1?"j":"n")}));
 fsLabel();screen("start");
+if(!/[?&][ch]=/.test(location.search)&&window.innerWidth>=900&&window.innerWidth>window.innerHeight&&Spiel.set().d3)saal3(1);
 })();
