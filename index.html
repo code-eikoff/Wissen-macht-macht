@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#7a0f3c">
 <title>Wissen macht Macht</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M12 80L4 26l26 18L50 12l20 32 26-18-8 54z' fill='%23ffc83a' stroke='%2325061a' stroke-width='6' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="stil.css?v=2">
+<link rel="stylesheet" href="stil.css?v=3">
 </head>
 <body>
 <button id="fs" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
@@ -15,7 +15,7 @@
 <main>
 <section id="start">
  <h1>Wissen macht Macht</h1>
- <p class="gross">Zwölf selbst ernannte Majestäten, ein einziger Thron. Quiz, Musik, Bilder, Klicks und geschwindelte Fremdwörter in einem Spiel.</p>
+ <p class="gross">24 selbst ernannte Majestäten, ein einziger Thron. Quiz, Musik, Bilder, Klicks und geschwindelte Fremdwörter in einem Spiel.</p>
  <div class="wahlen">
   <button id="host" class="go" type="button">Auf diesem Fernseher starten</button>
   <button id="play1" type="button">Mit dem Handy mitspielen</button>
@@ -45,7 +45,9 @@
  <div id="barw"><div id="bar"></div></div>
  <div id="mid"></div>
  <div id="cast"></div>
+ <div id="m3" hidden></div>
  <div id="vid" hidden></div>
+ <p id="w3"></p>
 </section>
 
 <section id="end" hidden>
@@ -70,8 +72,8 @@
   <input id="name" type="text" maxlength="12" autocomplete="off" autocapitalize="words" enterkeyhint="done">
   <div id="jcode"><label for="jcodein">Code vom Fernseher</label><input id="jcodein" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
   <h2>Wähle deine Figur</h2>
-  <div id="jfigs" class="figs"></div>
   <div id="jabout"></div>
+  <div id="jfigs" class="figs"></div>
   <p id="jmsg" role="alert"></p>
   <button id="jgo" class="big go" type="submit">Mitspielen</button>
  </form>
@@ -86,23 +88,26 @@
 </section>
 </main>
 
+<p id="melde" role="status" hidden></p>
 <button id="sound" type="button" class="go" hidden>Ton einschalten</button>
 <div id="over" role="dialog" aria-modal="true" aria-labelledby="otext" hidden><div><p id="otext"></p><button id="oa" class="go" type="button"></button><button id="ob" type="button"></button><button id="oc" type="button"></button></div></div>
 
-<script src="netz.js?v=2"></script>
-<script src="figuren.js?v=2"></script>
-<script src="fragen1.js?v=2"></script>
-<script src="fragen2.js?v=2"></script>
-<script src="zahlen.js?v=2"></script>
-<script src="bilder.js?v=2"></script>
-<script src="laender.js?v=2"></script>
-<script src="songs.js?v=2"></script>
-<script src="songs2.js?v=2"></script>
-<script src="woerter.js?v=2"></script>
-<script src="woerter2.js?v=2"></script>
-<script src="quellen.js?v=2"></script>
-<script src="spiel.js?v=2"></script>
-<script src="app.js?v=2"></script>
-<script src="handy.js?v=2"></script>
+<script src="netz.js?v=3"></script>
+<script src="figuren.js?v=3"></script>
+<script src="modelle.js?v=3"></script>
+<script src="fragen1.js?v=3"></script>
+<script src="fragen2.js?v=3"></script>
+<script src="zahlen.js?v=3"></script>
+<script src="bilder.js?v=3"></script>
+<script src="laender.js?v=3"></script>
+<script src="songs.js?v=3"></script>
+<script src="songs2.js?v=3"></script>
+<script src="woerter.js?v=3"></script>
+<script src="woerter2.js?v=3"></script>
+<script src="quellen.js?v=3"></script>
+<script src="spiel.js?v=3"></script>
+<script src="welt.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="handy.js?v=3"></script>
 </body>
 </html>

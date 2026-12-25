@@ -14,6 +14,7 @@ var SETS=[
  ["wt","Zeit zum Schwindeln",90,[[60,"1 min"],[90,"1½ min"],[150,"2½ min"]]],
  ["fin","Finale: Stufen bis zum Thron",10,[[0,"Kein Finale"],[7,"7"],[10,"10"],[13,"13"]]],
  ["mus","Musikauswahl","all",[["all","Alles"],["de","Deutsch"],["int","International"],["alt","Bis 1999"],["neu","Ab 2000"]]],
+ ["d3","Bild am Fernseher",1,[[1,"Thronsaal in 3D"],[0,"Einfach, für ältere Fernseher"]]],
  ["zoom","Tiere und Dinge langsam aufzoomen",0,[[0,"Nein, gleich ganz zeigen"],[1,"Ja"]]],
  ["vid","Beim Klickschätzer","play",[["play","Video abspielen"],["pic","Nur Vorschaubild"]]],
  ["go","Weiter nach der Auflösung","all",[["all","Alle bereit"],["half","Mehrheit bereit"],[8,"Nach 8 s"],[15,"Nach 15 s"]]],
@@ -147,6 +148,11 @@ function reveal(){
   P.forEach(function(p){res[p.id].p=0});f.forEach(function(p,i){var r=res[p.id];r.up=i?1:2;p.st+=r.up});
  }else{
   P.forEach(function(p){if(has(p.id,"doppelt")&&res[p.id].p){res[p.id].p*=2;res[p.id].x2=1}});
+  P.forEach(function(p){var r=res[p.id];
+   if(has(p.id,"trost")&&r.a!=null&&!r.ok&&r.p<300){r.p=300;r.tw=1}
+   if(has(p.id,"schwarm")&&r.ok){var n=P.filter(function(x){return x!==p&&res[x.id].ok}).length;if(n){r.sw=n*150;r.p+=r.sw}}});
+  var top=Math.max.apply(null,P.map(function(p){return res[p.id].p}));
+  P.forEach(function(p){var h=Math.floor(top/20)*10,r=res[p.id];if(has(p.id,"gruppe")&&r.p<h){r.p=h;r.gr=1}});
   P.forEach(function(v){(G.fx[v.id]||[]).forEach(function(x){if(x[0]!=="klau")return;var t=res[x[1]],r=res[v.id];if(!t||!t.ok||r.p<=0)return;var h=Math.floor(r.p/20)*10;r.p-=h;r.lost=(r.lost||0)+h;t.p+=h;t.got=(t.got||0)+h})});
   P.forEach(function(p){p.pts+=res[p.id].p});
  }

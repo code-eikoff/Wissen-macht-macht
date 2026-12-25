@@ -2,7 +2,7 @@
 
 Partyspiel für den Fernseher und bis zu 10 Handys: https://code-eikoff.github.io/Wissen-macht-macht/
 
-Zwölf selbst ernannte Majestäten kämpfen um einen Thron. Das Spiel verbindet Klickschätzer, Ohrwurm und Wortschwindel mit Wissensfragen und Bilderrätseln.
+24 selbst ernannte Majestäten kämpfen um einen Thron. Das Spiel verbindet Klickschätzer, Ohrwurm und Wortschwindel mit Wissensfragen und Bilderrätseln.
 
 ## Ablauf
 
@@ -12,6 +12,10 @@ Zwölf selbst ernannte Majestäten kämpfen um einen Thron. Das Spiel verbindet 
 4. **Finale:** Die Punkte geben den Vorsprung auf dem Weg zum Thron. Jede richtige Antwort bringt eine Stufe, die schnellste zwei. Wer zuerst oben ist, gewinnt.
 
 Ohne Fernseher geht es auch: „Ohne Fernseher spielen“ macht das erste Handy zur Spielleitung.
+
+## 3D am Fernseher
+
+Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es zu langsam, schaltet das Spiel von selbst auf das einfache Bild um. Von Hand geht das unter Einstellungen, „Bild am Fernseher“.
 
 ## Punkte
 
@@ -28,7 +32,8 @@ Ohne Fernseher geht es auch: „Ohne Fernseher spielen“ macht das erste Handy 
 - `zahlen.js`: Schätzfragen und Reihenfolgen
 - `bilder.js`: Bilderrätsel (Gemälde von über 80 Malerinnen und Malern aus vier Epochen, Orte, Tiere, Dinge), `laender.js`: Flaggen, Hauptstädte, Umrisse
 - `songs.js`, `songs2.js`: Songliste aus Ohrwurm, `woerter.js`, `woerter2.js`: Fremdwörter aus Wortschwindel
-- `figuren.js`: die zwölf Figuren und ihre Mächte
+- `figuren.js`: die 24 Figuren und ihre Mächte, `modelle.js`: ihre 3D-Modelle
+- `welt.js`: der Thronsaal in 3D auf dem Fernseher
 - `quellen.js`: baut aus den Daten fertige Fragen
 - `spiel.js`: Regeln, Punkte und Einstellungen, `netz.js`: verschlüsselte Verbindung
 - `app.js`: Fernseher, `handy.js`: Handys, `stil.css`: Aussehen
@@ -44,6 +49,7 @@ Nach jeder Änderung in `index.html` die Zahl hinter `?v=` erhöhen, damit Ferns
 - **Flaggen:** [flag-icons](https://github.com/lipis/flag-icons), MIT-Lizenz, über jsDelivr
 - **Hörproben:** iTunes Search API von Apple
 - **Videos und Aufrufe:** YouTube, die Liste kommt aus dem Repo `klicksch-tzen`
+- **3D-Technik:** [three.js](https://github.com/mrdoob/three.js) r128, MIT-Lizenz, über jsDelivr. Alle Figuren und der Saal sind für dieses Spiel selbst gemacht
 - **Schriften:** Caprasimo und Atkinson Hyperlegible, SIL Open Font License 1.1, über jsDelivr
 
 Spielstand und Einstellungen liegen nur im Browser. Die Verbindung zwischen Fernseher und Handys läuft Ende-zu-Ende verschlüsselt über öffentliche MQTT-Vermittler. Es gibt keinen Schlüssel und kein Passwort in diesem Repo.
