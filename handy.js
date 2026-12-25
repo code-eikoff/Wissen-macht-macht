@@ -91,7 +91,7 @@ function load(o,p,m){m.className="";fill(m,[el("p","gross","Gleich geht's los �
 function hits(o){return(o.ev||[]).filter(function(e){return e[2]===my||e[0]===my}).map(function(e){return el("p","ereignis",A.satz(o,e))})}
 function fx(o,k){return(o.fx&&o.fx[my]||[]).filter(function(x){return x[0]===k})}
 function loch(s,o){if(!fx(o,"loch").length)return s;var n=0;return s.replace(/[A-Za-zÄÖÜäöüß0-9]/g,function(c){n++;return(n*7+s.length*3)%5<2?"·":c})}
-function kopfzeile(o){return[o.h&&o.q.m?A.media(o.q.m,false,o):null,o.nt?el("p","leise",o.nt):null,el("h2",o.q.q.length>70?"lang":"",o.q.q)]}
+function kopfzeile(o){var m=o.q.m;return[o.h&&m?A.media(m,false,o):null,!o.h&&m?el("p","leise",{vid:"Das Video läuft auf dem Fernseher.",img:"Das Bild ist auf dem Fernseher zu sehen.",flag:"Die Flagge ist auf dem Fernseher zu sehen.",form:"Der Umriss ist auf dem Fernseher zu sehen.",ton:"Der Song läuft auf dem Fernseher."}[m.k]):null,o.nt?el("p","leise",o.nt):null,el("h2",o.q.q.length>70?"lang":"",o.q.q)]}
 function frage(o,p,m,fresh){
  m.className="";var q=o.q,f=q.t;
  if(!fresh&&m.getAttribute("data-k")===o.k){if(p[5]&&ans==null)ans=pend?pend.v:null;state2(o,p);return}

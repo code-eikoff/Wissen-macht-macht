@@ -80,7 +80,7 @@ function arm(q,cb){
  var i=new Image();i.onload=function(){cb(true)};i.onerror=function(){cb(false)};i.src=m.k==="vid"?thumb(m.u):m.u;
 }
 function halt(soft){if(soft)return;audio.onerror=audio.onplaying=null;audio.pause();show("sound",false);killVid()}
-$("sound").onclick=function(){unlock();var m=Spiel.song();if(m&&m.k==="ton"){audio.src=m.u;audio.loop=true;audio.play()}show("sound",false)};
+$("sound").onclick=function(){if(!yt)unlock();var m=Spiel.song();if(yt&&yt.unMute){yt.unMute();yt.playVideo()}else if(m&&m.k==="ton"){audio.src=m.u;audio.loop=true;audio.play()}show("sound",false)};
 function loadYT(){if(!ytReady)ytReady=new Promise(function(ok,no){window.onYouTubeIframeAPIReady=ok;var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=function(){ytReady=null;no(new Error("yt"))};document.head.appendChild(s)});return ytReady}
 function killVid(){if(yt){try{yt.destroy()}catch(e){}yt=null}vidOn=false;$("vid").textContent="";show("vid",false)}
 function video(id,cb){
@@ -90,9 +90,21 @@ function video(id,cb){
   f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture");
   f.src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?enablejsapi=1&autoplay=1&controls=0&rel=0&playsinline=1&fs=0&iv_load_policy=3&origin="+encodeURIComponent(location.origin);
   $("vid").appendChild(f);vidOn=true;placeVid();
-  yt=new YT.Player("yt",{events:{onReady:function(e){e.target.playVideo()},onStateChange:function(e){if(e.data===1)fin(true);if(e.data===0&&yt)e.target.playVideo()},onError:function(){fin(false)}}});
+  yt=new YT.Player("yt",{events:{onReady:function(e){var p=e.target;p.playVideo();anstoss(p,function(){return once||!vidOn},function(){show("sound",true);$("sound").focus()})},onStateChange:function(e){if(e.data===1)fin(true);if(e.data===0&&yt)e.target.playVideo()},onError:function(){fin(false)}}});
   setTimeout(function(){fin(true)},6500);
  }).catch(function(){fin(false)});
+}
+// Manche Browser erlauben Ton erst nach einem Antippen. Dann läuft das Video wenigstens stumm, mit Knopf für den Ton
+function anstoss(p,an,laut){setTimeout(function(){if(an()||!p.mute)return;try{p.mute();p.playVideo();laut()}catch(e){}},2600)}
+var cn=0;
+function clip(d,id){ // Video direkt im Bilderrahmen am Handy
+ loadYT().then(function(){
+  if(!document.body.contains(d))return;var alt=d.firstChild,f=document.createElement("iframe"),n="ytc"+(++cn),ok=false;f.id=n;f.title="YouTube-Video";
+  f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");f.setAttribute("allowfullscreen","");
+  f.src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?enablejsapi=1&autoplay=1&controls=1&rel=0&playsinline=1&iv_load_policy=3&origin="+encodeURIComponent(location.origin);
+  d.textContent="";d.appendChild(f);
+  var p=new YT.Player(n,{events:{onReady:function(){p.playVideo();anstoss(p,function(){return ok},function(){var b=btn("abspielen laut","Ton einschalten",function(){p.unMute();if(p.setVolume)p.setVolume(100);p.playVideo();d.removeChild(b)});if(document.body.contains(d))d.appendChild(b)})},onStateChange:function(e){if(e.data===1)ok=true},onError:function(){d.textContent="";d.appendChild(alt)}}});
+ }).catch(function(){});
 }
 // Das Video liegt frei über der Bühne, denn ein umgehängtes iframe würde neu laden
 function placeVid(){var s=document.querySelector(".vidslot"),v=$("vid");if(!vidOn||!s||$("stage").hidden){if(!v.hidden&&!vidOn)v.hidden=true;return}var r=s.getBoundingClientRect(),q=$("stage").getBoundingClientRect();v.hidden=false;v.style.left=r.left-q.left+"px";v.style.top=r.top-q.top+"px";v.style.width=r.width+"px";v.style.height=r.height+"px"}
@@ -105,7 +117,10 @@ function media(m,offen,o){
  if(m.k==="ton"){d.appendChild(html("platte",'<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#1a0412"/><g fill="none" stroke="#4d2038" stroke-width="2"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="48"/></g><circle cx="100" cy="100" r="34" fill="#ffc83a"/><path d="M88 112V84l24-6v26" fill="none" stroke="'+K+'" stroke-width="6"/><circle cx="82" cy="113" r="7" fill="'+K+'"/><circle cx="106" cy="105" r="7" fill="'+K+'"/></svg>'));if(offen&&m.art){d.textContent="";i=el("img");i.alt="";i.src=m.art;d.appendChild(i)}return d}
  if(m.k==="vid"&&tv&&o.f.vid==="play"&&vidOn){d.className="media vidslot";return d}
  i=el("img");i.alt="";i.src=m.k==="vid"?thumb(m.u):m.u;d.appendChild(i);
- if(m.k==="img"){if(m.cut)d.className+=" cut";if(!offen){i.className="zoom";i.style.transformOrigin=m.f[0]+"% "+m.f[1]+"%";i.style.animationDuration=(o.lim||25)*.8+"s";if(o.e!=null)i.style.animationDelay=-(o.lim-o.e)+"s"}}
+ if(m.k==="vid"&&!tv&&!offen&&o.h&&o.f.vid==="play"){ // ohne Fernseher: das leitende Handy spielt ab, die anderen auf Antippen
+  if(Spiel.on())clip(d,m.u);else{var b=btn("abspielen","Video abspielen",function(){clip(d,m.u)});d.appendChild(b)}
+ }
+ if(m.k==="img"){if(m.cut)d.className+=" cut";if(!offen&&m.z){i.className="zoom";i.style.transformOrigin=m.f[0]+"% "+m.f[1]+"%";i.style.animationDuration=(o.lim||25)*.8+"s";if(o.e!=null)i.style.animationDelay=-(o.lim-o.e)+"s"}}
  return d;
 }
 function antwort(o,v){var q=o.q;if(v==null)return"keine Antwort";return q.t==="c"?q.a[v]:q.t==="n"?zahl(v,q):q.t==="o"?v.map(function(i){return LET.charAt(i)}).join(" "):""}
@@ -202,11 +217,11 @@ function drawTV(o){
  }else if(o.p==="intro"){
   fill(mid,[box("intro",[karte(o.top),box("",[el("h2","",o.quick?t[1]:"Zeit für miese Tricks"),el("p","gross",o.quick?TYPEN[typ(o.top)][1]+".":"Wer will, setzt jetzt am Handy seine Macht ein. Sie wirkt die ganze Runde.")])])]);
  }else if(o.p==="load"){
-  if(fresh){var v=o.top==="k"&&o.f.vid==="play";fill(mid,[v?box("duo",[box("media vidslot",[]),box("",[el("h2","","Wie oft wurde dieses Video angeklickt?")])]):null,!v?box("mitte",[el("p","gross","Gleich geht's los …")]):null].concat(events(o)));placeVid()}
+  if(fresh){var v=o.top==="k"&&o.f.vid==="play";fill(mid,[v?box("duo weit",[box("media vidslot",[]),box("",[el("h2","","Wie oft wurde dieses Video angeklickt?")])]):null,!v?box("mitte",[el("p","gross","Gleich geht's los …")]):null].concat(events(o)));placeVid()}
  }else if(o.p==="ask"){
   if(fresh){
    var hint=el("p","leise",o.nt||({c:"Die Antworten stehen auf eurem Handy.",n:"Schätzt am Handy. Wer am nächsten dran ist, bekommt extra.",o:"Bringt die vier Dinge am Handy in die richtige Reihenfolge."}[q.t]));
-   var x=q.m?box("duo",[media(q.m,false,o),box("",[frage(o),hint])]):box("mitte",[frage(o),hint]);
+   var x=q.m?box("duo"+(q.m.k==="img"||q.m.k==="vid"?" weit":""),[media(q.m,false,o),box("",[frage(o),hint])]):box("mitte",[frage(o),hint]);
    fill(mid,o.fi?[box("duo f",[box("",[q.m?media(q.m,false,o):null,frage(o),hint]),turm(o)])]:[x].concat(events(o)));placeVid();
   }else if(o.fi)upTurm(o);
  }else if(o.p==="write"){
