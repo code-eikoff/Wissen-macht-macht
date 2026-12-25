@@ -165,6 +165,8 @@ main{position:relative;z-index:1}
 .d3 #vid{border:0;border-radius:0}
 .d3 #mid,.d3 #cast,.d3 #parade,.d3 #champf{display:none}.d3 #stage{height:var(--h);overflow:hidden}.d3 #stage.fin{background:none}
 #stage>header{position:relative;z-index:2}
+/* Nicht ganz deckend: Sonst lässt mancher Browser den verdeckten Teil des 3D-Bilds weg und schneidet ihn unten ab (schwarzer Streifen) */
+.d3 #stage>header,.d3 #barw{background:rgba(101,10,48,.97)}
 .d3 #start{padding-bottom:22rem}.d3 #start .gross,.d3 #start #msg{text-shadow:0 0 .6rem var(--ink),0 .1rem .1rem var(--ink)}
 .d3 #lobby{padding-top:1.4rem}.d3 .kopfz{flex:none;background:rgba(74,8,38,.86);border:.2rem solid var(--ink);border-radius:1.2rem;padding:1.3rem 2rem;grid-template-columns:16rem minmax(0,1fr)}
 .d3 #who{position:absolute;left:0;top:0;min-height:0;padding:0;display:block}.d3 #who .act{position:absolute;margin:0;max-width:none;min-height:0;background:none}.d3 #who .act>*,.d3 #who .act:after{display:none}
