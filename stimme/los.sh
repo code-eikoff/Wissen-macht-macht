@@ -1,5 +1,6 @@
 #!/bin/bash
 # Wird von .github/workflows/stimme.yml gestartet: nimmt fehlende Sätze auf und legt sie ins Repo.
+[ "$(node stimme/liste.mjs | node -e 'const f=require("fs"),l=JSON.parse(f.readFileSync(0));console.log(l.filter(x=>!f.existsSync("stimme/ton/"+x[0]+".mp3")).length)')" = 0 ] && echo "Alles aufgenommen." && exit
 git config user.name "Stimme"; git config user.email "stimme@users.noreply.github.com"
 {
  which ffmpeg >/dev/null || { sudo apt-get update -q; sudo apt-get install -yq ffmpeg; } >/dev/null
@@ -11,3 +12,5 @@ git config user.name "Stimme"; git config user.email "stimme@users.noreply.githu
 } > /tmp/log.txt 2>&1
 tail -c 30000 /tmp/log.txt; tail -c 30000 /tmp/log.txt > stimme/protokoll.txt
 git add stimme && git commit -qm "Protokoll der Aufnahme" && git pull -q --rebase && git push -q
+# Aufnahmen veröffentlichen: Änderungen aus einem Workflow stoßen GitHub Pages nicht von selbst an
+[ -n "$GH_TOKEN" ] && gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true

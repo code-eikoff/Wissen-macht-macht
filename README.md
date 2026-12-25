@@ -26,7 +26,7 @@ Nach der Auflösung kommt, wenn es etwas zu lästern gibt, ein großer Spruch. D
 
 ## Spielleiter
 
-Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Er benutzt die im Gerät eingebaute deutsche Stimme. Hat der Fernseher keine, spricht das Handy, das die Runde leitet. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
+Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Seine Sätze sind vorab mit einer Gemini-Stimme („Sadachbia“) aufgenommen und liegen in `stimme/ton`. Weil es Aufnahmen sind, spricht er keine Spielernamen, die stehen in der Sprechblase. Was noch nicht aufgenommen ist, steht nur als Text da. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
 
 ## Aussehen
 
@@ -48,7 +48,10 @@ Grün ist der Raum, Elfenbein der Inhalt, Messing alles, was man bedient oder wa
 - `bilder.js`: Bilderrätsel (Gemälde von über 80 Malerinnen und Malern aus vier Epochen, Orte, Tiere, Dinge), `laender.js`: Flaggen, Hauptstädte, Umrisse
 - `songs.js`, `songs2.js`: Songliste aus Ohrwurm, `woerter.js`, `woerter2.js`: Fremdwörter aus Wortschwindel
 - `figuren.js`: die 24 Figuren, `modelle.js`: ihre 3D-Modelle
-- `moderator.js`: Herold Trarabert, der Spielleiter: seine Sprüche und die Sprachausgabe
+- `sprueche.js`: alles, was Herold Trarabert sagt, mit Regieanweisungen für die Aufnahme
+- `moderator.js`: wann er was sagt, und das Abspielen der Aufnahmen
+- `toene.js`: Verzeichnis der vorhandenen Aufnahmen, wird automatisch geschrieben
+- `stimme/`: nimmt fehlende Sätze auf (GitHub Actions, „Stimme“, braucht das Geheimnis `GEMINI_API_KEY`). Neue Sprüche und Fragen werden beim nächsten Lauf ergänzt, gratis gehen 10 Anfragen am Tag
 - `welt.js`: der Thronsaal in 3D auf dem Fernseher
 - `meme.js`: die Meme-Sprüche, Sticker und Reaktionen. Neue Sprüche einfach in die Listen schreiben
 - `quellen.js`: baut aus den Daten fertige Fragen

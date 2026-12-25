@@ -80,14 +80,15 @@ def sichern():
 
 L, da = liste(); print("gesamt", len(L), "vorhanden", len(da), flush=True); zuviel = False; runde = 0
 try:
-    for groesse, streng in ((12, .8), (5, .74), (1, .6)):
+    for streng in (.8, .74, .6):  # was beim ersten Mal nicht passt, kommt noch zweimal dran
         offen = [l for l in L if l[0] not in da]; paket = []
         for art in ("spruch", "frage"):
-            a = [l for l in offen if l[2] == art]; g = max(1, groesse - (2 if art == "spruch" and groesse > 5 else 0)); paket += [a[i:i + g] for i in range(0, len(a), g)]
+            a = [l for l in offen if l[2] == art]; g = {"spruch": 19, "frage": 36}[art];  # gratis sind nur 10 Anfragen am Tag
+            paket += [a[i:i + g] for i in range(0, len(a), g)]
         for p in paket:
             if time.time() > ENDE: raise TimeoutError
             neu = aufnehmen(p, streng); da |= set(neu); runde += 1; print("Anfrage", runde, ":", len(neu), "von", len(p), "| insgesamt", len(da), flush=True)
-            if runde % 5 == 0: sichern()
+            if runde % 3 == 0: sichern()
 except gemini.Leer: print("Kontingent verbraucht, der Rest folgt beim nächsten Lauf.")
 except TimeoutError: print("Zeit um, der Rest folgt beim nächsten Lauf.")
 sichern(); print("vorhanden", len(da), "von", len(L))
