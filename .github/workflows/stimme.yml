@@ -1,0 +1,21 @@
+name: Stimme
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["stimme/*.py", "stimme/*.sh", ".github/workflows/stimme.yml"]
+permissions:
+  contents: write
+concurrency: stimme
+jobs:
+  sprechen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: bash stimme/los.sh
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
