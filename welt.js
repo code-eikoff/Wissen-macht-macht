@@ -119,7 +119,7 @@ function truppe(o){
   var r=o.p==="reveal"&&o.res&&o.res[p[0]];
   U.laun(o.p==="lobby"?p[5]&&p[4]?"j":"n":o.p==="end"?W.indexOf(p[0])>=0?"j":rg.indexOf(p)===rg.length-1&&rg.length>1?"t":"n":A.mood(o,p));if(o.p==="end"&&W.indexOf(p[0])>=0)U.hop=zeit+999;else if(U.hop>zeit+9)U.hop=0;
   U.hak(!!(p[4]&&p[5]&&/lobby|door|intro|ask|write|pick|reveal|fin/.test(o.p)&&!(o.p==="intro"&&o.quick)&&!(o.fi&&o.p==="reveal")));
-  U.schild(o.p==="reveal"||o.fi?[]:((o.fx||{})[p[0]]||[]).map(function(x){var m=macht(x[0]);return[m.m,m.an]}));
+  U.schild(o.p==="reveal"||o.fi?[]:((o.fx||{})[p[0]]||[]).map(function(x){return[macht(x[0]).m,1]}));
   U.plus(r?r.up?"+"+r.up:r.p?"+"+dots(r.p):"":"",P.length>6&&i%2);
   var z={x:q.x(i),y:-.3,z:4,s:q.s,ry:0};
   if(L){var h=Math.min(N,p[7]);if(r&&r.up&&modus!==o.k){z.y=Math.min(N,p[7]-r.up)*u;spaeter(.7,function(){feder(R,{y:h*u},{k:40,d:9})})}else z.y=h*u;z.z=2}
@@ -134,10 +134,10 @@ function tilg(id){var R=akt[id];delete akt[id];if(!R)return;feder(R,{y:-7},{k:30
 // ---------- Mächte: ein Geschoss fliegt vom Angreifer zum Opfer ----------
 function geschosse(o){
  (o.ev||[]).forEach(function(e,i){
-  var a=akt[e[0]],b=akt[e[2]],m=macht(e[1]),c=a&&FIGUREN[a.userData.p[2]].c;if(!a)return;
+  var a=akt[e[0]],b=akt[e[2]],c=a&&FIGUREN[a.userData.p[2]].c;if(!a)return;
   spaeter(.1+i*Math.min(.35,2.2/o.ev.length),function(){
-   if(!m.an){ring(a,"#8fe07a");a.userData.hop=zeit+.7;return}if(!b)return;
-   wurf(a,b,c,function(){if(e[3]===1){ring(b,"#8ff5ff");wurf(b,a,"#8ff5ff",function(){a.userData.ruck=zeit+.7;ring(a,"#e8274b")})}else if(e[3]===2)ring(b,"#8ff5ff");else{b.userData.ruck=zeit+.7;ring(b,"#e8274b")}});
+   if(!b)return;
+   wurf(a,b,c,function(){b.userData.ruck=zeit+.7;ring(b,"#e8274b")});
   });
  });
 }
@@ -196,7 +196,7 @@ function szene(o){
   o.d.forEach(function(k,i){W["k"+k]=karte(k,o,i,.15+i*.16,(i-1)*5.8,6.45,.92)});
  }else if(o.p==="intro"){
   W["k"+o.top]=karte(o.top,o,0,0,-6.3,6.85,1.04);W["k"+o.top].bei=function(d){d.userData.K.st=[];if(d.userData.n!=="-"){d.userData.n="-";d.userData.nach()}};
-  W.kopf=brett(o.quick?t[1]:"Zeit für miese Tricks",4,9,12.6,1.7,{seil:1,px:1.15,f:GOLD});W.sub=brett(o.quick?TYPEN[typ(o.top)][1]+".":"Wer will, setzt jetzt am Handy seine Macht ein. Sie wirkt die ganze Runde.",4,6,12.6,2.4,{px:.6,d:0,w:.12});
+  W.kopf=brett(o.quick?t[1]:"Zeit für miese Tricks",4,9,12.6,1.7,{seil:1,px:1.15,f:GOLD});W.sub=brett(o.quick?(TYPEN[typ(o.top)][1]+".").replace("?.","?")+(o.r===1&&o.f.mp!=="aus"&&o.pl.length>1?" Mächte gibt es ab Runde 2.":""):"Jeder hat am Handy eine Zufallsmacht zum Ärgern der anderen. Wer hinten liegt, hat die fiesere.",4,6,12.6,2.4,{px:.6,d:0,w:.12});
  }else if(o.p==="load"){
   if(o.top==="k"&&o.f.vid==="play"){W.rahmen=rahm(-4.9,7.3,10.6,5.7);W.frage=brett("Wie oft wurde dieses Video angeklickt?",6.9,8.3,8.6,3.4,{seil:1,px:.95});m=A.box("media vidslot",[])}
   else if(o.fi||(o.ev&&o.ev.length&&o.n<2)){}else W.kopf=brett("Gleich geht's los …",0,7.5,9,1.5,{seil:1,px:.8});
