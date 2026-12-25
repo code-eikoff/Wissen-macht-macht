@@ -267,3 +267,26 @@ input[type=range]::-moz-range-thumb{width:1.875rem;height:1.875rem;border-radius
 .mob #settings{padding:1.5rem 1rem;max-width:34rem;margin:0 auto}.mob #setl{-webkit-columns:1;columns:1}.mob .srow{grid-template-columns:minmax(0,1fr);padding:.875rem 0;grid-row-gap:.5rem;font-weight:600}.mob .srow small{font-weight:500}.mob .mix button{min-height:2.75rem;margin:0 .5rem .5rem 0}.mob #settings .reihe button{width:100%;margin:0 0 .75rem}
 .mob #over button{width:100%;margin:.375rem 0}.mob #over p{font-size:1.3125rem}.mob #over>div{padding:1.5rem 1rem}
 @media (prefers-reduced-motion:reduce){*{animation-iteration-count:1!important;transition:none!important}.hop .fig,.plus,.platte,.redet .spruch .fig{animation:none}}
+
+/* ---------- Meme-Momente ---------- */
+@font-face{font-family:Anton;font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/anton@5.2.7/files/anton-latin-400-normal.woff2) format("woff2"),url(https://cdn.jsdelivr.net/npm/@fontsource/anton@5.2.7/files/anton-latin-400-normal.woff) format("woff")}
+#meme,.memekarte b,.memekarte span,#rufe b,.rufe button,.kleb{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.01em}
+#meme{position:fixed;left:0;right:0;bottom:.5rem;z-index:25;display:flex;justify-content:center;pointer-events:none;animation:klatsch .45s cubic-bezier(.16,1,.3,1)}
+#meme[hidden]{display:none}#meme.weg{opacity:0;transform:translateY(2rem);transition:opacity .35s,transform .35s;animation:none}
+.memekarte{display:flex;align-items:flex-end;transform:rotate(-1.5deg);max-width:92%;text-align:center;text-transform:uppercase}
+.memekarte .fig{width:8rem;flex:none;margin-right:-.5rem;transform:rotate(-5deg)}
+.memekarte>div{background:rgba(8,20,17,.88);border:.25rem solid var(--karte);padding:.25rem 1.5rem .5rem}
+.memekarte span,.memekarte b{display:block;line-height:1.15;color:#fff;text-shadow:-.125rem 0 #000,.125rem 0 #000,0 -.125rem #000,0 .125rem #000,0 .25rem .5rem rgba(0,0,0,.6)}
+.memekarte span{font-size:1.625rem}.memekarte b{font-size:2.75rem;color:var(--messing2)}.memekarte b.lang{font-size:2.125rem}
+#pmain .memekarte{margin:.75rem auto;justify-content:center;max-width:100%}#pmain .memekarte .fig{width:4.5rem;margin:0 -.25rem 0 0}#pmain .memekarte>div{padding:.375rem .75rem .5rem;border-width:.125rem;min-width:0}
+#pmain .memekarte span{font-size:1.125rem}#pmain .memekarte b,#pmain .memekarte b.lang{font-size:1.625rem}
+#rufe{position:fixed;left:0;top:0;z-index:26;pointer-events:none}
+#rufe b{position:fixed;transform:translate(-50%,-50%);font-size:2.5rem;white-space:nowrap;padding:.125rem 1rem;border-radius:2rem;background:var(--karte);color:var(--tinte);animation:steig 2.3s cubic-bezier(.16,1,.3,1) forwards}
+#rufe .r1,#rufe .r4{background:var(--rot);color:#fff}#rufe .r0,#rufe .r3{background:var(--messing)}
+.rufe{display:flex;flex-wrap:wrap;justify-content:center;margin:1.25rem -.25rem .25rem}
+.rufe button{flex:1 0 28%;margin:.25rem;min-height:3rem;padding:.25rem .5rem;font-size:1.25rem;border-radius:2rem}
+.kleb{position:absolute;left:50%;top:-1.5rem;z-index:4;transform:translateX(-50%) rotate(-8deg);font-style:normal;font-size:1.5rem;padding:0 .625rem;background:var(--karte);color:var(--tinte);white-space:nowrap}
+.kleb.cool{top:.25rem;background:var(--tinte);color:var(--karte);transform:translateX(-50%) rotate(8deg)}
+@keyframes klatsch{0%{opacity:0;transform:scale(1.7)}100%{opacity:1;transform:scale(1)}}
+@keyframes steig{0%{opacity:0;margin-top:1rem}12%{opacity:1;margin-top:-1rem}75%{opacity:1}100%{opacity:0;margin-top:-8rem}}
+@media (prefers-reduced-motion:reduce){#meme,#rufe b{animation:none}}
