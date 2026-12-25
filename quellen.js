@@ -11,7 +11,7 @@ function zahl(v,q){
  if(q.log){if(v<1e6)return dots(v)+(q.u?" "+q.u:"");var g=v>=9.95e8,x=Math.round(v/(g?1e8:1e5))/10;return String(x).replace(".",",")+(g?" Mrd.":" Mio.")+(q.u?" "+q.u:"")}
  var s=q.u||v>=2100||v<1000?(v%1?String(v).replace(".",","):dots(v)):String(v);return s+(q.u?" "+q.u:"");
 }
-var TYPEN={w:["Wissen","Vier Antworten, eine stimmt"],b:["Bilderrätsel","Das Bild zoomt langsam auf"],m:["Musik","Hört hin und erkennt den Song"],k:["Klickschätzer","Wie viele Aufrufe hat das Video?"],x:["Wortschwindel","Erfindet Erklärungen und führt die anderen aufs Glatteis"],s:["Schätzen","Wer am nächsten dran ist, bekommt extra"],r:["Reihenfolge","Vier Dinge, richtig sortiert"]};
+var TYPEN={w:["Wissen","Vier Antworten, eine stimmt"],b:["Bilderrätsel","Schaut genau hin"],m:["Musik","Hört hin und erkennt den Song"],k:["Klickschätzer","Wie viele Aufrufe hat das Video?"],x:["Wortschwindel","Erfindet Erklärungen und führt die anderen aufs Glatteis"],s:["Schätzen","Wer am nächsten dran ist, bekommt extra"],r:["Reihenfolge","Vier Dinge, richtig sortiert"]};
 // Themen: Schlüssel, Name, kurzer Hinweis
 var THEMEN=[["w:n","Natur & Tiere"],["w:g","Geschichte"],["w:e","Erdkunde"],["w:f","Film & Serie"],["w:k","Essen & Trinken"],["w:s","Sport"],["w:w","Wissenschaft & Technik"],["w:l","Sprache & Bücher"],["w:m","Musikwissen"],["w:b","Körper & Medizin"],["w:u","Unnützes Wissen"],["w:p","Games & Internet"],["w:a","Fremdwörter"],["w:h","Länder & Hauptstädte"],
 ["b:k","Wer hat's gemalt?"],["b:o","Orte auf Bildern"],["b:t","Tiere in alten Zeichnungen"],["b:d","Dinge vom Dachboden"],["b:g","Was passiert hier?"],["b:f","Flaggen"],["b:u","Länderumrisse"],
@@ -23,6 +23,15 @@ var seen=store("wmm_seen")||[];
 function fresh(l,id){var f=l.filter(function(x){return seen.indexOf(id(x))<0});return f.length?f:l}
 function mark(i){seen.push(i);if(seen.length>2500)seen=seen.slice(-2000);store("wmm_seen",seen)}
 function take(l,id){if(!l.length)return null;var x=pick(fresh(l,id));mark(id(x));return x}
+// Für eine gute Mischung: aus jeder Gruppe (Epoche, Maler, Erdteil, Jahrzehnt) kommt zuerst dran, was am längsten nicht dran war
+var mix=store("wmm_mix");if(!mix||!mix.l)mix={n:0,l:{}};
+function reihum(l,name,key){
+ var v=[],h={};l.forEach(function(x){var k=String(key(x));if(!h[k]){h[k]=1;v.push(k)}});
+ v=shuffle(v).sort(function(a,b){return(mix.l[name+a]||0)-(mix.l[name+b]||0)});
+ var k=v[rnd(Math.ceil(v.length/3))];mix.l[name+k]=++mix.n;store("wmm_mix",mix);
+ return l.filter(function(x){return String(key(x))===k});
+}
+function erdteil(y){return{oz:"as",na:"am",sa:"am"}[y.r]||y.r} // kleine Erdteile zusammenlegen
 function hard(l,df){var f=l.filter(function(x){return df==="leicht"?x.d<3:df==="schwer"?x.d>1:true});if(df==="leicht"){var e=f.filter(function(x){return x.d<2});if(e.length&&Math.random()<.55)f=e}return f.length?f:l}
 function quiz(q,a,w,o){o=o||{};var l=shuffle([a].concat(w.slice(0,3)));o.t="c";o.q=q;o.a=l;o.y=l.indexOf(a);return o}
 // ---------- Wissen ----------
@@ -48,19 +57,19 @@ function haupt(S){
   var g=x.g.map(land).filter(Boolean),n=g.filter(function(y){return y.d<3});if(n.length)g=n;var a=pick(g),w=shuffle(LAENDER.filter(function(y){return y.r===x.r&&y!==x&&x.g.indexOf(y.k)<0&&y.d<3})).slice(0,3);
   if(w.length===3)return quiz("Welches Land grenzt an "+art(x)+"?",a.n,w.map(function(y){return y.n}));
  }
- x=take(l.filter(function(y){return y.h}),function(y){return"h"+y.k});var o=near(x,LAENDER.filter(function(y){return y.h}),3);
+ x=take(reihum(l.filter(function(y){return y.h}),"h",erdteil),function(y){return"h"+y.k});var o=near(x,LAENDER.filter(function(y){return y.h}),3);
  return r>.65?quiz("Zu welchem Land gehört die Hauptstadt "+x.h+"?",x.n,o.map(function(y){return y.n})):quiz("Hauptstadt gesucht: "+x.n,x.h,o.map(function(y){return y.h}));
 }
 function art(x){return({ch:"die Schweiz",tr:"die Türkei",ua:"die Ukraine",sk:"die Slowakei",mn:"die Mongolei",us:"die USA",nl:"die Niederlande",ae:"die Vereinigten Arabischen Emirate",cf:"die Zentralafrikanische Republik",cd:"die DR Kongo",cg:"die Republik Kongo",ci:"die Elfenbeinküste",lb:"den Libanon",sd:"den Sudan",ss:"den Südsudan",td:"den Tschad",ne:"den Niger",iq:"den Irak",ir:"den Iran",xk:"den Kosovo",va:"den Vatikan",do:"die Dominikanische Republik"})[x.k]||x.n}
 // ---------- Bilder ----------
 var ARTQ={o:"Welcher Ort ist hier zu sehen?",d:"Was ist das?",g:"Was ist hier zu sehen?"};
 function bild(c,S){
- if(c==="f"){var f=take(hard(LAENDER,S.df),function(y){return"f"+y.k});return quiz("Zu welchem Land gehört diese Flagge?",f.n,near(f,LAENDER,3).map(function(y){return y.n}),{m:{k:"flag",u:"https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/flags/4x3/"+f.k+".svg"}})}
- if(c==="u"){var U=LAENDER.filter(function(y){return y.u}),u=take(hard(U,S.df),function(y){return"u"+y.k});return umriss(u).then(function(d){return quiz("Welches Land hat diesen Umriss?",u.n,near(u,U,3).map(function(y){return y.n}),{m:{k:"form",u:d}})})}
- var l=BILDER.filter(function(b){return b.c.charAt(0)===c}),x=take(l,function(b){return b.u}),w=x.w,q=ARTQ[c];
+ if(c==="f"){var f=take(reihum(hard(LAENDER,S.df),"f",erdteil),function(y){return"f"+y.k});return quiz("Zu welchem Land gehört diese Flagge?",f.n,near(f,LAENDER,3).map(function(y){return y.n}),{m:{k:"flag",u:"https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/flags/4x3/"+f.k+".svg"}})}
+ if(c==="u"){var U=LAENDER.filter(function(y){return y.u}),u=take(reihum(hard(U,S.df),"u",erdteil),function(y){return"u"+y.k});return umriss(u).then(function(d){return quiz("Welches Land hat diesen Umriss?",u.n,near(u,U,3).map(function(y){return y.n}),{m:{k:"form",u:d}})})}
+ var l=BILDER.filter(function(b){return b.c.charAt(0)===c}),x=take(c==="k"?reihum(reihum(l,"kg",function(b){return b.c}),"k",function(b){return b.a}):l,function(b){return b.u}),w=x.w,q=ARTQ[c];
  if(c==="k"){q="Wer hat das gemalt oder gezeichnet?";var n={};w=shuffle(BILDER.filter(function(b){return b.c===x.c&&b.a!==x.a&&!n[b.a]&&(n[b.a]=1)})).map(function(b){return b.a})}
  if(c==="t")q=x.k==="v"?"Welcher Vogel ist das?":"Welches Tier ist das?";
- return quiz(q,x.a,shuffle(w),{m:{k:"img",u:"https://api.nga.gov/iiif/"+x.u+"/full/!1200,1200/0/default.jpg",c:x.i,cut:c==="t"?1:0,f:[25+rnd(50),25+rnd(45)]}});
+ return quiz(q,x.a,shuffle(w),{m:{k:"img",z:S.zoom&&/[td]/.test(c)?1:0,u:"https://api.nga.gov/iiif/"+x.u+"/full/!1200,1200/0/default.jpg",c:x.i,cut:c==="t"?1:0,f:[25+rnd(50),25+rnd(45)]}});
 }
 // Umrisse: Landkarte von Natural Earth (gemeinfrei) aus dem Paket world-atlas, wird erst bei Bedarf geladen und hier in SVG-Pfade verwandelt
 var atlas=null,AURL=window.WMM_ATLAS||"https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json";
@@ -117,7 +126,7 @@ function songs(S){return SONGS.filter(function(s){
  if(!s.y||/w|z|l/.test(s.f)||(/x/.test(s.f)))return false;var de=/[dgj]/.test(s.f);
  return S.mus==="de"?de:S.mus==="int"?!de:S.mus==="alt"?s.y<2000:S.mus==="neu"?s.y>=2000:true})}
 function musik(c,S,n){
- var L=songs(S),s=take(L,function(x){return"m"+x.a+x.t});n=n||0;
+ var L=songs(S),s=take(reihum(L,"m",function(x){return Math.floor(Math.max(1960,x.y)/10)}),function(x){return"m"+x.a+x.t});n=n||0;
  return preview(s).then(function(p){if(!p)throw 0;return p}).catch(function(e){if(n>3||(e&&e.message==="net"&&n>1))throw new Error("musik");return musik(c,S,n+1).then(function(q){return{q:q}})}).then(function(p){
   if(p.q)return p.q;
   var m={k:"ton",u:p.u,art:p.art,l:p.l,c:s.t+", "+s.a.replace(/^\*/,"")+", "+s.y};
@@ -156,5 +165,5 @@ function make(k,S){
   ok(k.charAt(0)==="w"?c==="a"?fremd(S):c==="h"?haupt(S):wissen(c,S):k.charAt(0)==="b"?bild(c,S):k.charAt(0)==="m"?musik(c,S):k==="k"?klicks():k==="s"?schaetz():k==="r"?reihe(S):wort());
  }).then(function(q){q.k=k;return q});
 }
-return{make:make,warm:function(){videos().catch(function(){})}};
+return{make:make,reihum:reihum,recent:function(k){var l=store("wmm_top")||[];if(k){l.push(k);l=l.slice(-12);store("wmm_top",l)}return l},warm:function(){videos().catch(function(){})}};
 })();

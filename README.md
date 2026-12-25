@@ -26,7 +26,7 @@ Ohne Fernseher geht es auch: „Ohne Fernseher spielen“ macht das erste Handy 
 
 - `fragen1.js`, `fragen2.js`: Wissensfragen, eine Zeile je Frage. Neue Fragen einfach ergänzen, die Schreibweise steht oben in `fragen1.js`
 - `zahlen.js`: Schätzfragen und Reihenfolgen
-- `bilder.js`: Bilderrätsel, `laender.js`: Flaggen, Hauptstädte, Umrisse
+- `bilder.js`: Bilderrätsel (Gemälde von über 80 Malerinnen und Malern aus vier Epochen, Orte, Tiere, Dinge), `laender.js`: Flaggen, Hauptstädte, Umrisse
 - `songs.js`, `songs2.js`: Songliste aus Ohrwurm, `woerter.js`, `woerter2.js`: Fremdwörter aus Wortschwindel
 - `figuren.js`: die zwölf Figuren und ihre Mächte
 - `quellen.js`: baut aus den Daten fertige Fragen
