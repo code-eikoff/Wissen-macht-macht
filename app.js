@@ -18,10 +18,29 @@ var SY=(function(){
  k:p("M18 22h64q8 0 8 8v40q0 8-8 8H18q-8 0-8-8V30q0-8 8-8zM43 37v26l22-13z"),
  x:p("M18 22c20 8 44 8 64 0 3 32-8 58-32 63C26 80 15 54 18 22zM31 43c5-5 11-5 15 1M54 44c4-6 10-6 15-1M36 61c9 8 19 8 28 0"),
  s:p("M50 15v68M33 84h34M20 28h60M20 28L9 56c2 9 20 9 22 0zM80 28L69 56c2 9 20 9 22 0zM9 56h22M69 56h22"),
- r:p("M12 86V68h19V50h19V32h19V14h19v72z")},o={};
+ r:p("M12 86V68h19V50h19V32h19V14h19v72z"),
+ // eigene Zeichen der Wissensthemen, sonst gilt das Buch
+ "w:n":p("M22 80C14 40 38 16 82 18 86 62 62 86 24 74M16 86C28 66 42 52 60 40"),
+ "w:g":p("M20 18h60M20 82h60M28 28h44M28 72h44M34 28v44M50 28v44M66 28v44M24 18v10h52V18M24 82V72h52v10"),
+ "w:e":p("M50 12a38 38 0 1 0 .1 0M12 50h76M50 12c-22 22-22 54 0 76M50 12c22 22 22 54 0 76M19 30c18 9 44 9 62 0M19 70c18-9 44-9 62 0"),
+ "w:f":p("M12 42h76v42H12zM12 42l-3-15 73-15 3 15zM30 23l9 13M52 18l9 13"),
+ "w:k":p("M30 14v72M18 14v20q0 12 12 12t12-12V14M68 86V14c-14 8-18 26-14 42h14"),
+ "w:s":p("M30 16h40v24q0 20-20 20T30 40zM30 22H14q0 22 18 24M70 22h16q0 22-18 24M50 60v16M34 86h32M40 76h20v10H40z"),
+ "w:w":p("M40 14h20M44 14v26L20 78q-4 8 6 8h48q10 0 6-8L56 40V14M31 62h38M44 74l0 .1M56 70l0 .1"),
+ "w:m":p("M50 12a38 38 0 1 0 .1 0M50 38a12 12 0 1 0 .1 0M50 50l0 .1M50 24a26 26 0 0 1 26 26M50 76a26 26 0 0 1-26-26"),
+ "w:b":p("M50 84C24 66 12 52 12 36 12 14 42 10 50 30 58 10 88 14 88 36 88 52 76 66 50 84zM16 50h18l8-14 12 26 8-12h22"),
+ "w:u":p("M36 68C36 56 24 52 24 36a26 26 0 0 1 52 0c0 16-12 20-12 32zM38 78h24M43 88h14M42 40l8 8 8-8"),
+ "w:p":p("M30 30h40c14 0 20 40 14 48-8 8-16-10-24-10H40c-8 0-16 18-24 10-6-8 0-48 14-48zM34 42v14M27 49h14M64 44l0 .1M72 53l0 .1"),
+ "w:z":p("M14 18h72L50 56zM50 56v30M32 86h36M28 32h44M66 10L54 28"),
+ "w:o":p("M12 38L50 14l38 24zM20 38v34M40 38v34M60 38v34M80 38v34M14 72h72M10 84h80"),
+ "w:t":p("M50 14C26 14 10 30 10 50s16 36 38 36c8 0 9-6 6-11-4-8 2-13 10-13h12c10 0 14-6 14-14C90 28 72 14 50 14zM30 46a5 5 0 1 0 .1 0M44 28a5 5 0 1 0 .1 0M64 30a5 5 0 1 0 .1 0M30 62a5 5 0 1 0 .1 0"),
+ "w:r":p("M14 18h72v48H50L32 84V66H14zM30 36h40M30 48h26"),
+ "w:h":p("M50 88C32 66 22 52 22 38a28 28 0 0 1 56 0c0 14-10 28-28 50zM50 26a12 12 0 1 0 .1 0"),
+ "b:f":p("M24 12v76M24 18h56L66 35l14 17H24"),"b:u":p("M12 24l25-10 26 10 25-10v62L63 86 37 76 12 86zM37 14v62M63 24v62")},o={};
  for(var k in Z)o[k]='<g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+Z[k]+'</g>';return o;
 })();
-function zeichen(k){return html("sy",'<svg viewBox="0 0 100 100" aria-hidden="true">'+SY[typ(k)]+'</svg>')}
+function sym(k){return SY[k]||SY[typ(k)]}
+function zeichen(k){return html("sy",'<svg viewBox="0 0 100 100" aria-hidden="true">'+sym(k)+'</svg>')}
 var THRON='<svg viewBox="0 0 200 190" aria-hidden="true"><path d="M46 128V34q0-8 8-8h92q8 0 8 8v94z" fill="#d2a857"/><path d="M60 118V46q40-14 80 0v72z" fill="#b3262e"/><path d="M52 26l-5-20 24 10 29-13 29 13 24-10-5 20z" fill="#d2a857"/><path d="M27 100h20v52H27zM153 100h20v52h-20z" fill="#b98f45"/><path d="M40 124h120v32H40z" fill="#99202a"/><path d="M36 156h16v28H36zM148 156h16v28h-16z" fill="#8a6a30"/><path d="M80 66l0 .1M100 60l0 .1M120 66l0 .1M80 90l0 .1M100 86l0 .1M120 90l0 .1" stroke="#d2a857" stroke-width="5" stroke-linecap="round"/></svg>';
 // Figuren als Foto des 3D-Modells. Solange die Fotos noch entstehen oder das Gerät kein 3D kann, springt die flache Zeichnung ein
 function malFig(d){var i=+d.getAttribute("data-f"),s=Modelle.foto(i,d.getAttribute("data-m"));if(s){var g=el("img");g.alt="";g.src=s;fill(d,[g])}else d.innerHTML=figurSVG(i);return d}
@@ -62,12 +81,29 @@ $("fs").onclick=function(){full(!isFS())};document.addEventListener("fullscreenc
 var lockW=null;function awake(){if(navigator.wakeLock&&!document.hidden&&(!lockW||lockW.released))navigator.wakeLock.request("screen").then(function(l){lockW=l}).catch(function(){})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&(tv||isPhone))awake()});
 
-// ---------- Geräusche: kurz erzeugt, keine Dateien ----------
-var AC=null;
-function beep(f,at,len,type,vol){if(!AC)return;var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type||"triangle";o.frequency.setValueAtTime(f[0]||f,t);if(f[1])o.frequency.exponentialRampToValueAtTime(f[1],t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.12,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+len+.02)}
-var SOUND={tick:function(){beep(900,0,.05,"square",.03)},door:function(){[392,494,587].forEach(function(f,i){beep(f,i*.09,.22)})},go:function(){beep([330,660],0,.18,"sawtooth",.05)},
- gut:function(){[523,659,784].forEach(function(f,i){beep(f,i*.08,.3)})},ende:function(){[523,523,523,659,784,1047].forEach(function(f,i){beep(f,[0,.14,.28,.42,.58,.78][i],i>4?.9:.2,"triangle",.14)})}};
-function play(n){if(AC&&Spiel.on()&&Spiel.set().snd)SOUND[n]()}
+// ---------- Klang: im Browser erzeugt, keine Dateien. Pauke, Glocke, Holz und gedämpftes Blech statt Piepsen ----------
+var AC=null,BUS=null,RAU=null;
+function bus(){if(BUS)return BUS;var f=AC.createBiquadFilter(),g=AC.createGain(),c=AC.createDynamicsCompressor();f.type="lowpass";f.frequency.value=6800;g.gain.value=.6;f.connect(g);g.connect(c);c.connect(AC.destination);return BUS=f}
+function huelle(at,an,ab,v){var g=AC.createGain(),t=AC.currentTime+at;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+an);g.gain.exponentialRampToValueAtTime(.0001,t+an+ab);g.connect(bus());return g}
+function schwing(typ,f,at,an,ab,v,ziel,ende){var o=AC.createOscillator(),t=AC.currentTime+at;o.type=typ;o.frequency.setValueAtTime(f,t);if(ende)o.frequency.exponentialRampToValueAtTime(ende,t+ab*.6);o.connect(ziel||huelle(at,an,ab,v));o.start(t);o.stop(t+an+ab+.05);return o}
+function rauschen(at,an,ab,v,art,f0,f1,q){
+ if(!RAU){var n=AC.sampleRate|0;RAU=AC.createBuffer(1,n,n);var d=RAU.getChannelData(0);for(var i=0;i<n;i++)d[i]=Math.random()*2-1}
+ var b=AC.createBufferSource(),f=AC.createBiquadFilter(),t=AC.currentTime+at;b.buffer=RAU;b.loop=true;f.type=art;f.Q.value=q||.8;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+an+ab);b.connect(f);f.connect(huelle(at,an,ab,v));b.start(t,Math.random()*.5);b.stop(t+an+ab+.05);
+}
+function glocke(f,at,v){[[1,1,1.5],[2.01,.42,.9],[2.76,.22,.6],[5.4,.09,.3]].forEach(function(p){schwing("sine",f*p[0],at,.004,p[2],v*p[1])})}
+function pauke(f,at,v){schwing("sine",f*1.35,at,.004,.75,v,null,f);rauschen(at,.002,.09,v*.5,"lowpass",420)}
+function holz(at,v,f){schwing("sine",f||1150,at,.002,.05,v,null,(f||1150)*.7);rauschen(at,.001,.022,v*.7,"bandpass",2300,0,3)}
+function blech(l,at,d,v){ // gedämpfte Bläser: zwei leicht verstimmte Sägezähne, der Filter öffnet sich langsam
+ l.forEach(function(f){var g=huelle(at,.05,d,v),k=AC.createBiquadFilter(),t=AC.currentTime+at;k.type="lowpass";k.Q.value=.9;k.frequency.setValueAtTime(f*1.4,t);k.frequency.linearRampToValueAtTime(f*4.2,t+.12);k.frequency.exponentialRampToValueAtTime(f*1.6,t+d);k.connect(g);[-4,4].forEach(function(c){var o=schwing("sawtooth",f,at,.05,d,v,k);if(o.detune)o.detune.value=c})});
+}
+var SOUND={tick:function(){holz(0,.12)},klick:function(){holz(0,.07,820)},
+ door:function(){[0,.13,.26].forEach(function(t){rauschen(t,.03,.13,.1,"bandpass",900,2600,.9)});holz(.42,.05,600)},
+ go:function(){pauke(82,0,.34)},
+ gut:function(){glocke(659.3,0,.13);glocke(987.8,.13,.11)},
+ leer:function(){blech([155.6],0,.34,.05);blech([146.8],.3,.8,.055);pauke(73,.3,.16)},
+ fin:function(){pauke(73,0,.3);pauke(73,.22,.22);pauke(98,.44,.36);blech([146.8,220,293.7],.44,1.5,.032)},
+ ende:function(){pauke(98,0,.34);blech([196,246.9],0,.28,.04);blech([196,293.7],.3,.28,.04);blech([246.9,293.7,392],.6,.34,.04);pauke(98,1,.38);blech([196,246.9,293.7,392,493.9],1,2,.034);[784,987.8,1174.7].forEach(function(f,i){glocke(f,1.15+i*.14,.05)})}};
+function play(n){if(AC&&Spiel.on()&&Spiel.set().snd)try{SOUND[n]()}catch(e){}}
 function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume()}catch(e){}audio.src=SILENCE;var p=audio.play();if(p&&p.catch)p.catch(function(){})}
 
 // ---------- Bild, Ton und Video bereitstellen (nur auf dem leitenden Gerät) ----------
@@ -185,7 +221,7 @@ function hostTV(){
 }
 function closeTV(){Spiel.close();Moderator.still();leise(false);tv=false;O=null;lastK=drawn="";show("over",false);screen("start");Welt.leer();$("host").focus()}
 // Thronsaal in 3D an- oder ausschalten. Geht es nicht, bleibt das einfache Bild
-var kein3=false,alt3=null; // nach einem Fehlschlag erst wieder versuchen, wenn jemand die Einstellung umschaltet
+var fertig=0,kein3=false,alt3=null; // nach einem Fehlschlag erst wieder versuchen, wenn jemand die Einstellung umschaltet
 function melde(t){var d=$("melde");d.textContent=t;d.hidden=false;clearTimeout(melde.t);melde.t=setTimeout(function(){d.hidden=true},9000)}
 function ohne3(warum){kein3=true;if(tv&&Spiel.on()){Spiel.change("d3",0);if(warum)melde(warum)}drawn=lastK="";if(O&&tv)drawTV(O);fit()}
 function saal3(an){
@@ -234,7 +270,7 @@ function drawTV(o){
  O=o;if(o.e!=null){clockEnd=Date.now()+o.e*1000;clockLen=o.lim}else clockEnd=0;rede(o,o.sw==="tv");
  if(o.p==="lobby"&&setView){drawSet();return}
  var now=JSON.stringify(o,function(k,v){return k==="e"?undefined:v})+Spiel.code()+vidOn;if(now===drawn)return;drawn=now;
- var fresh=o.k!==lastK;lastK=o.k;if(fresh)show("over",false);
+ var fresh=o.k!==lastK,fert=o.pl.filter(function(p){return p[4]&&p[5]}).length;lastK=o.k;if(fresh)show("over",false);else if(fert>fertig&&/ask|door|write|pick/.test(o.p))play("klick");fertig=fert;
  if(o.p==="lobby"){if(o.f.d3!==alt3){alt3=o.f.d3;kein3=false}saal3(o.f.d3);return tvLobby(o,fresh)}
  if(o.p==="end")return tvEnd(o,fresh);
  if($("stage").hidden)screen("stage");
@@ -249,7 +285,7 @@ function drawTV(o){
  if(Welt.an()){ // alles Weitere spielt im Thronsaal
   mid.textContent="";Welt.zeige(o);
   $("w3").textContent=o.p==="reveal"&&!o.fi&&typeof o.f.go!=="number"||o.p==="fin"?miss.length?"Weiter, sobald alle bereit sind. Es fehlt noch: "+names(miss):"Es geht weiter …":o.p==="door"&&!who(o,o.t)?"Tippt am Handy auf eine Karte. Die meisten Stimmen gewinnen.":"";
-  if(fresh){if($("over").hidden)$("next").focus();var sd={door:"door",ask:"go",write:"go",fin:"ende",reveal:o.pl.some(function(p){return mood(o,p)==="j"})?"gut":"go"}[o.p];if(sd)play(sd)}
+  if(fresh){if($("over").hidden)$("next").focus();var sd={door:"door",ask:"go",write:"go",fin:"fin",reveal:o.pl.some(function(p){return mood(o,p)==="j"})?"gut":"leer"}[o.p];if(sd)play(sd)}
   return fit();
  }
  if(o.p==="door"){
@@ -273,11 +309,11 @@ function drawTV(o){
   if(fresh){
    var L=loesung(o),M=q.m&&!o.fi?media(q.m,true,o):null,body=box("loes",[el("h3","",q.q)].concat(L,[z?el("p","zusatz",z):null]));
    fill(mid,[o.fi?box("duo f",[body,turm(o)]):M?box("duo",[M,body]):body,W]);placeVid();
-   play(o.pl.some(function(p){return mood(o,p)==="j"})?"gut":"go");
+   play(o.pl.some(function(p){return mood(o,p)==="j"})?"gut":"leer");
    if(o.fi)turmAlt(o);
   }else{var w=mid.querySelector(".warte");if(w)w.textContent=W.textContent}
  }else if(o.p==="fin"){
-  if(fresh){fill(mid,[box("duo f",[box("",[el("h2","","Der Weg zum Thron"),el("p","gross","Richtige Antwort: eine Stufe höher. Die schnellste: zwei. Wer zuerst oben ankommt, gewinnt das Spiel."),el("p","gross","Eure Punkte geben den Vorsprung."),W=el("p","leise warte","")]),turm(o)])]);play("ende")}
+  if(fresh){fill(mid,[box("duo f",[box("",[el("h2","","Der Weg zum Thron"),el("p","gross","Richtige Antwort: eine Stufe höher. Die schnellste: zwei. Wer zuerst oben ankommt, gewinnt das Spiel."),el("p","gross","Eure Punkte geben den Vorsprung."),W=el("p","leise warte","")]),turm(o)])]);play("fin")}
   $("mid").querySelector(".warte").textContent=miss.length?"Los geht's, sobald alle bereit sind. Es fehlt noch: "+names(miss):"Es geht los …";
  }
  if(!o.fi)cast(o);
@@ -288,18 +324,21 @@ function upTurm(o){var c=document.querySelectorAll(".col");o.pl.forEach(function
 function turmAlt(o){ // erst alte Höhe zeigen, dann wachsen lassen
  var N=o.f.fin||10,s=document.querySelectorAll(".stein");o.pl.forEach(function(p,i){var r=o.res[p[0]];if(!s[i]||!r||!r.up)return;s[i].style.height=Math.min(N,p[7]-r.up)/N*100+"%";setTimeout(function(){s[i].style.height=Math.min(N,p[7])/N*100+"%"},700)});
 }
+// Eine kleine Krone für jede Partie, die jemand heute Abend gewonnen hat
+var KR="<svg viewBox='0 0 24 18' aria-hidden='true'><path d='M2 16L1 4l6 4 5-7 5 7 6-4-1 12z' fill='currentColor'/></svg>";
+function kronen(n){if(!n)return null;var d=html("kronen",n>3?KR+"<i>"+(n|0)+"</i>":new Array(n+1).join(KR));d.setAttribute("title",n+(n>1?" Siege":" Sieg")+" heute Abend");return d}
 function arten(f){var l=SETS.filter(function(s){return s[0]==="typ"})[0][3];return f.typ.length===l.length?"alle Spielarten":(f.typ.length===1?"nur ":"")+l.filter(function(x){return f.typ.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(", ").replace(/, ([^,]*)$/," und $1")}
 function summary(f){return f.rn+" Runden mit je "+(f.qn===1?"einer Frage":f.qn+" Fragen")+", "+arten(f)+", "+f.sec+" s Zeit"+(f.fin?", Finale mit "+f.fin+" Stufen":", ohne Finale")+"."}
 function tvLobby(o,fresh){
  if($("lobby").hidden)screen("lobby");var m=missing(o),n=o.pl.filter(function(p){return p[4]}).length;
- fill($("who"),o.pl.map(function(p){var b=btn("act"+(p[4]?"":" off")+(p[5]&&p[4]?" done":""),"",function(){ask(p[1]+" aus der Runde nehmen?","Behalten",unask,"Entfernen",function(){unask();Spiel.kick(p[0])})});b.appendChild(figur(p[2],p[5]?"j":"n"));var d=box("pod",[el("span","",p[1]),el("small","",!p[4]?"weg":p[5]?"bereit":"noch nicht bereit")]);d.style.setProperty("--c",FIGUREN[p[2]].c);b.appendChild(d);return b}));
+ fill($("who"),o.pl.map(function(p){var b=btn("act"+(p[4]?"":" off")+(p[5]&&p[4]?" done":""),"",function(){ask(p[1]+" aus der Runde nehmen?","Behalten",unask,"Entfernen",function(){unask();Spiel.kick(p[0])})});b.appendChild(figur(p[2],p[5]?"j":"n"));var d=box("pod",[el("span","",p[1]),el("small","",!p[4]?"weg":(p[6]?p[6]+(p[6]>1?" Siege, ":" Sieg, "):"")+(p[5]?"bereit":p[6]?"wählt":"noch nicht bereit"))]);d.style.setProperty("--c",FIGUREN[p[2]].c);b.appendChild(d);return b}));
  $("hint").textContent=!Spiel.code()?"Verbindung wird aufgebaut …":(o.nt?o.nt+" ":"")+(!n?"Noch ist niemand da. Bis zu 10 Handys können mitmachen.":m.length?"Es fehlt noch: "+names(m):"Alle bereit!");
  $("sum").textContent=summary(o.f)+({tv:" Der Herold spricht über den Fernseher.",handy:" Der Herold spricht über das Handy"+(who(o,o.c)?" von "+who(o,o.c)[1]:"")+"."}[o.sw]||"");$("go").disabled=!n||!!m.length;
  if(!$("go").disabled&&$("over").hidden&&(document.activeElement===document.body||document.activeElement===$("opts")))$("go").focus();Welt.zeige(o);fit();
 }
 function sieger(o){var l=rank(o),a=l[0];return l.filter(function(p){return(!o.f.fin||p[7]===a[7])&&p[3]===a[3]})}
 function awards(o){return box("aw",o.aw.map(function(a){var p=who(o,a[2]);return p?box("",[kopf(p),box("",[el("b","",a[0]+": "+p[1]),el("small","",a[1]+" ("+a[3]+")")])]):null}))}
-function endList(o){return rank(o).map(function(p){return box("",[kopf(p),el("span","",p[1]),el("b","",(o.f.fin?"Stufe "+Math.min(o.f.fin,p[7])+", ":"")+dots(p[3])+" Punkte")])})}
+function endList(o){return rank(o).map(function(p){var n=el("span","",p[1]),kr=kronen(p[6]);if(kr)n.appendChild(kr);return box("",[kopf(p),n,el("b","",(o.f.fin?"Stufe "+Math.min(o.f.fin,p[7])+", ":"")+dots(p[3])+" Punkte")])})}
 function tvEnd(o,fresh){
  if($("end").hidden)screen("end");var w=sieger(o);
  fill($("champf"),[html("thron",THRON)].concat(w.slice(0,3).map(function(p){return figur(p[2],"j")})));$("champ").textContent=w.length>1?names(w)+" teilen sich den Thron!":w[0][1]+" besteigt den Thron!";
@@ -326,9 +365,9 @@ function drawSet(){
   r.appendChild(m);return r}));
  if(a){var f=$("setl").querySelector('[data-s="'+a+'"]');if(f)f.focus()}
 }
-function openSet(v){setView=v;screen("settings");drawSet();fit();if(!v.ph)$("sok").focus();scrollTo(0,0)}
+function openSet(v){setView=v;show("sab",!!O&&O.pl.some(function(p){return p[6]}));screen("settings");drawSet();fit();if(!v.ph)$("sok").focus();scrollTo(0,0)}
 function closeSet(){if(!setView)return;var d=setView.done;setView=null;d()}
-$("sok").onclick=closeSet;$("sdef").onclick=function(){if(setView){setView.set("*",0);drawSet()}};
+$("sok").onclick=closeSet;$("sab").onclick=function(){if(setView){setView.set("abend",0);show("sab",false)}};$("sdef").onclick=function(){if(setView){setView.set("*",0);drawSet()}};
 $("opts").onclick=function(){openSet({get:Spiel.set,set:Spiel.change,done:function(){screen("lobby");drawn="";drawTV(O);$("opts").focus()}})};
 
 // ---------- Fernbedienung ----------
@@ -350,7 +389,7 @@ document.addEventListener("keydown",function(e){
   if(b===a||(dx?x*dx<5||(B.top>=A.bottom||B.bottom<=A.top):y*dy<5))return;var ovl=dx||(B.left<A.right&&B.right>A.left),d=Math.abs(dx?x:y)+Math.abs(dx?y:x)*(ovl?.2:2);if(d<bd){bd=d;best=b}});
  if(best)best.focus();
 });
-window.WMM={SY:SY,linie:linie,mood:mood,placeVid:placeVid,$:$,pqr:PQ,show:show,el:el,fill:fill,box:box,btn:btn,html:html,LET:LET,zeichen:zeichen,figur:figur,kopf:kopf,marke:marke,who:who,names:names,missing:missing,rank:rank,screen:screen,fit:fit,unlock:unlock,awake:awake,play:play,arm:arm,halt:halt,media:media,loesung:loesung,zusatz:zusatz,antwort:antwort,mass:mass,gross:gross,rede:rede,spruch:spruch,karte:karte,summary:summary,sieger:sieger,awards:awards,endList:endList,drawQR:drawQR,openSet:openSet,closeSet:closeSet,ask:ask,unask:function(){show("over",false)},THRON:THRON,
+window.WMM={SY:SY,sym:sym,linie:linie,mood:mood,placeVid:placeVid,$:$,pqr:PQ,show:show,el:el,fill:fill,box:box,btn:btn,html:html,LET:LET,zeichen:zeichen,figur:figur,kopf:kopf,marke:marke,who:who,names:names,missing:missing,rank:rank,screen:screen,fit:fit,unlock:unlock,awake:awake,play:play,arm:arm,halt:halt,media:media,loesung:loesung,zusatz:zusatz,antwort:antwort,mass:mass,kronen:kronen,gross:gross,rede:rede,spruch:spruch,karte:karte,summary:summary,sieger:sieger,awards:awards,endList:endList,drawQR:drawQR,openSet:openSet,closeSet:closeSet,ask:ask,unask:function(){show("over",false)},THRON:THRON,
  phone:function(){isPhone=true},state:function(o){O=o;if(o.e!=null){clockEnd=Date.now()+o.e*1000;clockLen=o.lim}else clockEnd=0},redrawSet:drawSet,setOpen:function(){return!!setView}};
 var isLocal=!/^https?:$/.test(location.protocol);
 if(isLocal){$("msg").textContent="Bitte über die https-Adresse öffnen, als Datei funktioniert das Spiel nicht.";$("host").disabled=true}

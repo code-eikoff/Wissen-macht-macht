@@ -4,7 +4,7 @@
 var A=window.WMM,$=A.$,el=A.el,fill=A.fill,box=A.box,btn=A.btn,show=A.show;
 var qs=location.search,solo=/[?&]h=1/.test(qs),cm=/[?&]c=([^&]*)/.exec(qs);if(!solo&&!cm)return;
 A.phone();
-var me=store("wmm_me")||{},code=cm?cleanCode(decodeURIComponent(cm[1])):"",O=null,lastK="",link=null,B=null,heard=0,pend=null,ans=null,joined=false,sel=[];
+var me=store("wmm_me")||{},code=cm?cleanCode(decodeURIComponent(cm[1])):"",O=null,lastK="",link=null,B=null,heard=0,pend=null,ans=null,joined=false,weg=0,sel=[];
 if(!me.id||me.id.length<12){var r=crypto.getRandomValues(new Uint32Array(3));me.id=Array.prototype.map.call(r,function(x){return x.toString(36)}).join("x")}
 if(typeof me.n!=="string"){var ow=store("ow_me")||store("fw_me")||{};me.n=typeof ow.n==="string"?ow.n.slice(0,12):""} // Name aus den anderen Spielen übernehmen
 if(!FIGUREN[me.f])me.f=rnd(FIGUREN.length);
@@ -53,7 +53,8 @@ function mine(o){return A.who(o,my)}
 function head(){var p=O&&mine(O);fill($("pme"),[p?A.kopf(p):null,el("b","",me.n),el("span","",p&&O.p!=="lobby"?O.fi?"Stufe "+Math.min(O.f.fin,p[7])+" von "+O.f.fin:dots(p[3])+" Pkt.":"")]);$("sr").textContent=O&&O.p!=="lobby"&&O.p!=="end"?O.fi?"Finale":"Runde "+O.r+"/"+O.f.rn:""}
 function draw(o){
  var fresh=o.k!==lastK;O=o;A.state(o);
- var p=mine(o);if(!p){if(joined&&!solo)fill($("pmain"),[el("p","gross",o.pl.length>=10?"Die Runde ist voll. Es können 10 Handys mitspielen.":"Du bist nicht mehr dabei."),btn("","Wieder mitspielen",function(){send("join",{n:me.n,l:me.f,x:1})})]);lastK="";return}
+ var p=mine(o);if(!p&&joined&&!solo&&Date.now()-weg>4000){weg=Date.now();send("join",{n:me.n,l:me.f});fill($("pmain"),[el("p","gross","Einen Moment, du wirst wieder angemeldet …")]);lastK="";return} // Fernseher neu geladen: von selbst wieder anmelden. Wer entfernt wurde, wird abgewiesen
+ if(!p){if(joined&&!solo)fill($("pmain"),[el("p","gross",o.pl.length>=10?"Die Runde ist voll. Es können 10 Handys mitspielen.":"Du bist nicht mehr dabei."),btn("","Wieder mitspielen",function(){send("join",{n:me.n,l:me.f,x:1})})]);lastK="";return}
  if(fresh){lastK=o.k;ans=null;pend=null;sel=[];show("over",false);scrollTo(0,0)}
  me.f=o.p==="lobby"?p[2]:me.f;head();
  if(o.p==="lobby"&&A.setOpen()){if(o.c!==my)A.closeSet();else A.redrawSet();return}
@@ -73,7 +74,7 @@ function lobby(o,p,m){
   lead?btn("","Einstellungen",function(){A.openSet({ph:1,get:function(){return O.f},set:function(s,v){send("set",{s:s,v:v})},done:function(){A.screen("phone");draw(O)}})}):null,
   box("panel",[el("b","",lead?"Du leitest das Spiel":"So spielt ihr"),el("p","",A.summary(o.f))]),
   solo?box("panel",[el("b","","Mitspieler einladen"),el("p","","QR-Code scannen oder diesen Code eingeben: "+spaced(Spiel.code())),qrBox()]):null,
-  o.pl.length>1?box("panel",[el("b","","Dabei sind")].concat(o.pl.map(function(x){var c=A.marke(x,x[5]?"bereit":"");if(lead&&x[0]!==my)c.appendChild(btn("klein","Entfernen",function(){send("kick",{h:x[0]})}));return c}))):null]);
+  o.pl.length>1?box("panel",[el("b","","Dabei sind")].concat(o.pl.map(function(x){var c=A.marke(x,x[5]?"bereit":""),kr=A.kronen(x[6]);if(kr)c.children[1].appendChild(kr);if(lead&&x[0]!==my)c.appendChild(btn("klein","Entfernen",function(){send("kick",{h:x[0]})}));return c}))):null]);
 }
 function qrBox(){var q=A.pqr;q.hidden=false;return q}
 function door(o,p,m){
@@ -155,7 +156,7 @@ function reveal(o,p,m,fresh){
 function finale(o,p,m){m.className="mid";fill(m,[A.html("thron",A.THRON),el("h2","","Der Weg zum Thron"),el("p","","Jede richtige Antwort bringt dich eine Stufe höher, die schnellste zwei. Du startest auf Stufe "+p[7]+" von "+o.f.fin+"."),readyBtn(o,p,"Bereit für das Finale"),rest(o),p[5]?chief(o):null])}
 function ende(o,p,m){
  m.className="mid";var w=A.sieger(o),ich=w.some(function(x){return x[0]===my});
- fill(m,[ich?A.html("thron",A.THRON):null,A.figur(p[2],ich?"j":"t"),el("h2","",ich?"Der Thron gehört dir!":A.names(w)+(w.length>1?" teilen sich den Thron":" besteigt den Thron")),box("tab",A.endList(o)),A.awards(o),readyBtn(o,p,"Neue Runde"),rest(o),p[5]?chief(o,"Zur Lobby"):null]);
+ fill(m,[ich?box("sitz",[A.html("thron",A.THRON),A.figur(p[2],"j")]):A.figur(p[2],"t"),el("h2","",ich?"Der Thron gehört dir!":A.names(w)+(w.length>1?" teilen sich den Thron":" besteigt den Thron")),box("tab",A.endList(o)),A.awards(o),readyBtn(o,p,"Neue Runde"),rest(o),p[5]?chief(o,"Zur Lobby"):null]);
 }
 drawJoin();A.screen("join");
 if(!me.n)$("name").focus();
