@@ -1,13 +1,13 @@
 // Bilderrätsel: Thema|Bildkennung|Antwort|falsch;falsch;falsch|Art|Titel, Künstler, Jahr
 // Alle Bilder: National Gallery of Art, Washington, Open Access (CC0, gemeinfrei). Sie werden von api.nga.gov geladen.
-// Themen: k1 Kunst um 1900, k2 Alte Meister, k3 Moderne & Romantik (falsche Antworten kommen aus demselben Thema),
+// Themen: k1 Impressionismus und Umfeld, k2 Alte Meister bis 1700, k3 1700 bis 1880, k4 Moderne (falsche Antworten kommen aus demselben Thema),
 // o Orte, t Tiere (v Vogel, s Säugetier), d Dinge vom Dachboden, g Geschichten & Szenen
 var BILDER=`k1|b9b6782a-cbf0-4e36-84da-98af87891775|Claude Monet|||Rouen Cathedral, West Façade, Sunlight, Claude Monet, 1894
 k1|9eae6258-ec1c-442f-b353-a89cff510113|Claude Monet|||The Houses of Parliament, Sunset, Claude Monet, 1903
 k1|99758d9d-c10b-4d02-a198-7e49afb1f3a6|Claude Monet|||Woman with a Parasol - Madame Monet and Her Son, Claude Monet, 1875
 k1|0b9cefb5-1ee4-401a-8154-8d4039191a28|Claude Monet|||The Japanese Footbridge, Claude Monet, 1899
 k1|9fc88734-2f9a-4da8-8d46-2b570b201223|Claude Monet|||The Artist's Garden at Vétheuil, Claude Monet, 1881
-k1|413faf9b-5d86-468a-8363-eea43c7fe9ba|Claude Monet|||Rouen Cathedral, West Façade, Claude Monet, 1894
+k1|f339a180-c87a-446b-8605-060f7b53f1a3|Claude Monet|||Palazzo da Mula, Venice, Claude Monet, 1908
 k1|54ee6643-e0f9-4b92-a1d2-441e5108724d|Vincent van Gogh|||Self-Portrait, Vincent van Gogh, 1889
 k1|f07617e8-43ad-4954-8223-4b40dce37061|Vincent van Gogh|||The Olive Orchard, Vincent van Gogh, 1889
 k1|b479275a-4f8a-4702-83c2-9dcc4cbe60ce|Vincent van Gogh|||Green Wheat Fields, Auvers, Vincent van Gogh, 1890
@@ -43,10 +43,24 @@ k1|95f1ff73-c4e9-45d4-ae3a-79837c4926d8|Henri Rousseau|||Tropical Forest with Mo
 k1|79264fe4-9f16-4e2a-9b93-b6d021eedc8e|Henri Rousseau|||Rendezvous in the Forest, Henri Rousseau, 1889
 k1|68979753-2414-4f87-9111-8f7566d54077|Georges Seurat|||The Lighthouse at Honfleur, Georges Seurat, 1886
 k1|f395c5e5-6711-487e-8c1b-747c698d1ef9|Georges Seurat|||Seascape at Port-en-Bessin, Normandy, Georges Seurat, 1888
-k1|0c7e6380-3074-4a4f-aab0-570a6f00ca2b|Amedeo Modigliani|||Madame Kisling, Amedeo Modigliani, c. 1917
-k1|d32bd15e-3b9d-47d1-87d9-b2c509ae7e57|Amedeo Modigliani|||Roma Woman with Baby, Amedeo Modigliani, 1919
-k1|ad117357-25b4-4058-b01a-7ea0db281ea0|Amedeo Modigliani|||Café Singer, Amedeo Modigliani, 1917
-k1|dafde496-964f-4fa4-b50e-2efa9abd24a0|Amedeo Modigliani|||Chaim Soutine, Amedeo Modigliani, 1918
+k1|2f61c3b8-00ff-41d4-941a-9d639c291472|Camille Pissarro|||Place du Carrousel, Paris, Camille Pissarro, 1900
+k1|e291058c-0769-493c-a5f3-8e0e64e9ea46|Camille Pissarro|||The Artist's Garden at Eragny, Camille Pissarro, 1898
+k1|73f10a5d-7d60-4d8f-916e-1ad76ef25421|Camille Pissarro|||Orchard in Bloom, Louveciennes, Camille Pissarro, 1872
+k1|798b462e-a54f-4750-bc2a-e96172576fcb|Berthe Morisot|||The Sisters, Berthe Morisot, 1869
+k1|bf6c7c73-82e8-4ef7-8ac8-71920c8eb2b9|Berthe Morisot|||The Harbor at Lorient, Berthe Morisot, 1869
+k1|0c1e8841-54d8-4457-9454-72d7a6268251|Berthe Morisot|||The Artist's Daughter with a Parakeet, Berthe Morisot, 1890
+k1|f8b6727d-6998-4f2a-9708-8694b9c69f54|Mary Cassatt|||The Boating Party, Mary Cassatt, 1893/1894
+k1|6dc9ca49-ea8c-4314-985a-ba2cfc3965cd|Mary Cassatt|||Little Girl in a Blue Armchair, Mary Cassatt, 1878
+k1|6ee124da-972a-4f02-83b8-7dc09c33f17c|Mary Cassatt|||Woman with a Sunflower, Mary Cassatt, c. 1905
+k1|3313430c-1c8b-4b56-9563-7b20a070c6ef|Gustave Caillebotte|||Skiffs, Gustave Caillebotte, 1877
+k1|db9c0b9a-9e47-45a3-837f-554a8871710f|Gustave Caillebotte|||Dahlias, Garden at Petit Gennevilliers, Gustave Caillebotte, 1893
+k1|b74f7de3-fb66-406b-80b9-3a8381097bf6|Alfred Sisley|||Flood at Port-Marly, Alfred Sisley, 1872
+k1|391cb2aa-b6d1-4417-979c-9e29337ce027|Alfred Sisley|||First Snow at Veneux-Nadon, Alfred Sisley, 1878
+k1|0408957a-17a2-49d8-96dd-f3ee2acb77b3|Alfred Sisley|||Boulevard Héloïse, Argenteuil, Alfred Sisley, 1872
+k1|14918d11-0824-4a85-aa84-579d9434d7dc|Odilon Redon|||Pandora, Odilon Redon, 1910/1912
+k1|f6d58869-3d3a-480d-bf1b-0eeddee012a3|Odilon Redon|||Flowers in a Vase, Odilon Redon, c. 1910
+k1|4133ddae-6de0-4e9f-8ded-a43b2ac6c8c1|James McNeill Whistler|||Symphony in White, No. 1: The White Girl, James McNeill Whistler, 1861-1863, 1872
+k1|6ca3d2cf-0738-4644-9b72-2c5fea4eeeb0|James McNeill Whistler|||Wapping, James McNeill Whistler, 1860-1864
 k2|5dc133fb-5304-4ccb-b715-9361f638f281|Rembrandt|||Self-Portrait, Rembrandt van Rijn, 1659
 k2|b9d543b3-e55a-490c-b72e-5b038071bc9c|Rembrandt|||The Mill, Rembrandt van Rijn, 1645/1648
 k2|b29d07fb-c785-41af-8c3f-a48045e4013c|Rembrandt|||A Polish Nobleman, Rembrandt van Rijn, 1637
@@ -62,8 +76,6 @@ k2|5174ca9a-42e7-4420-b5e5-ad063a9092f6|Tizian|||Venus with a Mirror, Titian, c.
 k2|acf2ae83-872b-4aee-b927-22913c5d06c1|Tizian|||Ranuccio Farnese, Titian, 1541-1542
 k2|b9047a35-7e24-45bc-bd99-ea19137bc724|El Greco|||Laocoön, El Greco, c. 1610/1614
 k2|db862e1d-b007-4411-98bc-7460e9ea8dee|El Greco|||Saint Martin and the Beggar, El Greco, 1597/1599
-k2|299ddaef-0a69-4a23-96dc-71d7f1ee6112|Francisco de Goya|||The Marquesa de Pontejos, Francisco Goya, c. 1786
-k2|f3ce4ceb-a752-4880-8615-0e6a87f34679|Francisco de Goya|||Señora Sabasa Garcia, Francisco Goya, c. 1806/1811
 k2|3612e738-ac27-4600-804c-db9cbbf16c30|Peter Paul Rubens|||Daniel in the Lions' Den, Sir Peter Paul Rubens, c. 1614/1616
 k2|14bd56b4-0967-4c9c-9869-4c7e0fe4d823|Peter Paul Rubens|||The Fall of Phaeton, Sir Peter Paul Rubens, c. 1604/1605, probably reworked c. 1606/1608
 k2|e074060a-4e8e-4787-b20c-0e1e06b50c6e|Lucas Cranach der Ältere|||A Princess of Saxony, Lucas Cranach the Elder, c. 1517
@@ -72,18 +84,78 @@ k2|1dc17d78-131c-4356-a589-bf467189f568|Hans Holbein der Jüngere|||Edward VI as
 k2|46633bd6-4834-40fb-8ce0-fb975c731dc1|Jan van Eyck|||The Annunciation, Jan van Eyck, c. 1434/1436
 k2|03ee67ee-dd0e-443f-84ef-ede5f62ce0cd|Hieronymus Bosch|||Death and the Miser, Hieronymus Bosch, c. 1485/1490
 k2|bbb48182-d0e5-4a88-8759-6dda58d05d90|Giuseppe Arcimboldo|||Four Seasons in One Head, Giuseppe Arcimboldo, c. 1590
-k2|c25be5bf-4592-4102-a908-17082b19542d|Canaletto|||The Square of Saint Mark's, Venice, Canaletto, 1742/1744
 k2|e8308d3b-8495-4792-87c3-60276ef7f77e|Albrecht Dürer|||Knight, Death and Devil, Albrecht Dürer, 1513
-k3|12136933-74d8-483d-bd10-8f1c24adc87e|Edvard Munch|||Geschrei (The Scream), Edvard Munch, 1895
-k3|bc95069a-43c7-4dc5-bbe4-8b34041203ed|Franz Marc|||Siberian Dogs in the Snow, Franz Marc, 1909/1910
-k3|1a39eb6e-e548-4456-b2a1-c64beec5af03|Egon Schiele|||Dancer (Die Tänzerin), Egon Schiele, 1913
-k3|b52760ee-3f2a-4519-be6f-4bb83f89b4e2|Ernst Ludwig Kirchner|||Two Girls under an Umbrella, Ernst Ludwig Kirchner, 1910
-k3|634157b6-d0fd-4a63-b93b-0dc1eb6c03d3|Ernst Ludwig Kirchner|||Dance Hall Bellevue [obverse], Ernst Ludwig Kirchner, 1909/1910
-k3|b33b9094-9633-418b-9214-6f4db6538a2e|Käthe Kollwitz|||Bread (Brot), Käthe Kollwitz, 1924
-k3|25378dc6-d789-4af1-ba58-480bc250f43e|Alexej von Jawlensky|||Murnau, Alexej von Jawlensky, 1910
+k2|b82f01d7-de9a-4e6d-8b9a-9660e290d60d|Frans Hals|||Willem Coymans, Frans Hals, 1645
+k2|a8e514ad-42e0-4416-8bbc-b3e5a2076799|Frans Hals|||A Young Man in a Large Hat, Frans Hals, 1626/1629
+k2|0dd57cd1-91db-4e04-a709-6fb236d266d1|Jan Steen|||The Dancing Couple, Jan Steen, 1663
+k2|207a1259-910e-4519-87d6-f1ad23e6b209|Jacob van Ruisdael|||Forest Scene, Jacob van Ruisdael, c. 1655
+k2|1a1caf2d-5284-4849-9873-4560341a4b25|Pieter de Hooch|||A Dutch Courtyard, Pieter de Hooch, 1658/1660
+k2|f653625c-5432-44df-82da-65a966d350db|Anthonis van Dyck|||Marchesa Balbi, Sir Anthony van Dyck, c. 1623
+k2|be5b8763-bff0-4394-9e06-60fbbbd44356|Anthonis van Dyck|||Marchesa Elena Grimaldi Cattaneo, Sir Anthony van Dyck, 1623
+k2|77d22f22-777b-456f-adc6-baf1e010b832|Giorgione|||The Adoration of the Shepherds, Giorgione, 1505/1510
+k2|f38f8f22-620e-4ff3-a2bf-22b719002e17|Giovanni Bellini|||Portrait of a Young Man in Red, Giovanni Bellini, c. 1480
+k2|e64daf38-38e8-4d0c-acb2-8ff370cc188c|Fra Angelico|||The Madonna of Humility, Fra Angelico, c. 1430
+k2|8835af10-db33-41e3-8684-4fc3117c2a15|Hans Memling|||Portrait of a Man with an Arrow, Hans Memling, c. 1470/1475
+k2|513e34ae-b923-4aed-a85d-453d1a3b4fa3|Rogier van der Weyden|||Portrait of a Lady, Rogier van der Weyden, c. 1460
+k2|91dc9af2-187b-4fe2-97f6-044b598e7801|Tintoretto|||Doge Alvise Mocenigo and Family before the Madonna and Child, Jacopo Tintoretto, c. 1575
+k2|bcf98c18-d393-4c8e-8c6f-f21fdaf4dc38|Artemisia Gentileschi|||Mary Magdalene in Ecstasy, Artemisia Gentileschi, c. 1625
+k2|099e8599-3242-46f4-bf5d-1a2e6032eb13|Bartolomé Esteban Murillo|||Two Women at a Window, Bartolomé Esteban Murillo, c. 1655/1660
+k2|9150722c-f34d-484b-aa58-4079c7e85850|Diego Velázquez|||The Needlewoman, Diego Velázquez, c. 1640/1650
+k2|55182e13-5f28-46e1-af6a-e3cd573ce00f|Matthias Grünewald|||The Small Crucifixion, Matthias Grünewald, c. 1511/1520
+k2|440fe0d2-b4ca-4afc-a33e-2d4683ece38f|Judith Leyster|||Self-Portrait, Judith Leyster, c. 1630
+k3|299ddaef-0a69-4a23-96dc-71d7f1ee6112|Francisco de Goya|||The Marquesa de Pontejos, Francisco Goya, c. 1786
+k3|f3ce4ceb-a752-4880-8615-0e6a87f34679|Francisco de Goya|||Señora Sabasa Garcia, Francisco Goya, c. 1806/1811
+k3|c25be5bf-4592-4102-a908-17082b19542d|Canaletto|||The Square of Saint Mark's, Venice, Canaletto, 1742/1744
+k3|619045a2-672b-4e41-bf0d-f87633686d3b|Canaletto|||Entrance to the Grand Canal from the Molo, Venice, Canaletto, 1742/1744
 k3|c1e33e8d-ffe4-4d20-a267-87ffcf94f7ce|William Turner|||Keelmen Heaving in Coals by Moonlight, Joseph Mallord William Turner, 1835
 k3|e69c25bb-f772-4ac2-966f-2954eb420a84|William Turner|||Venice: The Dogana and San Giorgio Maggiore, Joseph Mallord William Turner, 1834
+k3|132e789c-27da-4f54-a68d-3e2b691a9448|William Turner|||The Dogana and Santa Maria della Salute, Venice, Joseph Mallord William Turner, 1843
 k3|40bb6453-0326-4377-8ffd-872226a0e5d8|Caspar David Friedrich|||Northern Landscape, Spring, Caspar David Friedrich, c. 1825
+k3|2476ae10-777c-43af-b48c-a6bc141aecac|Jean-Honoré Fragonard|||Young Girl Reading, Jean Honoré Fragonard, c. 1769
+k3|aa38c9a4-d6b1-4a05-b7ae-a27e8e649227|Jean-Honoré Fragonard|||The Swing, Jean Honoré Fragonard, c. 1775/1780
+k3|0b56a532-da7e-48bc-9152-5218f68790d4|François Boucher|||The Love Letter, François Boucher, 1750
+k3|209cd1af-4d16-442b-b196-ae7bcb3cca22|Jean Siméon Chardin|||The Kitchen Maid, Jean Siméon Chardin, 1738
+k3|5983913c-1ece-4631-9b32-f7b450695dc1|Jean Siméon Chardin|||Still Life with a White Mug, Jean Siméon Chardin, c. 1764
+k3|9f1dfa05-09b7-4730-9529-a7953130ac65|Thomas Gainsborough|||Mrs. Richard Brinsley Sheridan, Thomas Gainsborough, 1785-1787
+k3|2998741e-e4cd-4462-9f8a-685ae0433fea|Thomas Gainsborough|||Mountain Landscape with Bridge, Thomas Gainsborough, c. 1783/1784
+k3|c49fa4a0-1e3a-4038-b7dd-ad9036146e73|John Constable|||Wivenhoe Park, Essex, John Constable, 1816
+k3|f43020bc-c6cb-4225-9808-f95d854f5025|John Constable|||The White Horse, John Constable, 1818-1819
+k3|9d8f80cf-7d2c-455a-9fb9-73e5ce2012b2|Jacques-Louis David|||The Emperor Napoleon in His Study at the Tuileries, Jacques-Louis David, 1812
+k3|f28d9a62-6775-47e1-9d7d-28cc9ecb7fac|Jean-Auguste-Dominique Ingres|||Madame Moitessier, Jean-Auguste-Dominique Ingres, 1851
+k3|d12d7b5d-6e51-4e5a-af84-e55067bffc51|Eugène Delacroix|||Tiger and Snake, Eugène Delacroix, 1862
+k3|d0c57166-ee9c-4723-898c-dc69592a3654|Eugène Delacroix|||Christopher Columbus and His Son at La Rábida, Eugène Delacroix, 1838
+k3|94c31f42-4c02-483a-9d70-ee9d8534f4e5|Gustave Courbet|||Boats on a Beach, Etretat, Gustave Courbet, c. 1872/1875
+k3|28b9e23a-3c0d-4e93-8349-b1aae8f87aee|Gustave Courbet|||A Young Woman Reading, Gustave Courbet, c. 1866/1868
+k3|2fc52267-c172-46c0-9498-e88e695bb354|Honoré Daumier|||Wandering Saltimbanques, Honoré Daumier, 1847/1850
+k3|555e69b1-fcf2-420b-8f00-d856e04c188f|Élisabeth Vigée-Lebrun|||Madame du Barry, Élisabeth Louise Vigée Le Brun, 1782
+k3|3b398f2e-ba99-4455-b55f-824e39f849f5|Giovanni Battista Tiepolo|||Bacchus and Ariadne, Giovanni Battista Tiepolo, c. 1743/1745
+k3|957ccf83-e597-4668-bba0-79bdbee76bdf|Giovanni Battista Tiepolo|||Young Lady in a Tricorn Hat, Giovanni Battista Tiepolo, c. 1755/1760
+k3|f5309c2c-13a0-41d9-89d6-9659ad0534ec|Arnold Böcklin|||The Sanctuary of Hercules, Arnold Böcklin, 1884
+k3|9d96691b-10b2-44c9-8670-a642e0cd9ce2|Frederic Edwin Church|||El Rio de Luz (The River of Light), Frederic Edwin Church, 1877
+k3|10dcd16f-7fc6-4ac4-a93c-f77be29b39ec|Frederic Edwin Church|||Tamaca Palms, Frederic Edwin Church, 1854
+k3|d5d978ed-61c4-4c14-8c5d-1c2444d76301|Albert Bierstadt|||The Last of the Buffalo, Albert Bierstadt, 1888-1889
+k3|b5657933-52bc-4bfa-9bb9-12ea235e7198|Albert Bierstadt|||Mount Corcoran, Albert Bierstadt, c. 1876-1877
+k3|d0651100-91d2-47c7-8310-6aa01c173e8f|William Blake|||Evening, William Blake, c. 1820/1825
+k4|12136933-74d8-483d-bd10-8f1c24adc87e|Edvard Munch|||Geschrei (The Scream), Edvard Munch, 1895
+k4|bc95069a-43c7-4dc5-bbe4-8b34041203ed|Franz Marc|||Siberian Dogs in the Snow, Franz Marc, 1909/1910
+k4|1a39eb6e-e548-4456-b2a1-c64beec5af03|Egon Schiele|||Dancer (Die Tänzerin), Egon Schiele, 1913
+k4|b52760ee-3f2a-4519-be6f-4bb83f89b4e2|Ernst Ludwig Kirchner|||Two Girls under an Umbrella, Ernst Ludwig Kirchner, 1910
+k4|634157b6-d0fd-4a63-b93b-0dc1eb6c03d3|Ernst Ludwig Kirchner|||Dance Hall Bellevue [obverse], Ernst Ludwig Kirchner, 1909/1910
+k4|b33b9094-9633-418b-9214-6f4db6538a2e|Käthe Kollwitz|||Bread (Brot), Käthe Kollwitz, 1924
+k4|25378dc6-d789-4af1-ba58-480bc250f43e|Alexej von Jawlensky|||Murnau, Alexej von Jawlensky, 1910
+k4|3049a743-5ad6-4616-9c25-3455ce08dcd2|Alexej von Jawlensky|||Red Path, St. Prex, Alexej von Jawlensky, 1915
+k4|0c7e6380-3074-4a4f-aab0-570a6f00ca2b|Amedeo Modigliani|||Madame Kisling, Amedeo Modigliani, c. 1917
+k4|d32bd15e-3b9d-47d1-87d9-b2c509ae7e57|Amedeo Modigliani|||Roma Woman with Baby, Amedeo Modigliani, 1919
+k4|ad117357-25b4-4058-b01a-7ea0db281ea0|Amedeo Modigliani|||Café Singer, Amedeo Modigliani, 1917
+k4|dafde496-964f-4fa4-b50e-2efa9abd24a0|Amedeo Modigliani|||Chaim Soutine, Amedeo Modigliani, 1918
+k4|c9129cd8-4893-443a-ac43-8a64fdab5852|Gustav Klimt|||Baby (Cradle), Gustav Klimt, 1917/1918
+k4|72f706d6-0de4-418d-87fa-95dd1c13578c|August Macke|||People by the Blue Lake, August Macke, 1913
+k4|c7872b3a-6d88-4718-bac3-b52fa6278d73|Robert Delaunay|||Political Drama, Robert Delaunay, 1914
+k4|dd10b4c4-bc3b-430f-8c6f-918a3ef2cb3b|Juan Gris|||Fantômas, Juan Gris, 1915
+k4|d4ca2b12-bdf1-4360-a3de-4fb2b1927481|Juan Gris|||Glass and Checkerboard, Juan Gris, c. 1917
+k4|9a2be20f-86b5-45d7-8095-8cbc43015767|Paula Modersohn-Becker|||Old Factory, Paula Modersohn-Becker, 1900
+k4|2c09626d-8ca1-4ff8-81b7-c261dfa3522a|George Bellows|||Both Members of This Club, George Bellows, 1909
+k4|acc96e3f-6b67-443a-b2af-6d6ba7d1b664|George Bellows|||Blue Morning, George Bellows, 1909
 o|0584680b-b08b-4186-ab2f-56bd80e4524d|Rom, Pantheon|Rom, Kolosseum;Athen, Parthenon;Istanbul, Hagia Sophia||Interior of the Pantheon, Rome, Giovanni Paolo Panini, c. 1734
 o|f71f90d6-c2ce-49d8-b95a-153d3ce250cc|Petersdom in Rom|Kölner Dom;Notre-Dame in Paris;Mailänder Dom||Interior of Saint Peter's, Rome, Giovanni Paolo Pannini, c. 1754
 o|c25be5bf-4592-4102-a908-17082b19542d|Venedig|Florenz;Verona;Neapel||The Square of Saint Mark's, Venice, Canaletto, 1742/1744
