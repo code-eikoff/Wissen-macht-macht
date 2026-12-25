@@ -20,7 +20,7 @@ function krone(x,y,w,f){var h=w*.55;return p("M"+(x-w/2)+" "+y+"l"+(-w*.06)+" "+
 function hermelin(y,f){return p("M14 206q4-"+(200-y)*.9+" 60-"+(200-y)+"h52q56 "+(200-y)*.1+" 60 "+(200-y)+"z",f)+p("M62 "+(y-2)+"q38 26 76 0q14 6 16 20q-54 34-108 0q2-14 16-20z",W)+z("M72 "+(y+14)+"l4 10l4-9zM97 "+(y+20)+"l4 10l4-10zM122 "+(y+14)+"l4 9l4-10z",K)}
 function b(f){return p("M22 206q4-60 60-64h36q56 4 60 64z","#25406e")+c(100,96,56,f)+g(80,120,92,13,100,116,28)+krone(100,48,54)} // schlichte Büste
 var F=[
-["dose","Dosenkönig Detlef","#c9d3dc","Innen hohl, außen hart. Rostet nur bei Regen.",
+["dose","Dosenkönig Dieter","#c9d3dc","Innen hohl, außen hart. Rostet nur bei Regen.",
  p("M34 122q-22 14-14 44M166 122q22 14 14 44")+c(20,168,10,"#c9d3dc")+c(180,168,10,"#c9d3dc")+
  p("M44 62v128q0 16 56 16t56-16V62z","#dfe6ec")+z("M52 66v126q6 5 14 7V70z","#fff")+p("M44 132v44q56 22 112 0v-44q-56 20-112 0z","#e8274b")+p("M88 162l12-15 12 15-12 15z","#ffc83a")+
  o(100,62,56,15,"#b7c3ce")+p("M52 60l-8-36 26 14 8-26 22 20 22-20 8 26 26-14-8 36q-48 20-96 0z","#eef3f6")+c(100,44,6,"#e8274b")+g(80,120,92,13,100,116,30)],
