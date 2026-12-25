@@ -63,7 +63,7 @@ P.V=function(p,r,c,o){ // Schlauch mit wechselnder Dicke
 function bogen(x,y,z,w,h,n){var l=[];n=n||6;for(var i=0;i<=n;i++){var a=i/n*2-1;l.push([x+a*w/2,y+h*(1-a*a),z-(a*a)*.03])}return l}
 // Gesicht mit drei Launen. e: Augenabstand, y/z Lage, s Größe, my/mz/mw Mund
 P.G=function(e,y,z,s,my,mz,mw,o){
- o=o||{};s*=.94;var t=this,lid=t.lid;function A(g,x,px,py,zu,rz){ // Auge mit Lid: halb geschlossen wirkt es überlegen statt niedlich
+ o=o||{};s*=.94;var t=this,lid=t.lid;t.auge=[e,y,z,s]; /* für die Sonnenbrille */function A(g,x,px,py,zu,rz){ // Auge mit Lid: halb geschlossen wirkt es überlegen statt niedlich
   t.in(g).S(x,y,z,s,s*(o.hoch||1),s*.45,o.aug||0xf3ecdf);t.S(x+px,y+py,z+s*.37,s*.42,s*.46,s*.18,INK,{s:10});t.S(x+px-s*.14,y+py+s*.12,z+s*.53,s*.11,s*.11,s*.06,W,{s:7});
   if(lid)t.add(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI*zu),x,y,z,lid,{sx:s*1.09,sy:s*(o.hoch||1)*1.1,sz:s*.62,rx:.34,rz:rz})}
  A("n",-e,s*.05,-s*.16,.44,.06);A("n",e,-s*.05,-s*.16,.44,-.06);A("t",-e,s*.42,-s*.1,.5,.2);A("t",e,s*.42,-s*.1,.5,-.2); // t: Blick zur Seite, unbeeindruckt
@@ -212,7 +212,7 @@ function(b){ // Herold Trarabert, der Spielleiter
  b.G(.2,1.68,.44,.135,1.2,.5,.34,{br:0x7a4a1c})}
 ];
 // Gesicht seitlich versetzt
-function gx(b,e,y,z,s,my,mz,mw){var d=b.off,n={};["n","j","t"].forEach(function(k){n[k]=b.g[k].length});b.G(e,y,z,s,my,mz,mw);["n","j","t"].forEach(function(k){b.g[k].slice(n[k]).forEach(function(p){p.g.translate(d[0],d[1],d[2])})})}
+function gx(b,e,y,z,s,my,mz,mw){var d=b.off,n={};["n","j","t"].forEach(function(k){n[k]=b.g[k].length});b.G(e,y,z,s,my,mz,mw);b.auge=[e,y+d[1],z+d[2],b.auge[3],d[0]];["n","j","t"].forEach(function(k){b.g[k].slice(n[k]).forEach(function(p){p.g.translate(d[0],d[1],d[2])})})}
 // ---------- Verschmelzen ----------
 var cache={};
 function schmelz(l,fig){ // viele Körper zu einem Netz mit Farbe und Metall-Kennung. fig: gedeckte Farben für Figuren
@@ -231,11 +231,12 @@ function schmelz(l,fig){ // viele Körper zu einem Netz mit Farbe und Metall-Ken
  var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("normal",new THREE.BufferAttribute(nor,3));g.setAttribute("color",new THREE.BufferAttribute(col,3));g.setAttribute("aM",new THREE.BufferAttribute(am,1));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();return g;
 }
 function netz(geo,mat){var G=new THREE.Group();G.add(new THREE.Mesh(geo,mat));return G}
+var AUGE={};
 function bauen(i){ // fertige Figur: laune("n"|"j"|"t"), grau(0..1), zeit(t) für kleine Eigenbewegungen
- var c=cache[i];if(!c){var b=new Bau();b.lid=LIDER[i];F[i](b);c=cache[i]={};for(var k in b.g)c[k]=schmelz(b.g[k],1)}
+ var c=cache[i];if(!c){var b=new Bau();b.lid=LIDER[i];F[i](b);c=cache[i]={};for(var k in b.g)c[k]=schmelz(b.g[k],1);AUGE[i]=b.auge}
  var G=new THREE.Group(),m=stoffe().farbe(),T={};["k","n","j","t","x"].forEach(function(k){if(c[k]){T[k]=netz(c[k],m);G.add(T[k])}});
  if(T.x&&FIGUREN[i]&&FIGUREN[i].id==="lade"){T.x.position.y=1.55;T.x.children.forEach(function(q){q.position.y=-1.55})}
- G.userData={laune:function(l){["n","j","t"].forEach(function(k){if(T[k])T[k].visible=k===l})},grau:function(v){m.uniforms.grau.value=v},
+ G.userData={auge:AUGE[i],laune:function(l){["n","j","t"].forEach(function(k){if(T[k])T[k].visible=k===l})},grau:function(v){m.uniforms.grau.value=v},
   zeit:function(t){if(!T.x)return;if(FIGUREN[i]&&FIGUREN[i].id==="lade")T.x.rotation.z=-Math.floor(t*10)/10*PI*2*.9;else T.x.children.forEach(function(q){q.position.y=Math.sin(t*2.2)*.06})},weg:function(){m.dispose()}};
  G.userData.laune("n");return G;
 }
