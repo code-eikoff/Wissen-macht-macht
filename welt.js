@@ -96,8 +96,8 @@ function akteur(p,x){
  [pod,t,f,h,pl].forEach(function(q){R.add(q)});R.position.set(x,9,4);sc.add(R);
  var U=R.userData;U.p=p;U.fig=f;U.badge=h;U.laune="n";U.hop=0;U.ph=Math.random()*6;U.gr=U.grz=1;
  U.zeig=function(p,o){
-  U.p=p;var s=p[1]+"|"+p[3]+"|"+p[4]+"|"+(o.p==="lobby"?p[5]:"")+(o.fi||0)+p[7];
-  if(U.txt!==s){U.txt=s;t.userData.mal(function(g,w,h){text(g,p[1],22,h*.12,w-44,h*.36,40,{c:PAPIER});text(g,o.p==="lobby"?!p[4]?"weg":p[5]?"bereit":"wählt noch":o.fi?"Stufe "+Math.min(o.f.fin,p[7]):dots(p[3]),22,h*.47,w-44,h*.42,o.p==="lobby"?32:50,{d:o.p!=="lobby",c:o.p==="lobby"&&!p[5]?MATT:GOLD})})}
+  U.p=p;var s=p[1]+"|"+p[3]+"|"+p[4]+"|"+(o.p==="lobby"?p[5]+"/"+p[6]:"")+(o.fi||0)+p[7];
+  if(U.txt!==s){U.txt=s;t.userData.mal(function(g,w,h){text(g,p[1],22,h*.12,w-44,h*.36,40,{c:PAPIER});text(g,o.p==="lobby"?!p[4]?"weg":(p[6]?p[6]+(p[6]>1?" Siege, ":" Sieg, "):"")+(p[5]?"bereit":p[6]?"wählt":"wählt noch"):o.fi?"Stufe "+Math.min(o.f.fin,p[7]):dots(p[3]),22,h*.47,w-44,h*.42,o.p==="lobby"?32:50,{d:o.p!=="lobby",c:o.p==="lobby"&&!p[5]?MATT:GOLD})})}
   f.userData.grau(p[4]?0:1);
  };
  U.laun=function(l){if(U.laune!==l){U.laune=l;f.userData.laune(l);if(l==="j")U.hop=zeit+2.6}};
@@ -150,7 +150,7 @@ function brett(s,x,y,w,h,o){o=o||{};return{key:s+w+h+(o.key||""),x:x,y:y,z:o.z||
 function karte(k,o,i,w,x,y,s){
  var t=thema(k),y1=TYPEN[typ(k)],st=o.v?o.v[i].map(function(id){return A.who(o,id)}).filter(Boolean):[];
  function mal(g,W,H){
-  var ic=bildchen("data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 100 100" color="#5e4212">'+A.SY[typ(k)]+"</svg>"),zeichenbild,typ(k));
+  var ic=bildchen("data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 100 100" color="#5e4212">'+A.sym(k)+"</svg>"),zeichenbild,k);
   g.strokeStyle="rgba(94,66,18,.3)";g.lineWidth=1.2;g.strokeRect(17,17,W-34,H-34);if(ic)g.drawImage(ic,W/2-78,H*.15,156,156);
   text(g,t[1],30,H*.52,W-60,H*.21,54,{d:1});text(g,t[1]===y1[0]?y1[2]||y1[1]:y1[0],32,H*.735,W-64,H*.1,34,{c:"#4d5c55"});koepfe(g,K.st,Math.min(W-74,W/2+Math.min(W*.36,(K.st.length*.39+.11)*52)),H*.865,52,W-150);
  }

@@ -86,10 +86,10 @@ function count(){return G.f?1:typ(G.top)==="x"||typ(G.top)==="k"?1:S.qn}
 function topic(k){
  G.top=k;G.old.push(k);Quellen.recent(k);load();begin("intro");
 }
-function ersatz(k){return Quellen.make("w:"+pick("ngefkswlmbup".split("")),S).then(function(q){q.nt=typ(k)==="m"?"Keine Hörprobe zu bekommen, dafür eine Wissensfrage.":"Das hat gerade nicht geladen, dafür eine Wissensfrage.";return q})}
+function ersatz(k){return Quellen.make("w:"+pick("ngefkswlmbupzotr".split("")),S).then(function(q){q.nt=typ(k)==="m"?"Keine Hörprobe zu bekommen, dafür eine Wissensfrage.":"Das hat gerade nicht geladen, dafür eine Wissensfrage.";return q})}
 function finThemen(){ // Auch das Finale hält sich an die gewählten Spielarten
  var h=function(y){return S.typ.indexOf(y)>=0},l=[];
- if(h("w")){l="ngefkswlmbuph".split("").map(function(c){return"w:"+c});if(h("b"))l.push("b:f");return l}
+ if(h("w")){l="ngefkswlmbuphzotr".split("").map(function(c){return"w:"+c});if(h("b"))l.push("b:f");return l}
  if(h("b"))THEMEN.forEach(function(t){if(typ(t[0])==="b")l.push(t[0])});if(h("m"))l.push("m:a","m:t");if(h("x"))l.push("w:a"); // w:a fragt Fremdwörter mit vier Antworten ab
  return l.length?l:S.typ.split("");
 }
@@ -165,14 +165,21 @@ function finale(){
  G.f=1;G.n=0;G.top="";G.t="";G.nt="";var h=all(),a=Math.min.apply(null,h.map(function(p){return p.pts})),b=Math.max.apply(null,h.map(function(p){return p.pts}));
  P.forEach(function(p){p.st=b>a?Math.max(0,Math.round(S.fin*.4*(p.pts-a)/(b-a))):0});load();begin("fin");
 }
-function finish(){if(stop)stop();P.sort(function(a,b){return(S.fin?b.st-a.st:0)||b.pts-a.pts});begin("end")}
+function finish(){
+ if(stop)stop();P.sort(function(a,b){return(S.fin?b.st-a.st:0)||b.pts-a.pts});var a=P[0];
+ if(a&&P.length>1)P.forEach(function(p){if((!S.fin||p.st===a.st)&&p.pts===a.pts){var ab=abend();ab.s[p.id]=(ab.s[p.id]||0)+1;store("wmm_abend",ab)}});
+ begin("end");
+}
+// Siege des Abends: bleiben auch nach dem Neuladen, nach zwölf Stunden Pause beginnt ein neuer Abend
+var AB=null;
+function abend(){if(!AB)AB=store("wmm_abend");if(!AB||!AB.s||Date.now()-AB.at>432e5)AB={s:{}};AB.at=Date.now();return AB}
 function lobby(nt){gen++;next=null;if(stop)stop();var h=all();P=h;var s=G.s;blank();G.s=s+1;G.nt=nt||"";P.forEach(function(p){p.rdy="";p.v=null});begin("lobby")}
 // Spielleiter: weiter, ohne auf alle zu warten
 function force(){var g=G.p;if(g==="lobby")start();else if(g==="door")doorsDone();else if(g==="intro")ask();else if(g==="ask"||g==="pick")reveal();else if(g==="write")toPick();else if(g!=="load")forward()}
 // ---------- Stand verschicken ----------
 function pubQ(q){var o={t:q.t,q:q.q,k:q.k};if(q.a)o.a=q.a;if(q.t==="n"){o.lo=q.lo;o.hi=q.hi;o.u=q.u;if(q.log)o.log=1;if(q.dez)o.dez=1}if(q.t==="x")o.w=q.w;if(q.m){o.m={k:q.m.k};if(q.m.k!=="ton"){o.m.u=q.m.u;if(q.m.cut)o.m.cut=1;if(q.m.z){o.m.z=1;o.m.f=q.m.f}if(q.m.k==="vid")o.m.c=q.m.c}}return o}
 function state(){
- var g=G.p,o={p:g,k:tok(),r:G.r,n:G.n,cn:G.top||G.f?count():1,f:S,c:chef(),nt:G.nt,h:own?1:0,pl:P.map(function(p){return[p.id,p.name,p.fig,p.pts,here(p)?1:0,done(p)?1:0,0,p.st||0]})};
+ var g=G.p,o={p:g,k:tok(),r:G.r,n:G.n,cn:G.top||G.f?count():1,f:S,c:chef(),nt:G.nt,h:own?1:0,pl:P.map(function(p){return[p.id,p.name,p.fig,p.pts,here(p)?1:0,done(p)?1:0,abend().s[p.id]||0,p.st||0]})};
  if(limit())o.e=Math.max(0,Math.round((endsAt-Date.now())/100)/10),o.lim=limit();
  if(g==="door"){o.d=G.doors;o.t=G.t;o.v=G.doors.map(function(x,i){return P.filter(function(p){return p.v===i}).map(function(p){return p.id})})}
  o.sw=sprecher();if(G.sa&&o.sw!=="aus")o.sa=G.sa;
@@ -243,7 +250,7 @@ function msg(m){
  sync();
 }
 function kick(id){var p=byId(id);if(!p||id===own)return;P=P.filter(function(x){return x!==p});out[id]=Date.now();if(G.t===id&&G.p==="door")G.t="";check();sync()}
-function change(k,v){var o={};SETS.forEach(function(s){o[s[0]]=S[s[0]]});if(k==="*")o={};else{var s=SETS.filter(function(x){return x[0]===k})[0];if(!s)return;if(s[4]){var t=o[k],n=s[3].length;o[k]=v==="*"?s[2]:t.length===n?v:t.indexOf(v)>=0?t.replace(v,"")||s[2]:t+v}else o[k]=v}S=cleanSet(o);store("wmm_set",S);sync()}
+function change(k,v){if(k==="abend"){AB={s:{},at:Date.now()};store("wmm_abend",AB);sync();return}var o={};SETS.forEach(function(s){o[s[0]]=S[s[0]]});if(k==="*")o={};else{var s=SETS.filter(function(x){return x[0]===k})[0];if(!s)return;if(s[4]){var t=o[k],n=s[3].length;o[k]=v==="*"?s[2]:t.length===n?v:t.indexOf(v)>=0?t.replace(v,"")||s[2]:t+v}else o[k]=v}S=cleanSet(o);store("wmm_set",S);sync()}
 // Sind alle fertig, geht es kurz darauf weiter
 var chk="";
 function check(){

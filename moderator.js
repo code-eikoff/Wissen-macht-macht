@@ -48,7 +48,7 @@ function text(o,neu){
  if(o.p==="fin")return["Auf zum Thron!","Das Finale! Jede richtige Antwort bringt euch eine Stufe höher, die schnellste sogar zwei. Wer zuerst oben ankommt, gewinnt."];
  if(o.p==="end"){
   var top=o.pl.slice().sort(function(a,b){return(f.fin?b[7]-a[7]:0)||b[3]-a[3]}),w=top.filter(function(p){return(!f.fin||p[7]===top[0][7])&&p[3]===top[0][3]});
-  b=w.length>1?und(w)+" teilen sich den Thron!":w[0][1]+" besteigt den Thron!";return["Lang lebe die Krone!","Trara! "+b+" "+eins("end",["Verneigt euch!","Ein Hoch auf die neue Majestät!","Alle anderen räumen bitte die Gläser weg."])];
+  b=w.length>1?und(w)+" teilen sich den Thron!":w[0][1]+" besteigt den Thron!"+(w[0][6]>1?" Das ist heute Abend schon Sieg Nummer "+w[0][6]+".":"");return["Lang lebe die Krone!","Trara! "+b+" "+eins("end",["Verneigt euch!","Ein Hoch auf die neue Majestät!","Alle anderen räumen bitte die Gläser weg."])];
  }
  if(o.p==="reveal"){
   var r=o.res,ok=o.pl.filter(function(p){return r[p[0]]&&r[p[0]].ok}),z="";
