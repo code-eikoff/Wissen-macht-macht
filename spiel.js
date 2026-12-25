@@ -46,8 +46,8 @@ function done(p){
  if(g==="door")return(G.t&&G.t!==p.id)||p.v!=null;
  return g==="load"||g==="intro"?false:p.v!=null; // ask, write, pick
 }
-function limit(){return{door:15,intro:S.mod==="auto"||S.mod==="handy"?4:2.8,ask:G.f?(G.Q&&G.Q.t==="c"&&!(G.Q.m&&G.Q.m.k==="ton")?18:30):G.Q&&G.Q.t!=="c"?Math.max(30,S.sec):S.sec,write:S.wt,pick:Math.max(30,S.sec)}[G.p]||0}
-function begin(p){clearTimeout(autoT);G.p=p;G.s++;G.at=Date.now();P.forEach(function(x){x.rdy="";if(p!=="load"&&p!=="reveal")x.v=null});endsAt=Date.now()+limit()*1000;ansage();sync()}
+function limit(){return{door:15,intro:G.sa&&(S.mod==="auto"||S.mod==="handy")?Math.min(8,Math.max(3.5,1.6+G.sa[2].length*.064)):2.8,ask:G.f?(G.Q&&G.Q.t==="c"&&!(G.Q.m&&G.Q.m.k==="ton")?18:30):G.Q&&G.Q.t!=="c"?Math.max(30,S.sec):S.sec,write:S.wt,pick:Math.max(30,S.sec)}[G.p]||0}
+function begin(p){clearTimeout(autoT);G.p=p;G.s++;G.at=Date.now();P.forEach(function(x){x.rdy="";if(p!=="load"&&p!=="reveal")x.v=null});ansage();endsAt=Date.now()+limit()*1000;sync()}
 function sprecher(){return S.mod==="aus"||S.mod==="text"?S.mod:S.mod==="auto"&&Moderator.kann()?"tv":"handy"} // wer spricht: tv = das leitende Gerät
 function ansage(){
  if(S.mod==="aus"||G.p==="load")return;if(G.p==="lobby"){G.sa=null;return}

@@ -138,10 +138,10 @@ Stimmt. Ich bin so überrascht wie du.|Stimmt. Ich bin mindestens so überrascht
 Richtig. Nicht übermütig werden.|Richtig. Jetzt bloß nicht übermütig werden.`,
 eine:`{n} liegt richtig. Kaum zu glauben.|Eine richtige Antwort! Das sind fünfzig Prozent. In der Schule wäre das eine Vier.`,
 nah:`Am nächsten dran: {n}!|Das war am nächsten dran! Ob das Können war? <short pause> Natürlich nicht.
-{n} hat das beste Bauchgefühl.|Da hat jemand ein gutes Bauchgefühl. Der Kopf war ja auch nicht im Einsatz.
-{n} schätzt am wenigsten schlecht.|Von allen schlechten Schätzungen war das die BESTE. Herzlichen Glückwunsch.
+Bestes Bauchgefühl: {n}.|Da hat jemand ein gutes Bauchgefühl. Der Kopf war ja auch nicht im Einsatz.
+Am wenigsten schlecht: {n}.|Von allen schlechten Schätzungen war das die BESTE. Herzlichen Glückwunsch.
 Punkt für {n}. Reines Können. Sicher.|Knapp daneben ist auch vorbei. Aber die anderen waren noch viel weiter vorbei.
-{n} liegt vorn. Hust, Zufall.|Beeindruckend geschätzt! Und jetzt bitte einmal erklären, wie. <short pause> Dachte ich mir.`,
+Fast getroffen: {n}. Hust, Zufall.|Beeindruckend geschätzt! Und jetzt bitte einmal erklären, wie. <short pause> Dachte ich mir.`,
 weit:`Knapp daneben. Also gar nicht knapp.|Knapp daneben. <short pause> Also so ÜBERHAUPT nicht knapp.
 Lag jemand in der Nähe? Nein.|Lag da jemand auch nur in der Nähe? <short pause> Nein.
 Bitte nie ein Haus bauen.|Mit diesem Augenmaß baut ihr bitte niemals ein Haus.`,
