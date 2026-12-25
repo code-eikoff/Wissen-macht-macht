@@ -6,10 +6,11 @@ function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=rnd(i+1),x=a
 function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function plain(s){s=String(s).toLowerCase();if(s.normalize)s=s.normalize("NFD").replace(/[\u0300-\u036f]/g,"");return s.replace(/ß/g,"ss").replace(/[^a-z0-9]/g,"")}
 function dots(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g,".")}
-// Zahl lesbar machen. Jahre ohne Punkt, Aufrufe in Millionen
+// Zahl lesbar machen. Jahre ohne Punkt, Aufrufe in Millionen. NB ist ein Leerzeichen, an dem nie umgebrochen wird
+var NB="\u00a0";
 function zahl(v,q){
- if(q.log){if(v<1e6)return dots(v)+(q.u?" "+q.u:"");var g=v>=9.95e8,x=Math.round(v/(g?1e8:1e5))/10;return String(x).replace(".",",")+(g?" Mrd.":" Mio.")+(q.u?" "+q.u:"")}
- var s=q.u||v>=2100||v<1000?(v%1?String(v).replace(".",","):dots(v)):String(v);return s+(q.u?" "+q.u:"");
+ if(q.log){if(v<1e6)return dots(v)+(q.u?NB+q.u:"");var g=v>=9.95e8,x=Math.round(v/(g?1e8:1e5))/10;return String(x).replace(".",",")+(g?NB+"Mrd.":NB+"Mio.")+(q.u?NB+q.u:"")}
+ var s=q.u||v>=2100||v<1000?(v%1?String(v).replace(".",","):dots(v)):String(v);return s+(q.u?NB+String(q.u).replace(/ /g,NB):"");
 }
 var TYPEN={w:["Wissen","Vier Antworten, eine stimmt"],b:["Bilderrätsel","Schaut genau hin"],m:["Musik","Hört hin und erkennt den Song"],k:["Klickschätzer","Wie viele Aufrufe hat das Video?"],x:["Wortschwindel","Erfindet Erklärungen und führt die anderen aufs Glatteis"],s:["Schätzen","Wer am nächsten dran ist, bekommt extra"],r:["Reihenfolge","Vier Dinge, richtig sortiert"]};
 // Themen: Schlüssel, Name, kurzer Hinweis
