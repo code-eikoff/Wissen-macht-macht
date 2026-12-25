@@ -11,17 +11,18 @@ function html(c,h){var e=el("div",c);e.innerHTML=h;return e} // nur für eigene,
 var LET="ABCDEFGHIJKLMNOP",K="#25061a";
 // ---------- Zeichen für die Spielarten ----------
 var SY=(function(){
- var L=' stroke="'+K+'" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"',p=function(d,f){return'<path d="'+d+'" fill="'+(f||"none")+'"'+L+'/>'};
- return{w:p("M50 8q30 0 30 30 0 16-12 26-4 4-4 12H36q0-8-4-12-12-10-12-26 0-30 30-30z","#ffc83a")+p("M36 82h28M40 92h20")+p("M42 72V50l8 6 8-6v22"),
- b:p("M10 18h80v64H10z","#ffc83a")+p("M22 30h56v40H22z","#bfe9ff")+p("M22 70l18-22 12 12 10-10 16 20z","#46c78f")+'<circle cx="66" cy="40" r="5" fill="#ff8a1f"/>',
- m:p("M38 74V20l42-10v54","none")+p("M38 34l42-10")+'<ellipse cx="27" cy="76" rx="13" ry="10" fill="#ff4f9a"'+L+'/><ellipse cx="69" cy="66" rx="13" ry="10" fill="#ff4f9a"'+L+'/>',
- k:p("M12 22h76q6 0 6 6v44q0 6-6 6H12q-6 0-6-6V28q0-6 6-6z","#e8274b")+p("M40 36v28l26-14z","#fff"),
- x:p("M10 14h54v34H36L22 62V48H10z","#fff")+p("M42 44h48v32H78v14L64 76H42z","#8fe3c6")+p("M22 26h30M22 36h18M54 56h24M54 66h16"),
- s:p("M6 62L70 10l24 28-64 52z","#ffc83a")+p("M20 52l8 9M32 42l12 14M45 31l8 10M57 21l12 14"),
- r:p("M8 90V64h22V44h22V26h22V10h18v80z","#7fb4ff")+p("M19 78v-4M41 78V56M63 78V40M83 78V24")}
+ function p(d){return'<path d="'+d+'"/>'}
+ var Z={w:p("M50 27C40 19 25 17 12 20v53c13-3 28-1 38 7 10-8 25-10 38-7V20c-13-3-28-1-38 7zM50 27v53"),
+ b:p("M12 17h76v66H12zM23 28h54v44H23zM23 66l16-18 12 12 9-8 17 16M61 42a4 4 0 1 0 .1 0"),
+ m:p("M37 75V24l43-10v52M37 38l43-10")+'<ellipse cx="26" cy="76" rx="11" ry="8.5"/><ellipse cx="69" cy="67" rx="11" ry="8.5"/>',
+ k:p("M18 22h64q8 0 8 8v40q0 8-8 8H18q-8 0-8-8V30q0-8 8-8zM43 37v26l22-13z"),
+ x:p("M18 22c20 8 44 8 64 0 3 32-8 58-32 63C26 80 15 54 18 22zM31 43c5-5 11-5 15 1M54 44c4-6 10-6 15-1M36 61c9 8 19 8 28 0"),
+ s:p("M50 15v68M33 84h34M20 28h60M20 28L9 56c2 9 20 9 22 0zM80 28L69 56c2 9 20 9 22 0zM9 56h22M69 56h22"),
+ r:p("M12 86V68h19V50h19V32h19V14h19v72z")},o={};
+ for(var k in Z)o[k]='<g fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">'+Z[k]+'</g>';return o;
 })();
 function zeichen(k){return html("sy",'<svg viewBox="0 0 100 100" aria-hidden="true">'+SY[typ(k)]+'</svg>')}
-var THRON='<svg viewBox="0 0 200 190" aria-hidden="true"><g stroke="'+K+'" stroke-width="5" stroke-linejoin="round"><path d="M46 128V34q0-10 10-10h88q10 0 10 10v94z" fill="#ffc83a"/><path d="M62 118V46q38-18 76 0v72z" fill="#e8274b"/><path d="M52 24l-6-20 24 10L100 2l30 12 24-10-6 20z" fill="#ffc83a"/><path d="M26 100h22v52H26zM152 100h22v52h-22z" fill="#ffc83a"/><path d="M40 124h120v34H40z" fill="#e8274b"/><path d="M34 158h20v26H34zM146 158h20v26h-20z" fill="#ffc83a"/><circle cx="100" cy="30" r="7" fill="#3b6ef5"/></g><path d="M80 66l0 .1M100 60l0 .1M120 66l0 .1M80 90l0 .1M100 86l0 .1M120 90l0 .1" stroke="#ffc83a" stroke-width="8" stroke-linecap="round"/></svg>';
+var THRON='<svg viewBox="0 0 200 190" aria-hidden="true"><path d="M46 128V34q0-8 8-8h92q8 0 8 8v94z" fill="#d2a857"/><path d="M60 118V46q40-14 80 0v72z" fill="#b3262e"/><path d="M52 26l-5-20 24 10 29-13 29 13 24-10-5 20z" fill="#d2a857"/><path d="M27 100h20v52H27zM153 100h20v52h-20z" fill="#b98f45"/><path d="M40 124h120v32H40z" fill="#99202a"/><path d="M36 156h16v28H36zM148 156h16v28h-16z" fill="#8a6a30"/><path d="M80 66l0 .1M100 60l0 .1M120 66l0 .1M80 90l0 .1M100 86l0 .1M120 90l0 .1" stroke="#d2a857" stroke-width="5" stroke-linecap="round"/></svg>';
 // Figuren als Foto des 3D-Modells. Solange die Fotos noch entstehen oder das Gerät kein 3D kann, springt die flache Zeichnung ein
 function malFig(d){var i=+d.getAttribute("data-f"),s=Modelle.foto(i,d.getAttribute("data-m"));if(s){var g=el("img");g.alt="";g.src=s;fill(d,[g])}else d.innerHTML=figurSVG(i);return d}
 function figur(i,mood){var d=el("div","fig m-"+(mood||"n"));d.setAttribute("data-f",i);d.setAttribute("data-m",mood||"n");return malFig(d)}
@@ -137,7 +138,7 @@ function mass(m,o,mw,mh){var r=m.k==="vid"?o.f.vid==="play"&&vidOn?16/9:4/3:m.k=
 function media(m,offen,o){
  var d=el("div","media "+m.k),i;
  if(m.k==="form"){d.innerHTML='<svg viewBox="-20 -20 1040 1040"><path d="'+(/^[MLz0-9 .-]+$/.test(m.u)?m.u:"")+'"/></svg>';return d}
- if(m.k==="ton"){d.appendChild(html("platte",'<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#1a0412"/><g fill="none" stroke="#4d2038" stroke-width="2"><circle cx="100" cy="100" r="84"/><circle cx="100" cy="100" r="72"/><circle cx="100" cy="100" r="60"/><circle cx="100" cy="100" r="48"/></g><circle cx="100" cy="100" r="34" fill="#ffc83a"/><path d="M88 112V84l24-6v26" fill="none" stroke="'+K+'" stroke-width="6"/><circle cx="82" cy="113" r="7" fill="'+K+'"/><circle cx="106" cy="105" r="7" fill="'+K+'"/></svg>'));if(offen&&m.art){d.textContent="";i=el("img");i.alt="";i.src=m.art;d.appendChild(i)}return d}
+ if(m.k==="ton"){d.appendChild(html("platte",'<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" fill="#121212"/><g fill="none" stroke="#3a3a3a"><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="76"/><circle cx="100" cy="100" r="66"/><circle cx="100" cy="100" r="56"/><circle cx="100" cy="100" r="46"/></g><circle cx="100" cy="100" r="33" fill="#d2a857"/><path d="M82 86h36M88 114h24" stroke="#5e4212" stroke-width="2"/><circle cx="100" cy="100" r="3.5" fill="#121212"/></svg>'));if(offen&&m.art){d.textContent="";i=el("img");i.alt="";i.src=m.art;d.appendChild(i)}return d}
  if(m.k==="vid"&&tv&&o.f.vid==="play"&&vidOn){d.className="media vidslot";return d}
  i=el("img");i.alt="";i.src=m.k==="vid"?thumb(m.u):m.u;d.appendChild(i);
  if(m.k==="vid"&&!tv&&!offen&&o.h&&o.f.vid==="play"){ // ohne Fernseher: das leitende Handy spielt ab, die anderen auf Antippen
@@ -155,7 +156,7 @@ function linie(o){
   var X=function(v){return Math.max(3,Math.min(97,(L(v)-lo)/(hi-lo)*100))};A.sort(function(a,b){return a[1]-b[1]});
  // Köpfe auf Zeilen verteilen und so weit auseinanderschieben, dass sich keine Zahlen überdecken
  var eng=q.m||o.fi,N=eng?3:2,D=eng?20:11,rows=[];for(var i=0;i<N;i++)rows.push([]);
- var T=A.map(function(a){var x=X(a[1]),b=0,bs=1e9;rows.forEach(function(r,i){var s=r.length?Math.max(0,r[r.length-1].x+D-x):0;if(s<bs-.01){bs=s;b=i}});var t={p:a[0],x:x+bs,row:b,b:r[a[0][0]].b,s:zahl(a[1],{u:"",log:q.log})};rows[b].push(t);return t});
+ var T=A.map(function(a){var x=X(a[1]),b=0,bs=1e9;rows.forEach(function(r,i){var s=r.length?Math.max(0,r[r.length-1].x+D-x):0;if(s<bs-.01){bs=s;b=i}});var t={p:a[0],x:x+bs,row:b,b:r[a[0][0]].b,s:ohneEinheit(a[1],q)};rows[b].push(t);return t});
  rows.forEach(function(r){var m=97;for(var i=r.length-1;i>=0;i--){r[i].x=Math.max(3,Math.min(r[i].x,m));m=r[i].x-D}});
  return{soll:X(o.v),n:N,tips:T};
 }
@@ -214,12 +215,11 @@ function cast(o){ // die Figuren am unteren Rand
  fill(c,o.pl.map(function(p){
   var r=o.p==="reveal"&&o.res&&o.res[p[0]],s=el("div","act"+(p[4]?"":" off")+(p[5]&&/door|ask|write|pick|reveal/.test(o.p)&&p[4]?" done":"")+(r&&mood(o,p)==="j"?" hop":""));
   s.appendChild(figur(p[2],mood(o,p)));
-  var b=box("pod",[el("span","",p[1]),el("b","",dots(p[3]))]);b.style.background=FIGUREN[p[2]].c;s.appendChild(b);
+  var b=box("pod",[el("span","",p[1]),el("b","",dots(p[3]))]);b.style.setProperty("--c",FIGUREN[p[2]].c);s.appendChild(b);
   if(r&&r.p)s.appendChild(el("em","plus","+"+dots(r.p)));return s}));
 }
 function karte(k,o,i){ // Spielkarte für ein Thema
- var t=thema(k),y=TYPEN[typ(k)],d=box("card",[zeichen(k),el("h3","",t[1]),el("p","",t[1]===y[0]?y[1]:y[0])]);
- var a=zeichen(k),b=zeichen(k);a.className="sy ec";b.className="sy ec re";d.appendChild(a);d.appendChild(b);
+ var t=thema(k),y=TYPEN[typ(k)],d=box("card",[zeichen(k),el("h3","",t[1]),el("p","",t[1]===y[0]?y[2]||y[1]:y[0])]);
  if(o&&o.v)d.appendChild(box("heads",o.v[i].map(function(id){var p=who(o,id);return p&&kopf(p)})));return d;
 }
 function frage(o){return el("h2",o.q.q.length>95?"xl":o.q.q.length>55?"lg":"",o.q.q)}
@@ -292,7 +292,7 @@ function arten(f){var l=SETS.filter(function(s){return s[0]==="typ"})[0][3];retu
 function summary(f){return f.rn+" Runden mit je "+(f.qn===1?"einer Frage":f.qn+" Fragen")+", "+arten(f)+", "+f.sec+" s Zeit"+(f.fin?", Finale mit "+f.fin+" Stufen":", ohne Finale")+"."}
 function tvLobby(o,fresh){
  if($("lobby").hidden)screen("lobby");var m=missing(o),n=o.pl.filter(function(p){return p[4]}).length;
- fill($("who"),o.pl.map(function(p){var b=btn("act"+(p[4]?"":" off")+(p[5]&&p[4]?" done":""),"",function(){ask(p[1]+" aus der Runde nehmen?","Behalten",unask,"Entfernen",function(){unask();Spiel.kick(p[0])})});b.appendChild(figur(p[2],p[5]?"j":"n"));var d=box("pod",[el("span","",p[1]),el("small","",!p[4]?"weg":p[5]?"bereit":"noch nicht bereit")]);d.style.background=FIGUREN[p[2]].c;b.appendChild(d);return b}));
+ fill($("who"),o.pl.map(function(p){var b=btn("act"+(p[4]?"":" off")+(p[5]&&p[4]?" done":""),"",function(){ask(p[1]+" aus der Runde nehmen?","Behalten",unask,"Entfernen",function(){unask();Spiel.kick(p[0])})});b.appendChild(figur(p[2],p[5]?"j":"n"));var d=box("pod",[el("span","",p[1]),el("small","",!p[4]?"weg":p[5]?"bereit":"noch nicht bereit")]);d.style.setProperty("--c",FIGUREN[p[2]].c);b.appendChild(d);return b}));
  $("hint").textContent=!Spiel.code()?"Verbindung wird aufgebaut …":(o.nt?o.nt+" ":"")+(!n?"Noch ist niemand da. Bis zu 10 Handys können mitmachen.":m.length?"Es fehlt noch: "+names(m):"Alle bereit!");
  $("sum").textContent=summary(o.f)+({tv:" Der Herold spricht über den Fernseher.",handy:" Der Herold spricht über das Handy"+(who(o,o.c)?" von "+who(o,o.c)[1]:"")+"."}[o.sw]||"");$("go").disabled=!n||!!m.length;
  if(!$("go").disabled&&$("over").hidden&&(document.activeElement===document.body||document.activeElement===$("opts")))$("go").focus();Welt.zeige(o);fit();
@@ -326,7 +326,7 @@ function drawSet(){
   r.appendChild(m);return r}));
  if(a){var f=$("setl").querySelector('[data-s="'+a+'"]');if(f)f.focus()}
 }
-function openSet(v){setView=v;screen("settings");drawSet();fit();scrollTo(0,0);$("sok").focus()}
+function openSet(v){setView=v;screen("settings");drawSet();fit();if(!v.ph)$("sok").focus();scrollTo(0,0)}
 function closeSet(){if(!setView)return;var d=setView.done;setView=null;d()}
 $("sok").onclick=closeSet;$("sdef").onclick=function(){if(setView){setView.set("*",0);drawSet()}};
 $("opts").onclick=function(){openSet({get:Spiel.set,set:Spiel.change,done:function(){screen("lobby");drawn="";drawTV(O);$("opts").focus()}})};
