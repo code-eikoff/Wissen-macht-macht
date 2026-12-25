@@ -11,16 +11,9 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-gesamt 864 vorhanden 0
-Anfrage 1 : 10 von 10 | insgesamt 10
-Anfrage 2 : 10 von 10 | insgesamt 20
-Anfrage 3 : 10 von 10 | insgesamt 30
-Anfrage 4 : 10 von 10 | insgesamt 40
-Anfrage 5 : 10 von 10 | insgesamt 50
-Anfrage 6 : 10 von 10 | insgesamt 60
-/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.27 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
-/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.09 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
-Anfrage 7 : 10 von 10 | insgesamt 70
-429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 12h3m12s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+gesamt 864 vorhanden 70
+  verworfen 0.57 14/s: Reihenfolge! Erstens, zweitens, drittens, falsch. | Reihenfolge. 1. 2. 3. Falsch.
+Anfrage 1 : 18 von 19 | insgesamt 88
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 11h47m25s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
 Kontingent verbraucht, der Rest folgt beim nächsten Lauf.
-vorhanden 70 von 864
+vorhanden 88 von 864
