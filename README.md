@@ -7,7 +7,7 @@ Partyspiel für den Fernseher und bis zu 10 Handys: https://code-eikoff.github.i
 ## Ablauf
 
 1. **Thema wählen:** Drei Karten liegen aus, alle stimmen am Handy ab.
-2. **Macht einsetzen:** Jede Figur hat eine eigene Macht. Manche helfen dir, andere stören den Bildschirm eines Mitspielers. Sie wirkt die ganze Runde.
+2. **Ärgern:** Ab Runde 2 bekommt jeder eine zufällige Macht, die den Bildschirm eines Mitspielers stört. Je weiter hinten du liegst, desto fieser ist sie. Sie wirkt die ganze Runde. Mehr als drei Angriffe pro Runde bekommt niemand ab.
 3. **Antworten:** Die Antworten stehen nur auf den Handys.
 4. **Finale:** Die Punkte geben den Vorsprung auf dem Weg zum Thron. Jede richtige Antwort bringt eine Stufe, die schnellste zwei. Wer zuerst oben ist, gewinnt.
 
@@ -32,7 +32,7 @@ Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es z
 - `zahlen.js`: Schätzfragen und Reihenfolgen
 - `bilder.js`: Bilderrätsel (Gemälde von über 80 Malerinnen und Malern aus vier Epochen, Orte, Tiere, Dinge), `laender.js`: Flaggen, Hauptstädte, Umrisse
 - `songs.js`, `songs2.js`: Songliste aus Ohrwurm, `woerter.js`, `woerter2.js`: Fremdwörter aus Wortschwindel
-- `figuren.js`: die 24 Figuren und ihre Mächte, `modelle.js`: ihre 3D-Modelle
+- `figuren.js`: die 24 Figuren und die Liste der 16 Mächte mit ihrer Stärke, `modelle.js`: ihre 3D-Modelle
 - `welt.js`: der Thronsaal in 3D auf dem Fernseher
 - `quellen.js`: baut aus den Daten fertige Fragen
 - `spiel.js`: Regeln, Punkte und Einstellungen, `netz.js`: verschlüsselte Verbindung

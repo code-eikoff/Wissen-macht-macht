@@ -153,8 +153,7 @@ function zusatz(o){ // Zeile unter der Auflösung
 }
 function satz(o,e){ // Was eine Macht bewirkt hat
  var a=who(o,e[0]),b=who(o,e[2]),m=macht(e[1]);if(!a)return"";
- if(!m.an)return a[1]+" setzt "+m.m+" ein";if(!b)return"";
- return e[3]===1?m.m+" von "+a[1]+" prallt an "+b[1]+" ab und trifft "+a[1]+" selbst":e[3]===2?m.m+" von "+a[1]+" verpufft an zwei Schilden":a[1]+" trifft "+b[1]+" mit "+m.m;
+ if(!b||!m)return"";return a[1]+" trifft "+b[1]+" mit "+m.m;
 }
 
 // ---------- Fernseher ----------
@@ -191,7 +190,7 @@ function tvNext(){
 function tvMenu(){var k=O&&O.p==="ask"&&!O.fi;ask("Mitspielen geht noch mit dem Code "+spaced(Spiel.code()).replace(/ /g,"\u00a0"),"Weiterspielen",unask,k?"Frage überspringen":"",function(){unask();Spiel.skip()},"Spiel beenden",function(){show("over",false);Spiel.again()})}
 function mood(o,p){if(o.p==="reveal"&&o.res){var r=o.res[p[0]];return!r?"n":r.ok||r.p>=700?"j":r.a==null||r.p<300?"t":"n"}return"n"}
 function fxTags(o,id){
- var t=[];if(o.fx&&o.fx[id])o.fx[id].forEach(function(x){var m=macht(x[0]);t.push(el("i",m.an?"bad":"good",m.m))});return t.slice(0,2);
+ var t=[];if(o.fx&&o.fx[id])o.fx[id].forEach(function(x){t.push(el("i","bad",macht(x[0]).m))});return t.slice(0,2);
 }
 function cast(o){ // die Figuren am unteren Rand
  var c=$("cast"),lead=Math.max.apply(null,o.pl.map(function(p){return p[3]}));
@@ -237,7 +236,7 @@ function drawTV(o){
  if(o.p==="door"){
   var tp=who(o,o.t);fill(mid,[el("h2","",tp?tp[1]+" zieht das nächste Thema":"Welches Thema soll es sein?"),box("doors",o.d.map(function(k,i){return karte(k,o,i)})),el("p","leise",tp?"":"Tippt am Handy auf eine Karte. Die meisten Stimmen gewinnen.")]);
  }else if(o.p==="intro"){
-  fill(mid,[box("intro",[karte(o.top),box("",[el("h2","",o.quick?t[1]:"Zeit für miese Tricks"),el("p","gross",o.quick?TYPEN[typ(o.top)][1]+".":"Wer will, setzt jetzt am Handy seine Macht ein. Sie wirkt die ganze Runde.")])])]);
+  fill(mid,[box("intro",[karte(o.top),box("",[el("h2","",o.quick?t[1]:"Zeit für miese Tricks"),el("p","gross",o.quick?(TYPEN[typ(o.top)][1]+".").replace("?.","?")+(o.r===1&&o.f.mp!=="aus"&&o.pl.length>1?" Mächte gibt es ab Runde 2.":""):"Jeder hat am Handy eine Zufallsmacht zum Ärgern der anderen. Wer hinten liegt, hat die fiesere.")])])]);
  }else if(o.p==="load"){
   if(fresh){var v=o.top==="k"&&o.f.vid==="play";fill(mid,[v?box("duo weit",[box("media vidslot",[]),box("",[el("h2","","Wie oft wurde dieses Video angeklickt?")])]):null,!v?box("mitte",[el("p","gross","Gleich geht's los …")]):null].concat(events(o)));placeVid()}
  }else if(o.p==="ask"){
