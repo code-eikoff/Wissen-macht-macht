@@ -20,6 +20,10 @@ Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es z
 
 Wer eine Partie gewinnt, trägt den Rest des Abends eine kleine Krone neben dem Namen. Nach zwölf Stunden Pause beginnt ein neuer Abend. Löschen geht in den Einstellungen.
 
+## Memes und Reaktionen
+
+Nach der Auflösung kommt, wenn es etwas zu lästern gibt, ein großer Spruch. Die schnellste richtige Antwort bekommt eine Sonnenbrille, wer leer ausgeht einen Sticker. Am Handy gibt es sechs Reaktionsknöpfe, die ihren Ruf auf den Fernseher werfen. Zur Halbzeit und am Ende fasst das Spiel den Abend zusammen. Alles lässt sich unter Einstellungen, „Memes und Sticker“, abschalten.
+
 ## Spielleiter
 
 Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Er benutzt die im Gerät eingebaute deutsche Stimme. Hat der Fernseher keine, spricht das Handy, das die Runde leitet. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
@@ -46,6 +50,7 @@ Grün ist der Raum, Elfenbein der Inhalt, Messing alles, was man bedient oder wa
 - `figuren.js`: die 24 Figuren, `modelle.js`: ihre 3D-Modelle
 - `moderator.js`: Herold Trarabert, der Spielleiter: seine Sprüche und die Sprachausgabe
 - `welt.js`: der Thronsaal in 3D auf dem Fernseher
+- `meme.js`: die Meme-Sprüche, Sticker und Reaktionen. Neue Sprüche einfach in die Listen schreiben
 - `quellen.js`: baut aus den Daten fertige Fragen
 - `spiel.js`: Regeln, Punkte und Einstellungen, `netz.js`: verschlüsselte Verbindung
 - `app.js`: Fernseher, `handy.js`: Handys, `stil.css`: Aussehen
@@ -62,6 +67,6 @@ Nach jeder Änderung in `index.html` die Zahl hinter `?v=` erhöhen, damit Ferns
 - **Hörproben:** iTunes Search API von Apple
 - **Videos und Aufrufe:** YouTube, die Liste kommt aus dem Repo `klicksch-tzen`
 - **3D-Technik:** [three.js](https://github.com/mrdoob/three.js) r128, MIT-Lizenz, über jsDelivr. Alle Figuren und der Saal sind für dieses Spiel selbst gemacht
-- **Schriften:** Brygada 1918 und Commissioner, SIL Open Font License 1.1, über jsDelivr
+- **Schriften:** Brygada 1918, Commissioner und Anton, SIL Open Font License 1.1, über jsDelivr
 
 Spielstand und Einstellungen liegen nur im Browser. Die Verbindung zwischen Fernseher und Handys läuft Ende-zu-Ende verschlüsselt über öffentliche MQTT-Vermittler. Es gibt keinen Schlüssel und kein Passwort in diesem Repo.
