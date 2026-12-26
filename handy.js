@@ -57,7 +57,12 @@ document.addEventListener("visibilitychange",function(){if(!document.hidden&&joi
 // ---------- Zeichnen ----------
 function mine(o){return A.who(o,my)}
 function head(){var p=O&&mine(O);fill($("pme"),[p?A.kopf(p):null,el("b","",me.n),el("span","",p&&O.p!=="lobby"?O.fi?"Stufe "+Math.min(O.f.fin,p[7])+" von "+O.f.fin:dots(p[3])+" Pkt.":"")]);$("sr").textContent=O&&O.p!=="lobby"&&O.p!=="end"?O.fi?"Finale":"Runde "+O.r+"/"+O.f.rn:""}
-function draw(o){
+var ladeT=0,ladeK="";
+function draw(o){ // Ladetext nur, wenn es wirklich dauert
+ if(o.p==="load"&&O&&lastK&&!$("phone").hidden&&!(o.top==="k"&&o.f.vid==="play")){if(ladeK===o.k)return;ladeK=o.k;clearTimeout(ladeT);O=o;A.state(o);A.rede(o,solo?o.sw==="tv"||o.sw==="handy":o.sw==="handy"&&o.c===my);ladeT=setTimeout(function(){if(O&&O.k===o.k)mal(O)},600);return}
+ clearTimeout(ladeT);mal(o);
+}
+function mal(o){
  var fresh=o.k!==lastK;O=o;A.state(o);
  var p=mine(o);if(!p&&joined&&!solo&&Date.now()-weg>4000){weg=Date.now();send("join",{n:me.n,l:me.f});fill($("pmain"),[el("p","gross","Einen Moment, du wirst wieder angemeldet …")]);lastK="";return} // Fernseher neu geladen: von selbst wieder anmelden. Wer entfernt wurde, wird abgewiesen
  if(!p){if(joined&&!solo)fill($("pmain"),[el("p","gross",o.pl.length>=10?"Die Runde ist voll. Es können 10 Handys mitspielen.":"Du bist nicht mehr dabei."),btn("","Wieder mitspielen",function(){send("join",{n:me.n,l:me.f,x:1})})]);lastK="";return}
@@ -65,7 +70,7 @@ function draw(o){
  me.f=o.p==="lobby"?p[2]:me.f;head();fotos(o,p);if(blatt)blatt.neu();
  if(o.p==="lobby"&&A.setOpen()){if(o.c!==my)A.closeSet();else A.redrawSet();return}
  if($("phone").hidden)A.screen("phone");
- var m=$("pmain"),f={lobby:lobby,door:door,intro:intro,load:load,ask:frage,write:write,pick:vote,reveal:reveal,fin:finale,end:ende}[o.p];if(f)f(o,p,m,fresh);
+ var m=$("pmain"),f={lobby:lobby,door:door,intro:intro,load:load,ask:frage,write:write,pick:vote,reveal:reveal,fin:finale,end:ende}[o.p];if(f)f(o,p,m,fresh);if(fresh)m.className+=" neu";
  A.rede(o,solo?o.sw==="tv"||o.sw==="handy":o.sw==="handy"&&o.c===my);
  rufleiste(o,p,m);
  var al=m.querySelector(".spruch");if(al)m.removeChild(al);if(o.h&&!/lobby|ask|load/.test(o.p)){var sp=A.spruch(o);if(sp){sp.setAttribute("data-w",5);m.insertBefore(sp,m.firstChild)}} // ohne Fernseher steht der Herold am Handy

@@ -61,7 +61,7 @@ function done(p){
  if(g==="door")return(G.t&&G.t!==p.id)||p.v!=null;
  return g==="load"||g==="intro"?false:p.v!=null&&!p.e; // ask, write, pick
 }
-function limit(){return{door:15,intro:G.sa&&(S.mod==="auto"||S.mod==="handy")?Math.min(8,Math.max(3.5,1.6+G.sa[2].length*.064)):2.8,ask:G.Q&&G.Q.t==="g"?SPIELE[G.Q.g].sek+12:G.f?(G.Q&&G.Q.t==="c"&&!(G.Q.m&&G.Q.m.k==="ton")?18:30):G.Q&&G.Q.t!=="c"?Math.max(30,S.sec):S.sec,write:S.wt,pick:Math.max(30,S.sec)}[G.p]||0}
+function limit(){return{door:15,intro:10,ask:G.Q&&G.Q.t==="g"?SPIELE[G.Q.g].sek+12:G.f?(G.Q&&G.Q.t==="c"&&!(G.Q.m&&G.Q.m.k==="ton")?18:30):G.Q&&G.Q.t!=="c"?Math.max(30,S.sec):S.sec,write:S.wt,pick:Math.max(30,S.sec)}[G.p]||0}
 function begin(p){clearTimeout(autoT);G.p=p;G.s++;G.at=Date.now();P.forEach(function(x){x.rdy="";x.e=0;if(p!=="load"&&p!=="reveal")x.v=null});ansage();endsAt=Date.now()+limit()*1000;sync()}
 function sprecher(){return S.mod==="aus"||S.mod==="text"?S.mod:S.mod==="auto"&&Moderator.kann()?"tv":"handy"} // wer spricht: tv = das leitende Gerät
 function ansage(){
@@ -69,10 +69,17 @@ function ansage(){
  var neu="",l=P.slice().sort(function(a,b){return b.pts-a.pts});if(G.p==="reveal"&&!G.f&&l.length>1&&l[0].pts>l[1].pts){if(G.vorn&&G.vorn!==l[0].id)neu=l[0].name;G.vorn=l[0].id}
  var z={lauf:{},zeit:{}};P.forEach(function(p){z.lauf[p.id]=p.lauf||0;z.zeit[p.id]=p.t?(p.t-limit0[0])/1000:99});var t=Moderator.text(state(),neu,z);G.sa=t?[Date.now(),t[0],t[1]]:null;
 }
+// Wie lange der Herold noch spricht. Spricht dieses Gerät selbst, ist die Zeit genau, sonst geschätzt
+function rest(){
+ var w=sprecher();if(!G.sa||!G.sa[2]||w==="aus"||w==="text")return 0;
+ if(w==="tv"||own){if(Date.now()-G.sa[0]<350)return Moderator.dauer(G.sa[2]);return Moderator.rest()}
+ return Math.max(0,G.sa[0]+600+Moderator.dauer(G.sa[2])-Date.now());
+}
+function introMin(){return Math.min(4600,Math.max(2500,1300+(G.sa?G.sa[1].length*45:0)))} // Zeit, die Sprechblase zu lesen
 // Zwischenrufe: Der Herold treibt an, wenn sich eine Weile nichts tut. Läuft viermal in der Sekunde mit
 var zw={k:"",n:0,ruf:0};
 function dazwischen(art,p,nurTon){
- if(!S.plap||S.mod==="aus"||nurTon&&S.mod==="text"||G.sa&&Date.now()<G.sa[0]+Moderator.dauer(G.sa[2])+1800)return false; // nie ins eigene Wort fallen
+ if(!S.plap||S.mod==="aus"||nurTon&&S.mod==="text"||G.sa&&(rest()>0||Date.now()<G.sa[0]+3500))return false; // nie ins eigene Wort fallen
  var o=state(),e=Moderator.zwischen(o,art,p&&o.pl.filter(function(x){return x[0]===p.id})[0],nurTon);if(!e)return false;G.sa=[Date.now(),e[0],e[1]];sync();return true;
 }
 function plaudern(){
@@ -196,9 +203,13 @@ function reveal(){
  var F=A.filter(function(p){return res[p.id].ok}).sort(function(a,b){return a.t-b.t});if(F[0]&&q.t==="c"){F[0].z.fast++;res[F[0].id].f=1}
  P.forEach(function(p){if(res[p.id].ok)p.z.ok++});
  G.res=res;G.me=Meme.aufloesung(G,P,res,q);begin("reveal");vorher();verschicken(Gedaechtnis.frisches());
- if(G.f)auto(S.mod==="auto"||S.mod==="handy"?6800:5200);else if(typeof S.go==="number")auto(S.go*1000);
+ if(G.f)auto(4600,1300,10500);else if(typeof S.go==="number")auto(S.go*1000,300,S.go*1000+3500);
 }
-function auto(ms){var k=tok();autoT=setTimeout(function(){if(on&&tok()===k)forward()},ms)}
+// Von selbst weiter: frühestens nach min, und wenn der Herold fertig ist, noch nach ms später. Spätestens nach max
+function auto(min,nach,max){
+ var k=tok(),t0=Date.now(),z=t0;
+ (function lauf(){autoT=setTimeout(function(){if(!on||tok()!==k)return;var n=Date.now();if(rest()>0)z=n;if(n-t0>=max||n-t0>=min&&n-z>=nach)forward();else lauf()},150)})();
+}
 function forward(){
  if(stop)stop();
  if(G.p==="reveal"){
@@ -323,16 +334,18 @@ function kick(id){var p=byId(id);if(!p||id===own)return;P=P.filter(function(x){r
 function change(k,v){if(k==="abend"){AB={s:{},at:Date.now()};store("wmm_abend",AB);sync();return}var o={};SETS.forEach(function(s){o[s[0]]=S[s[0]]});if(k==="*")o={};else{var s=SETS.filter(function(x){return x[0]===k})[0];if(!s)return;if(s[4]){var t=o[k],n=s[3].length;o[k]=v==="*"?s[2]:t.length===n?v:t.indexOf(v)>=0?t.replace(v,"")||s[2]:t+v}else o[k]=v}S=cleanSet(o);store("wmm_set",S);sync()}
 // Sind alle fertig, geht es kurz darauf weiter
 var chk="";
+function ausreden(g){var r=rest();return/ask|pick|lobby/.test(g)||r>3300?0:r&&r+200} // den letzten Satz darf er noch beenden, mehr nicht
 function check(){
  var h=all(),g=G.p,k=tok();if(g==="lobby"||g==="load"||!h.length||chk===k)return;
  var n=h.filter(done).length,ok=n===h.length;if(g==="intro")ok=false;
  if(wait(g)){ok=ok||(S.go==="half"&&g==="reveal"&&n>h.length/2);if(g==="reveal"&&(G.f||typeof S.go==="number"))ok=false}
  if(!ok)return;chk=k;var frist=S.aend&&/ask|pick/.test(g)&&!(G.Q&&G.Q.t==="g")?2600:0; // wer sich zuletzt vertippt hat, bekommt noch einen Moment
- setTimeout(function(){chk="";if(!on||tok()!==k)return;if(frist&&Date.now()-(G.tl||0)<frist-300)return check();var l=all();if(!wait(g)&&!l.every(done))return;if(wait(g))forward();else force()},wait(g)?250:frist||(g==="ask"?600:900));
+ setTimeout(function(){chk="";if(!on||tok()!==k)return;if(frist&&Date.now()-(G.tl||0)<frist-300)return check();var l=all();if(!wait(g)&&!l.every(done))return;if(wait(g))forward();else force()},Math.max(wait(g)?250:frist||(g==="ask"?600:900),ausreden(g)));
 }
 setInterval(function(){
  if(!on||!G)return;var l=limit();
  plaudern();
+ if(G.p==="intro"&&Date.now()-G.at>introMin()&&!rest())return force();
  if(l&&Date.now()>endsAt+(G.p==="ask"||G.p==="write"?900:0))force();
  var t=byId(G.t);if(G.p==="door"&&G.t&&(!t||!here(t))){G.t="";sync()}
 },250);
