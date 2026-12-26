@@ -95,9 +95,10 @@ function start(){
 // Was schon dran war, merken sich auch die Handys (gedaechtnis.js)
 function verschicken(t){if(t&&link&&box)link.send(box.t+"alle",{ged:t})}
 function bildAn(k){return typ(k)!=="b"||(k==="b:e"?!!S.emo:S.bart.indexOf(k.charAt(2))>=0)} // Feinauswahl der Bilderrätsel
+function typAn(y){return S.typ.indexOf(y)>=0&&(y!=="k"||Hinweis.yt())} // Klickschätzer nur, wenn dieses Gerät YouTube laden darf
 function doors(){ // vier Karten mit verschiedenen Spielarten. Was in dieser Partie oder heute Abend schon dran war, kommt nicht noch einmal
- var n3=all().length>2,T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0&&bildAn(t[0])&&(S.hum==="schwarz"||!dunkel(t[0]))&&(n3||typ(t[0])!=="p")}),H=Quellen.heute(),last=G.old.length?typ(G.old[G.old.length-1]):"",res=[];
- if(!T.length)T=THEMEN.filter(function(t){return typ(t[0])==="w"}); // Partyrunden brauchen drei Leute
+ var n3=all().length>2,T=THEMEN.filter(function(t){return typAn(typ(t[0]))&&bildAn(t[0])&&(S.hum==="schwarz"||!dunkel(t[0]))&&(n3||typ(t[0])!=="p")}),H=Quellen.heute(),last=G.old.length?typ(G.old[G.old.length-1]):"",res=[];
+ if(!T.length)T=THEMEN.filter(function(t){return typ(t[0])==="w"&&(S.hum==="schwarz"||!dunkel(t[0]))}); // Partyrunden brauchen drei Leute
  // Wissen, Bilder und Musik: jedes Thema nur einmal am Abend. Die anderen Spielarten haben immer neuen Inhalt, sie kommen einmal pro Partie
  var A=T.filter(function(t){return dunkel(t[0])?G.old.slice(-3).indexOf(t[0])<0:G.old.indexOf(t[0])<0&&(!/[wbmg]/.test(typ(t[0]))||H.t.indexOf(t[0])<0)});
  if(A.length<4){var rest=T.filter(function(t){return A.indexOf(t)<0}).sort(function(a,b){return H.t.lastIndexOf(a[0])-H.t.lastIndexOf(b[0])});A=A.concat(rest.slice(0,Math.max(4-A.length,Math.ceil(rest.length/3))));if(T.length>4)A=A.filter(function(t){return t[0]!==G.old[G.old.length-1]})}
@@ -127,11 +128,11 @@ function topic(k){
 }
 function ersatz(k){return Quellen.make("w:"+pick("ngefkswlmbupzotrcdijvxyq".split("")),S).then(function(q){q.nt=typ(k)==="m"?"Keine Hörprobe zu bekommen, dafür eine Wissensfrage.":"Das hat gerade nicht geladen, dafür eine Wissensfrage.";return q})}
 function finThemen(){ // Auch das Finale hält sich an die gewählten Spielarten
- var h=function(y){return S.typ.indexOf(y)>=0},l=[];
+ var h=typAn,l=[];
  if(h("w")){l="ngefkswlmbuphzotrcdijvxyq".split("").map(function(c){return"w:"+c});if(h("b"))l=l.concat(["b:f","b:e","b:p"].filter(bildAn));return l}
  if(h("b"))THEMEN.forEach(function(t){if(typ(t[0])==="b"&&bildAn(t[0]))l.push(t[0])});if(h("m"))l.push("m:a","m:t");if(h("x"))l.push("w:a"); // w:a fragt Fremdwörter mit vier Antworten ab
  if(!l.length&&h("g"))THEMEN.forEach(function(t){if(typ(t[0])==="g")l.push(t[0])});if(!l.length&&h("p"))l=["w:u","w:r","w:p","w:k"];
- return l.length?l:S.typ.split("");
+ if(!l.length)l=S.typ.split("").filter(typAn);return l.length?l:["w:u","w:r","w:p","w:k"];
 }
 function finNeu(){var l=finThemen(),f=l.filter(function(k){return G.old.indexOf(k)<0});return f.length>5?f:l} // im Finale lieber Themen, die noch nicht dran waren
 function load(){var my=++gen,k=G.f?Quellen.reihum(finNeu(),"fin",String)[0]:G.top;next=Quellen.make(k,S).then(function(q){return q},function(){return ersatz(k)});next.my=my;if(!/ask|load/.test(G.p))vorher()}

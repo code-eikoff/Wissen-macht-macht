@@ -78,7 +78,7 @@ function runde(G,P,rn){
  return null;
 }
 function finale(){return m("Ab jetzt:",eins("boss",["Boss-Level","Keine Freundschaften mehr","Schwitzen erlaubt"]),"","n","horn")}
-function laden(){return eins("laden",["Der Herold sucht seine Brille …","Gehirne werden vorgeglüht …","Die Krone wird noch poliert …","Bitte nicht googeln …","Lädt. Anders als euer Wissen …","Kurz so tun, als wüsste man's …"])}
+function laden(){return eins("laden",["Der Herold sucht seine Brille …","Gehirne werden vorgeglüht …","Die Krone wird noch poliert …","Bitte nicht googeln …","Lädt. Anders als euer Wissen …","Kurz so tun, als wüsste man's …","Ein Rechenzentrum schwitzt für euch …","Ein See wird kurz abgesenkt …","Die KI sucht deinen Job … gefunden …","Der Strom kommt aus der Wand, sagt der Herold …","Der echte Sprecher sitzt beim Amt …"])}
 function ich(r,q){return q.t==="v"||q.t==="y"?"":r.a==null&&q.t!=="x"?eins("iz",["Eingeschlafen?","War was?","Funkstille."]):r.ok||r.p>=700?eins("ig",["Big Brain.","Läuft bei dir.","Genie, laut eigener Aussage.","Das saß."]):r.p?eins("im",["Nah dran zählt auch.","Halb gewusst, ganz gefeiert."]):eins("if",["Das Gehirn lädt noch.","Mut war da.","Knapp. Also gar nicht.","Sag einfach, du hast dich vertippt."])}
 return{aufloesung:aufloesung,rueckblick:rueckblick,runde:runde,finale:finale,laden:laden,ich:ich,
  // Reaktionen, die man vom Handy auf den Fernseher werfen kann

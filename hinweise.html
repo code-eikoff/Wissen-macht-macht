@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c211d">
+<title>Hinweise und Datenschutz: Wissen macht Macht</title>
+<style>
+*{box-sizing:border-box}
+html{background:#12312b}
+body{margin:0 auto;max-width:44rem;padding:1.5rem 1.25rem 4rem;font:1.0625rem/1.6 "Segoe UI",Roboto,Arial,sans-serif;color:#f1eadb}
+h1,h2{font-family:Georgia,serif;font-weight:600;line-height:1.2;text-wrap:balance}
+h1{font-size:2rem;margin:1.5rem 0 1rem}h2{font-size:1.375rem;margin:2.5rem 0 .5rem}
+p,ul,table{margin:0 0 1rem}ul{padding-left:1.25rem}li{margin-bottom:.375rem}
+a{color:#e3c07a}
+.witz{color:#e3c07a}
+button,.knopf{display:inline-block;font:600 1rem/1.3 "Segoe UI",Roboto,Arial,sans-serif;color:#f1eadb;background:#235146;border:1px solid rgba(241,234,219,.3);border-radius:.25rem;padding:.75rem 1.125rem;min-height:44px;margin:0 .5rem .5rem 0;text-decoration:none;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #d2a857;outline-offset:2px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:.625rem .75rem .625rem 0;border-bottom:1px solid rgba(241,234,219,.16)}th{font-weight:600}
+#stand,#weg{font-weight:600}
+@media (max-width:500px){th,td{display:block;padding:.5rem 0 0;border:0}td{padding:0 0 .5rem;border-bottom:1px solid rgba(241,234,219,.16)}}
+</style>
+</head>
+<body>
+<p><a class="knopf" href="./">Zurück zum Spiel</a></p>
+<h1>Hinweise und Datenschutz</h1>
+
+<h2>Künstliche Intelligenz</h2>
+<p>Teile dieses Spiels sind mit künstlicher Intelligenz entstanden:</p>
+<ul>
+<li><b>Stimme:</b> Herold Trarabert ist eine erfundene Figur. Seine Stimme ist künstlich erzeugt, mit Google Gemini. Es spricht kein Mensch, und es wird keine echte Person nachgeahmt.</li>
+<li><b>Fragen, Sprüche, Figuren und Programm:</b> mit Claude von Anthropic erstellt. Die Antworten können Fehler enthalten. Bitte verlasst euch außerhalb des Spiels nicht darauf.</li>
+<li><b>Nicht aus diesem Projekt:</b> die Bilder der National Gallery of Art, die Hörproben und die YouTube-Videos. Sie stammen von den jeweiligen Anbietern.</li>
+</ul>
+<p>Während ihr spielt, läuft keine KI mit. Alle Aufnahmen und Fragen liegen fertig bereit. Eure Namen, Antworten und Selfies gehen an keinen KI-Anbieter.</p>
+<p class="witz" id="witz"></p>
+
+<h2>YouTube auf diesem Gerät</h2>
+<p>Der Klickschätzer zeigt Videos von YouTube. Dafür verbindet sich das Gerät mit Google. Google erfährt dabei die IP-Adresse, kann Cookies setzen und Daten in den USA verarbeiten. Das geschieht erst, wenn du es erlaubst. Ohne YouTube läuft alles andere normal weiter.</p>
+<p id="stand" role="status"></p>
+<p><button type="button" id="ja">YouTube erlauben</button><button type="button" id="nein">YouTube nicht laden</button></p>
+<p>Beim Spielen ohne Fernseher laden die mitspielenden Handys ein Video erst, wenn jemand „Video von YouTube laden“ antippt.</p>
+
+<h2>Was gespeichert wird</h2>
+<p>Dieses Spiel hat kein Benutzerkonto, keine Werbung, keine Besucherzählung und keine eigene Datenbank. Im Speicher deines Browsers liegen nur Dinge, die das Spiel braucht:</p>
+<ul>
+<li>Name, Figur, eine zufällige Kennung und, falls du eines machst, dein Selfie</li>
+<li>Einstellungen, Spielstand, Siege des Abends und der Code der Runde</li>
+<li>welche Fragen schon dran waren, damit sich nichts wiederholt</li>
+<li>deine Wahl zu YouTube</li>
+</ul>
+<p>Das bleibt dort, bis du es löschst.</p>
+<p><button type="button" id="loeschen">Alles auf diesem Gerät löschen</button></p>
+<p id="weg" role="status"></p>
+
+<h2>Was die anderen in der Runde bekommen</h2>
+<p>Name, Figur, Antworten und Selfie gehen an die Geräte eurer Runde. Sie sind dabei Ende-zu-Ende verschlüsselt, der Vermittler in der Mitte kann sie nicht lesen. Ein Selfie ist freiwillig. Du kannst es jederzeit im Menü entfernen. Macht nur Selfies von Leuten, die einverstanden sind, bei Kindern mit dem Einverständnis der Eltern.</p>
+
+<h2>Welche Dienste das Spiel anspricht</h2>
+<p>Beim Laden von Inhalten erfährt der jeweilige Dienst technisch bedingt die IP-Adresse und Angaben zum Browser. Einige dieser Anbieter sitzen in den USA oder haben dort Server.</p>
+<table>
+<tr><th scope="row">GitHub Pages</th><td>liefert die Seite, die Aufnahmen und die Videoliste aus</td></tr>
+<tr><th scope="row">jsDelivr</th><td>liefert Schriften, 3D-Technik, QR-Code, Landkarten, Flaggen und Emojis</td></tr>
+<tr><th scope="row">EMQX, HiveMQ</th><td>vermitteln die verschlüsselten Nachrichten zwischen den Geräten</td></tr>
+<tr><th scope="row">National Gallery of Art</th><td>liefert die Bilder der Bilderrätsel</td></tr>
+<tr><th scope="row">Apple</th><td>liefert Hörproben und Albumbilder</td></tr>
+<tr><th scope="row">YouTube (Google)</th><td>nur mit deiner Erlaubnis, für den Klickschätzer</td></tr>
+</table>
+
+<h2>Rechtsgrundlagen</h2>
+<ul>
+<li><b>Seite, Spielinhalte und Verbindung der Geräte:</b> berechtigtes Interesse daran, dass das Spiel funktioniert (Art. 6 Abs. 1 Buchst. f DSGVO)</li>
+<li><b>YouTube und Selfies:</b> Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO, bei YouTube auch § 25 Abs. 1 TDDDG). Du kannst sie hier und im Spiel jederzeit für die Zukunft widerrufen</li>
+<li><b>Speicher im Browser:</b> für das gewünschte Spiel unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG)</li>
+</ul>
+
+<h2>Deine Rechte</h2>
+<p>Du hast nach der DSGVO das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung und Datenübertragbarkeit. Du kannst einer Verarbeitung widersprechen, die auf berechtigtem Interesse beruht. Außerdem kannst du dich bei einer Datenschutzaufsichtsbehörde beschweren.</p>
+
+<h2>Anbieter und Kontakt</h2>
+<p id="anbieter">Privates, kostenloses Spielprojekt von <a href="https://github.com/code-eikoff" rel="noopener">code-eikoff auf GitHub</a>. Fragen und Hinweise bitte über die <a href="https://github.com/code-eikoff/Wissen-macht-macht/issues" rel="noopener">Projektseite</a>. Die Beiträge dort sind öffentlich, schreib also nichts Privates hinein.</p>
+
+<p>Stand: 26. Dezember 2026</p>
+
+<script>
+// wie in quellen.js, hier ohne den Rest des Spiels
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+</script>
+<script src="hinweis.js?v=21"></script>
+<script>
+(function(){
+function id(x){return document.getElementById(x)}
+function stand(){id("stand").textContent=Hinweis.yt()?"Gerade eingestellt: YouTube ist erlaubt.":"Gerade eingestellt: YouTube wird nicht geladen."}
+id("witz").textContent=Hinweis.witz();stand();
+id("ja").onclick=function(){Hinweis.setYt(1);stand()};
+id("nein").onclick=function(){Hinweis.setYt(0);stand()};
+id("loeschen").onclick=function(){
+ var n=0;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("wmm_")===0){localStorage.removeItem(k);n++}})}catch(e){}
+ id("weg").textContent=n?"Gelöscht. Beim nächsten Spiel fängt dieses Gerät von vorn an.":"Auf diesem Gerät ist nichts gespeichert.";stand();
+};
+})();
+</script>
+</body>
+</html>

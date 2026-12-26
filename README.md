@@ -52,6 +52,12 @@ Wenn sich länger nichts tut, ruft er dazwischen: in der Lobby, bei der Themenwa
 
  Was noch nicht aufgenommen ist, steht nur als Text da. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
 
+## KI-Hinweis und Datenschutz
+
+- **KI-Hinweis:** steht auf der Startseite, in der Lobby, beim Beitreten und als kleines Schild „KI-Stimme“ während des Spiels. Daneben wechselt ein Spruch (`hinweis.js`, Liste `WITZE`). Der sachliche Satz bleibt immer gleich
+- **YouTube:** wird erst nach Erlaubnis geladen. Ohne Erlaubnis entfällt nur der Klickschätzer
+- **`hinweise.html`:** alle Angaben zu KI, gespeicherten Daten und angesprochenen Diensten, dazu Schalter für YouTube und zum Löschen. Kommt ein neuer Dienst dazu, dort eintragen
+
 ## Aussehen
 
 Grün ist der Raum, Elfenbein der Inhalt, Messing alles, was man bedient oder was gewinnt. Rot gehört allein dem Thron. Die Farben stehen als Rollen ganz oben in `stil.css`, für den Thronsaal am Anfang von `welt.js`. Abstände folgen festen Stufen: .25, .5, .75, 1, 1.5, 2 und 3 rem.
