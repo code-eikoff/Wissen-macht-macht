@@ -402,3 +402,5 @@ html:not(.mob) #settings .reihe button{font-size:1.375rem}
 @media (min-aspect-ratio:5/4){.mob .knapp #pmain.mitbild .media,.mob .knapp #pmain.mitbild .media.img img,.mob .knapp #pmain.mitbild .media.img canvas{height:100%;max-height:100%}
 #phone>#pmain.lob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-column-gap:1.25rem;align-content:center}#phone>#pmain.lob>*{grid-column:2;margin:.25rem 0;min-width:0}#phone>#pmain.lob>.figs{grid-column:1;grid-row:1/span 9;align-self:center;grid-template-columns:repeat(6,minmax(0,1fr))}}
 .mix.art button.on{background:transparent;color:var(--messing);border-color:var(--messing)}.reiter button{white-space:nowrap;padding-left:0;padding-right:0}
+.mob .srow.kurz{grid-template-columns:minmax(0,1fr) auto;align-items:center}.mob .srow.kurz .mix{white-space:nowrap}.mob .srow.kurz .mix button{margin-bottom:0}.mob .srow.kurz .mix button:last-child{margin-right:0}
+.mob #setl .srow{padding:.375rem 0;grid-row-gap:.25rem}.mob #setl .srow:last-child{padding-bottom:0}
