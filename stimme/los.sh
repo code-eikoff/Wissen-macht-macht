@@ -2,10 +2,10 @@
 # Wird von .github/workflows/stimme.yml gestartet: prüft einmalig die Bilder, nimmt fehlende Sätze auf und legt sie ins Repo.
 git config user.name "Stimme"; git config user.email "stimme@users.noreply.github.com"
 # ---- Bilder auf Schrift prüfen (stimme/bilder.py), Ergebnis im Branch bilderpruefung ----
-if ! git ls-remote --exit-code -q origin bilderpruefung >/dev/null; then
+if ! { git fetch -q --depth 1 origin bilderpruefung && git cat-file -e FETCH_HEAD:ergebnis.json; } 2>/dev/null; then
  W=/tmp/pruefung; rm -rf $W; mkdir -p $W
  { pip install -q rapidocr-onnxruntime requests pillow numpy; pip uninstall -qy opencv-python; pip install -q opencv-python-headless; timeout 85m python3 stimme/bilder.py $W 75; } > /tmp/bilder.log 2>&1; tail -c 6000 /tmp/bilder.log; cp /tmp/bilder.log $W/protokoll.txt
- ( cd $W && git init -q && git config user.name "Stimme" && git config user.email "stimme@users.noreply.github.com" && git checkout -q -b bilderpruefung && git add -A && git commit -qm "Bilder auf Schrift geprüft" && gh auth setup-git && git push -q "https://github.com/$GITHUB_REPOSITORY.git" bilderpruefung )
+ ( cd $W && git init -q && git config user.name "Stimme" && git config user.email "stimme@users.noreply.github.com" && gh auth setup-git && U="https://github.com/$GITHUB_REPOSITORY.git" && { git fetch -q --depth 1 "$U" bilderpruefung && git reset -q FETCH_HEAD; git add -A; } && git commit -qm "Bilder auf Schrift geprüft" && git push -q "$U" HEAD:refs/heads/bilderpruefung )
 fi
 [ "$(node stimme/liste.mjs | node -e 'const f=require("fs"),l=JSON.parse(f.readFileSync(0));console.log(l.filter(x=>!f.existsSync("stimme/ton/"+x[0]+".mp3")).length)')" = 0 ] && echo "Alles aufgenommen." && exit
 {

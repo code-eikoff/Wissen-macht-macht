@@ -9,7 +9,7 @@ AUS = sys.argv[1]; ENDE = time.time() + 60 * float(sys.argv[2] if len(sys.argv) 
 URL = "https://api.nga.gov/iiif/%s/%s/!1200,1200/0/default.jpg"
 OCR = None; S = None
 def liste():
-    js = r'''const fs=require("fs"),vm=require("vm");global.window=global;fs.readdirSync(".").filter(f=>/^bilder\d*\.js$/.test(f)).sort().forEach(f=>vm.runInThisContext(fs.readFileSync(f,"utf8")));
+    js = r'''const fs=require("fs"),vm=require("vm");global.window=global;fs.readdirSync(".").filter(f=>/^(schnitt|bilder\d*)\.js$/.test(f)).sort().forEach(f=>vm.runInThisContext(fs.readFileSync(f,"utf8")));
     const q=fs.readFileSync("quellen.js","utf8"),i=q.indexOf("var ALLE=null;");vm.runInThisContext(q.slice(i,q.indexOf("// Umrisse:",i)));process.stdout.write(JSON.stringify(bilder().map(b=>[b.u,b.c+(b.g||""),b.a,b.i||""])))'''
     return json.loads(subprocess.run(["node", "-e", js], capture_output=True, check=True).stdout)
 def hole(u, teil="full"):
