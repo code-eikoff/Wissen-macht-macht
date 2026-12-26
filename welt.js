@@ -198,7 +198,7 @@ function szene(o){
  var hx=o.sw==="aus"?0:1.9,gw=hx?19.2:22.4,g2,W={},q=o.q,t=o.top&&o.p!=="door"?thema(o.top):null,m=null;auf=null;
  if(o.p==="door"){
   var tp=A.who(o,o.t);W.kopf=brett(tp?tp[1]+" zieht das nächste Thema":"Welches Thema soll es sein?",hx,9.95,15,1.05,{seil:1,px:.72});
-  o.d.forEach(function(k,i){W["k"+k]=karte(k,o,i,.15+i*.16,hx+(i-1)*5.7,6.45,.92)});
+  o.d.forEach(function(k,i){W["k"+k]=karte(k,o,i,.15+i*.13,hx+(i-(o.d.length-1)/2)*(o.d.length>3?4.6:5.7),6.45,.92)});
  }else if(o.p==="intro"){
   W["k"+o.top]=karte(o.top,o,0,0,hx?-4.6:-6.3,6.85,1.04);W["k"+o.top].bei=function(d){d.userData.K.st=[];if(d.userData.n!=="-"){d.userData.n="-";d.userData.nach()}};
   W.kopf=brett(TYPEN[typ(o.top)][1]+(/[.?!]$/.test(TYPEN[typ(o.top)][1])?"":"."),hx?5:4,7.6,hx?12:12.6,3.4,{seil:1,px:1.05});

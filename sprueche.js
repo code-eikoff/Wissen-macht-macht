@@ -8,7 +8,7 @@ start:`Willkommen im Thronsaal!|Willkommen im Thronsaal! Ich bin Herold Traraber
 Ach, ihr seid es.|Ach. <short pause> IHR seid es. Nun gut. Willkommen im Thronsaal! Greift zum Handy und wählt ein Thema. Das schafft ihr. Vermutlich.
 Der Hof hatte mehr erwartet.|Willkommen im Thronsaal! Der Hof hatte mit klugen Köpfen gerechnet. <short pause> Aber schön, dass IHR da seid. Stimmt am Handy über das Thema ab.`,
 wahl:`Was darf es sein?|Was darf es sein? Etwas Leichtes? <short pause> Dachte ich mir.
-Drei Karten. Überfordert euch nicht.|Drei Karten. Eine Wahl. Bitte überfordert euch nicht.
+Vier Karten. Überfordert euch nicht.|Vier Karten. Eine Wahl. Bitte überfordert euch nicht.
 Wählt weise. Oder wie immer.|Wählt weise. <short pause> Oder so wie immer.
 Sucht euch aus, woran ihr scheitert.|Sucht euch aus, woran ihr als Nächstes scheitern möchtet.
 Der Hof verlangt ein Thema.|Der Hof verlangt ein neues Thema. Und wenn es geht, diesmal eins, das ihr könnt.
