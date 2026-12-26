@@ -1,10 +1,30 @@
-Traceback (most recent call last):
-  File "/home/runner/work/Wissen-macht-macht/Wissen-macht-macht/stimme/bilder.py", line 76, in <module>
-    L = liste(); erg = {}; klein = {}; p = AUS + "/ergebnis.json"
-        ^^^^^^^
-  File "/home/runner/work/Wissen-macht-macht/Wissen-macht-macht/stimme/bilder.py", line 14, in liste
-    return json.loads(subprocess.run(["node", "-e", js], capture_output=True, check=True).stdout)
-                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 571, in run
-    raise CalledProcessError(retcode, process.args,
-subprocess.CalledProcessError: Command '['node', '-e', 'const fs=require("fs"),vm=require("vm");global.window=global;fs.readdirSync(".").filter(f=>/^bilder\\d*\\.js$/.test(f)).sort().forEach(f=>vm.runInThisContext(fs.readFileSync(f,"utf8")));\n    const q=fs.readFileSync("quellen.js","utf8"),i=q.indexOf("var ALLE=null;");vm.runInThisContext(q.slice(i,q.indexOf("// Umrisse:",i)));process.stdout.write(JSON.stringify(bilder().map(b=>[b.u,b.c+(b.g||""),b.a,b.i||""])))']' returned non-zero exit status 1.
+Bilder 2278 offen 2278
+Zuschnitt vom Museum: (983, 1200)
+[0;93m2026-12-26 11:38:36.296760211 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[0;93m2026-12-26 11:38:36.297509981 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[0;93m2026-12-26 11:38:36.298629404 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[0;93m2026-12-26 11:38:36.299729505 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+0 geprüft
+100 geprüft
+200 geprüft
+300 geprüft
+400 geprüft
+500 geprüft
+600 geprüft
+700 geprüft
+800 geprüft
+900 geprüft
+1000 geprüft
+1100 geprüft
+1200 geprüft
+1300 geprüft
+1400 geprüft
+1500 geprüft
+1600 geprüft
+1700 geprüft
+1800 geprüft
+1900 geprüft
+2000 geprüft
+2100 geprüft
+2200 geprüft
+fertig 2272 mit Schrift 1038 fehlgeschlagen 0
