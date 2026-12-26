@@ -191,7 +191,7 @@ Die Karten liegen. Ihr auch gleich.|Die Karten liegen auf dem Tisch. Ihr liegt g
 Ich hätte die linke genommen.|Ich hätte ja die linke genommen. Aber auf mich hört hier keiner.
 Entscheidet euch. Ich werde nicht jünger.|Entscheidet euch. Ich werde nicht jünger. Ihr übrigens auch nicht.
 Pizza bestellen dauert auch so lange.|Mit euch möchte ich niemals Pizza bestellen.
-Drei Türen ins Verderben.|Drei Wege ins Verderben. Sucht euch den schönsten aus.
+Vier Türen ins Verderben.|Vier Wege ins Verderben. Sucht euch den schönsten aus.
 Na los, tippt etwas an.|Na los. Tippen könnt ihr doch. Das macht ihr doch sonst auch den ganzen Tag.
 Die Spannung ist kaum auszuhalten. Gähn.|Diese Spannung! <short pause> Weckt mich, wenn ihr fertig seid.
 Wer jetzt trödelt, putzt den Saal.|Wer jetzt trödelt, putzt nachher den Thronsaal. Mit der Zahnbürste.

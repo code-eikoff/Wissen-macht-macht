@@ -80,7 +80,7 @@ Wer jetzt nicht tippt, hat schon verloren.|Wer jetzt nicht tippt, hat schon verl
 Endspurt!|Endspurt! Daumen raus und Augen zu.`,
 eile:`Wählt! Irgendwas!|Wählt jetzt! Sonst wähle ich. Und ich bin nachtragend.
 Unentschlossen wie vor dem Kühlschrank.|So steht ihr auch nachts vor dem Kühlschrank, oder?
-Fünf Sekunden. Mehr nicht.|Noch fünf Sekunden! Drei Karten, ein Daumen, los.
+Fünf Sekunden. Mehr nicht.|Noch fünf Sekunden! Vier Karten, ein Daumen, los.
 Ich lose gleich aus.|Ich lose gleich aus. Und mein Los ist nie auf eurer Seite.`,
 federn:`Halbzeit beim Lügen.|Die halbe Zeit ist um. Und? Schon glaubhaft gelogen?
 Kratz, kratz. Die Federn kratzen.|Ich höre Federn kratzen. Und Gehirne.
@@ -147,7 +147,7 @@ start:`Der Hof tagt. Bitte aufrecht sitzen.|Der Hof tagt! Bitte aufrecht sitzen 
 Willkommen zur Volksbelustigung.|Willkommen zur heutigen Volksbelustigung. Das Volk bin ich. Und nun belustigt mich. Wählt ein Thema!
 Guten Abend, Hoheiten in Ausbildung.|Guten Abend, ihr Hoheiten in Ausbildung! Probezeit ist heute, übernommen wird höchstens einer. Womit fangen wir an?
 Ich habe eure Lebensläufe gelesen.|Ich habe vorab eure Lebensläufe gelesen. <laugh> Verzeihung. Wählt bitte das erste Thema.`,
-wahl:`Links, Mitte, rechts. Wie beim Einparken.|Links, Mitte oder rechts. Wie beim Einparken, nur mit weniger Blechschaden.
+wahl:`Vier Lücken. Wie beim Einparken.|Vier Karten, vier Lücken. Wie beim Einparken, nur mit weniger Blechschaden.
 Der Koch empfiehlt nichts davon.|Der Küchenchef empfiehlt heute: nichts davon. Wählt trotzdem.
 Wählt etwas, das ihr könnt. Haha.|Wählt doch mal etwas, das ihr könnt. <laugh> Entschuldigung. Der war gemein.
 Ich sehe Schweiß.|Ich sehe Schweißperlen. Dabei ist das erst die Themenwahl.
@@ -353,9 +353,9 @@ Kopf der Tabelle: {n}. Beil liegt bereit.|Du bist der Kopf der Tabelle. Das ist 
 "du:ruf#":`{n}: letzte Worte notiert.|Sind das deine letzten Worte? Ich meißele sie gern gleich ein.`,
 "du:unten#":`{n}: Ruhe sanft auf dem letzten Platz.|Ruhe sanft auf dem letzten Platz. Kränze bitte nur mit Schleife.
 {n}: Wir werden dich kaum vermissen.|Wir verabschieden uns nun vom letzten Platz. In aller Stille. Und mit großer Erleichterung.`,
-"wahl#":`Sucht euch eine Todesart aus.|Drei Themen, drei Todesarten. Der Bestatter nimmt auch Kartenzahlung.
-Eine Karte bringt Unglück. Alle eigentlich.|Eine dieser Karten bringt Unglück. Die anderen beiden auch, aber langsamer.
-Letzter Wunsch?|Was ist euer letzter Wunsch? Bitte nur aus diesen drei.`,
+"wahl#":`Sucht euch eine Todesart aus.|Vier Themen, vier Todesarten. Der Bestatter nimmt auch Kartenzahlung.
+Eine Karte bringt Unglück. Alle eigentlich.|Eine dieser Karten bringt Unglück. Die anderen drei auch, aber langsamer.
+Letzter Wunsch?|Was ist euer letzter Wunsch? Bitte nur aus diesen vier.`,
 "null#":`Obduktion ergab: kein Gehirn gefunden.|Die Obduktion ist abgeschlossen. Todesursache unklar, Gehirn nicht auffindbar.
 Reanimation abgebrochen.|Wir haben alles versucht. Wir brechen die Wiederbelebung eurer Bildung hiermit ab.`,
 "du:falsch#":`{n}: Todesstoß für die Allgemeinbildung.|Das war der Todesstoß für die Allgemeinbildung. Sie hatte noch so viel vor.
