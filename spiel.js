@@ -37,7 +37,7 @@ function pretty(s,n){s=tidy(s,n||400).replace(/[.\s]+$/,"");return s.charAt(0).t
 function hash(s){var a=2166136261,b=5381;for(var i=0;i<s.length;i++){a=Math.imul(a^s.charCodeAt(i),16777619)>>>0;b=(Math.imul(b,33)^s.charCodeAt(i))>>>0}return a.toString(36)+b.toString(36)}
 var Spiel=(function(){
 var BROKERS=window.WMM_BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"]; // 1. Zeichen des Codes: A oder B
-var on=false,own="",emo=null,view=null,arm=null,stop=null,qr=null,link=null,box=null,code="",S=cleanSet(store("wmm_set")),P=[],G=null,out={},endsAt=0,syncT=0,next=null,gen=0,autoT=0;
+var on=false,own="",emo=null,view=null,arm=null,vor=null,stop=null,qr=null,link=null,box=null,code="",S=cleanSet(store("wmm_set")),P=[],G=null,out={},endsAt=0,syncT=0,next=null,gen=0,autoT=0;
 function blank(){G={p:"lobby",s:0,r:0,n:0,id:Math.random().toString(36).slice(2,8),t:"",c:0,doors:[],top:"",old:[],Q:null,nt:"",f:0,res:{},lv:0}}
 function here(p){return p.id===own||Date.now()-p.seen<S.gone*1000}
 function all(){return P.filter(here)}
@@ -120,7 +120,8 @@ function finThemen(){ // Auch das Finale hält sich an die gewählten Spielarten
  return l.length?l:S.typ.split("");
 }
 function finNeu(){var l=finThemen(),f=l.filter(function(k){return G.old.indexOf(k)<0});return f.length>5?f:l} // im Finale lieber Themen, die noch nicht dran waren
-function load(){var my=++gen,k=G.f?Quellen.reihum(finNeu(),"fin",String)[0]:G.top;next=Quellen.make(k,S).then(function(q){return q},function(){return ersatz(k)});next.my=my}
+function load(){var my=++gen,k=G.f?Quellen.reihum(finNeu(),"fin",String)[0]:G.top;next=Quellen.make(k,S).then(function(q){return q},function(){return ersatz(k)});next.my=my;if(!/ask|load/.test(G.p))vorher()}
+function vorher(){var n=next;if(vor&&n)n.then(function(q){if(on&&next===n)vor(q)})} // Videos schon während der Ansage laden
 function ask(){ // Frage laden, Bild oder Ton bereitstellen, dann läuft die Uhr
  if(stop)stop();if(!next)load();G.n++;G.res={};G.Q=null;P.forEach(function(p){p.v=null;p.t=0});begin("load");
  var pr=next,k=tok(),tries=0;next=null;
@@ -128,7 +129,7 @@ function ask(){ // Frage laden, Bild oder Ton bereitstellen, dann läuft die Uhr
   if(tok()!==k)return;
   if(q.t==="x"){ready(q);return}
   if(!arm||!q.m){ready(q);return}
-  var over=false,t=setTimeout(function(){if(!over){over=true;ready(q)}},9000);
+  var over=false,t=setTimeout(function(){if(!over){over=true;ready(q)}},q.m.k==="vid"?60000:9000);
   arm(q,function(ok){if(over||tok()!==k)return;over=true;clearTimeout(t);if(ok)return ready(q);if(++tries>3)return ersatz(q.k).then(ready);Quellen.make(q.k,S).then(go,function(){ersatz(q.k).then(ready)})});
  }
  function ready(q){
@@ -136,12 +137,12 @@ function ask(){ // Frage laden, Bild oder Ton bereitstellen, dann läuft die Uhr
   if(q.wer){var L=all();q.a=L.map(function(p){return p.name});q.id=L.map(function(p){return p.id})}
   begin(q.t==="x"||q.t==="y"?"write":"ask");if(G.f||G.n<count())load();
  }
- setTimeout(function(){if(tok()===k)ersatz(G.top||"w").then(ready)},24000); // nie hängen bleiben
+ setTimeout(function(){if(tok()===k)ersatz(G.top||"w").then(ready)},G.top==="k"?70000:24000); // nie hängen bleiben
  pr.then(go,function(){ersatz(G.top||"w").then(ready)});
 }
 // ---------- Auflösung ----------
 function speed(p){if(!S.tempo)return 500;var l=limit0;return Math.round(500*Math.max(0,Math.min(1,1-(p.t-l[0])/l[1])))}
-var limit0=[0,1];
+var limit0=[0,1],warteT=0;
 function near(q,v){if(q.log)return Math.max(0,1-Math.abs(Math.log(v/q.v))/Math.LN10/1.5);return Math.max(0,1-Math.abs(v-q.v)/((q.hi-q.lo)*.3))}
 function reveal(){
  var q=G.Q,res={},A=P.filter(function(p){return p.v!=null});if(!q)return;
@@ -179,7 +180,7 @@ function reveal(){
  }
  var F=A.filter(function(p){return res[p.id].ok}).sort(function(a,b){return a.t-b.t});if(F[0]&&q.t==="c"){F[0].z.fast++;res[F[0].id].f=1}
  P.forEach(function(p){if(res[p.id].ok)p.z.ok++});
- G.res=res;G.me=Meme.aufloesung(G,P,res,q);begin("reveal");
+ G.res=res;G.me=Meme.aufloesung(G,P,res,q);begin("reveal");vorher();
  if(G.f)auto(S.mod==="auto"||S.mod==="handy"?6800:5200);else if(typeof S.go==="number")auto(S.go*1000);
 }
 function auto(ms){var k=tok();autoT=setTimeout(function(){if(on&&tok()===k)forward()},ms)}
@@ -330,9 +331,10 @@ function open(n){
 return{
  BROKERS:BROKERS,msg:msg,force:force,kick:kick,change:change,start:start,publish:publish,
  again:function(){lobby()},skip:function(){if(G.p==="ask"&&!G.f){P.forEach(function(p){p.v=null});load();G.n--;ask()}},
+ warten:function(ms){if(on&&G.p==="ask"){endsAt+=ms;G.at+=ms;if(Date.now()-warteT>900){warteT=Date.now();sync()}}}, // Uhr anhalten, solange ein Video hängt
  set:function(){return S},code:function(){return code},on:function(){return on},song:function(){return G&&G.Q&&G.Q.m},
  // o: own = eigene Kennung ohne Fernseher, view = zeichnen, arm = Bild/Ton bereitstellen, stop = Medien anhalten, qr = Code anzeigen
- lead:function(o){own=o.own||"";emo=o.emo;fotoCb=o.foto;view=o.view;arm=o.arm;stop=o.stop;qr=o.qr;on=true;if(!G)restore();open(code?"AB".indexOf(code.charAt(0)):0);sync();Quellen.warm()},
+ lead:function(o){own=o.own||"";emo=o.emo;fotoCb=o.foto;view=o.view;vor=o.vor;arm=o.arm;stop=o.stop;qr=o.qr;on=true;if(!G)restore();open(code?"AB".indexOf(code.charAt(0)):0);sync();Quellen.warm()},
  close:function(){on=false;if(stop)stop();G=null;P=[];BILD={};if(link)link.close();link=box=null}
 };
 })();

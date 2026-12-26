@@ -139,7 +139,7 @@ function door(o,p,m){
  var t=A.who(o,o.t);fill(m,[el("h2","",dran?o.t?"Du ziehst das Thema":"Welches Thema?":(t?t[1]:"")+" zieht das Thema"),box("doors",o.d.map(function(k,i){var b=btn("cbtn"+(i===mv?" on":""),"",function(){if(dran){put(i);draw(O)}});b.disabled=!dran;b.appendChild(A.karte(k,o,i));return b})),chief(o,"Jetzt auslosen")]);
 }
 function intro(o,p,m){var t=thema(o.top);m.className="mid";fill(m,[A.zeichen(o.top),el("h2","",t[1]),el("p","leise",typ(o.top)==="g"?SPIELE[o.top.charAt(2)].h:TYPEN[typ(o.top)][1])])}
-function load(o,p,m){m.className="mid";fill(m,[el("p","gross",o.f.meme?Meme.laden():"Gleich geht's los …")])}
+function load(o,p,m){m.className="mid";var vi=o.top==="k"&&o.f.vid==="play"&&!o.h;fill(m,[el("p","gross",o.f.meme?Meme.laden():"Gleich geht's los …"),vi?el("p","leise eng","Die Uhr startet erst, wenn das Video läuft."):null])}
 function kopfzeile(o){var m=o.q.m;return[o.h&&m?A.media(m,false,o):null,!o.h&&m?el("p","leise",{vid:"Das Video läuft auf dem Fernseher.",img:"Das Bild ist auf dem Fernseher zu sehen.",flag:"Die Flagge ist auf dem Fernseher zu sehen.",emo:"Die Emojis sind auf dem Fernseher zu sehen.",form:"Der Umriss ist auf dem Fernseher zu sehen.",ton:"Der Song läuft auf dem Fernseher."}[m.k]):null,o.nt?el("p","leise",o.nt):null,el("h2",o.q.q.length>70?"lang":"",o.q.q)]}
 function frage(o,p,m,fresh){
  m.className="";var q=o.q,f=q.t;
