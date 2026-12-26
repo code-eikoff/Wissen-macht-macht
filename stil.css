@@ -404,3 +404,14 @@ html:not(.mob) #settings .reihe button{font-size:1.375rem}
 .mix.art button.on{background:transparent;color:var(--messing);border-color:var(--messing)}.reiter button{white-space:nowrap;padding-left:0;padding-right:0}
 .mob .srow.kurz{grid-template-columns:minmax(0,1fr) auto;align-items:center}.mob .srow.kurz .mix{white-space:nowrap}.mob .srow.kurz .mix button{margin-bottom:0}.mob .srow.kurz .mix button:last-child{margin-right:0}
 .mob #setl .srow{padding:.375rem 0;grid-row-gap:.25rem}.mob #setl .srow:last-child{padding-bottom:0}
+/* KI-Hinweis: Leiste auf Start und Lobby, Schild im Spiel, Zeilen beim Beitreten */
+#kih{position:fixed;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:center;justify-content:center;padding:.375rem 1.25rem;background:rgba(6,17,14,.92);font-size:.875rem;line-height:1.3;color:#d3dcd2}
+#kih[hidden],#kis[hidden]{display:none}#kih p{margin:0 1.25rem 0 0}#kih b{color:var(--text)}#kiw,#jkw{color:var(--messing2)}
+#kih button{flex:none;min-height:0;padding:.375rem .75rem;margin:0;font-size:.875rem;background:transparent}
+.tall #kih{display:block;text-align:center;font-size:max(12px,.875rem);padding:.625rem 1rem}.tall #kih[hidden]{display:none}.tall #kih p{margin:0 0 .25rem}.tall #kih button{min-height:44px;font-size:max(13px,.9375rem);margin-top:.25rem}
+#kis{position:fixed;left:.75rem;bottom:.5rem;z-index:4;margin:0;font-size:.8125rem;color:var(--matt);text-shadow:0 0 .375rem #06110e}
+#jki{margin-top:1rem;color:var(--matt);font-size:max(12px,.8125rem);line-height:1.35}#jki p{margin:0 0 .25rem}#jki a{color:var(--text)}
+#over.vorweg>div{max-width:44rem;text-align:left}#over.vorweg #ozus p{font:500 1.125rem/1.45 Commissioner,"Segoe UI",Arial,sans-serif;margin-bottom:1rem;text-wrap:pretty}#over.vorweg #ozus .kiw{color:var(--messing2)}#over.vorweg button{background:var(--flaeche2);border-color:var(--linie2);color:var(--text)}#over.vorweg #oc{background:transparent}
+.tall #over.vorweg button{width:100%;margin:.25rem 0;min-height:44px}.tall #over.vorweg>div{padding:1.25rem 1rem}
+.tall #parade{bottom:max(7.75rem,116px);opacity:.9}@media (max-height:600px){.tall #parade{display:none}}
+#parade{pointer-events:none}@media (max-width:500px){.tall #start{padding-bottom:calc(max(7.75rem,116px) + 6.5rem)}}@media (max-width:500px) and (max-height:600px){.tall #start{padding-bottom:max(8.5rem,126px)}}
