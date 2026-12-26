@@ -12,7 +12,11 @@ ROLLE = ("Deutscher Showmaster einer frechen Quizsendung am Samstagabend. Mutter
 STIL = {"spruch": ROLLE + "Triefend vor Ironie und Sarkasmus: gespielt höflich, innerlich fassungslos über die Kandidaten, süffisantes Lächeln in der Stimme, "
                   "trockenes Timing, gedehnte Betonung auf dem spöttischen Wort, Pointen knochentrocken abgesetzt. Nie albern, nie geschrien.",
         "frage": ROLLE + "Liest einzelne Quizfragen vor: zügig, klar und deutlich, das wichtigste Wort betont, Stimme geht bei Fragen natürlich nach oben, "
-                 "mit einem leicht süffisanten Unterton, als wüsste er schon, dass es gleich keiner weiß."}
+                 "mit einem leicht süffisanten Unterton, als wüsste er schon, dass es gleich keiner weiß.",
+        "name": ROLLE + "Ruft einzelne Kandidaten beim Namen auf: kurz, laut und mit süffisantem Tadel, so wie man jemanden anspricht, der gerade Unsinn gemacht hat. "
+                "Jeder Name steht für sich, danach folgt eine deutliche Pause."}
+# Jedes Modell hat sein eigenes Tageskontingent: das ausdrucksstarke für Sprüche und Namen, das einfachere für die Quizfragen
+STARK, EINFACH = "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"
 
 def rein(t): return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", t)).strip()
 def kern(t): return re.sub(r"[^a-z0-9äöüß]", "", t.lower())
@@ -53,16 +57,23 @@ def speichern(x, sr, ziel):
     f = min(int(sr * .012), len(x) // 4); x = x.copy(); x[:f] *= np.linspace(0, 1, f); x[-f:] *= np.linspace(1, 0, f)
     a = np.abs(x); x *= min(.12 / (np.sqrt(np.mean(x[a > .01] ** 2)) + 1e-9), .97 / (a.max() + 1e-9))
     b = io.BytesIO(); sf.write(b, x, sr, format="WAV"); subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "-", "-ac", "1", "-ar", "24000", "-b:a", "56k", ziel], input=b.getvalue(), check=True)
-def aufnehmen(gruppe, streng):
+def aufnehmen(gruppe, streng, modell):
     texte = [rein(g[1]) for g in gruppe]
-    d = gemini.sprich(" <long pause> ".join(g[1] for g in gruppe) if len(gruppe) > 1 else gruppe[0][1], STIL[gruppe[0][2]])
+    d = gemini.sprich(" <long pause> ".join(g[1] for g in gruppe) if len(gruppe) > 1 else gruppe[0][1], STIL[gruppe[0][2]], modell=modell)
     if not d: return []
     x, sr = sf.read(io.BytesIO(d), dtype="float32"); x = x if x.ndim == 1 else x.mean(1)
     T = teile(x, sr); worte = [hoere(x[a:b], sr) for a, b in T]; fertig = []
+    namen = gruppe[0][2] == "name"
+    if namen and len(T) == len(gruppe):  # Namen versteht die Spracherkennung oft falsch, da zählt die Reihenfolge
+        aehnlich = [gleich(w, t) for w, t in zip(worte, texte)]; print("  Namen im Schnitt %.2f" % np.mean(aehnlich))
+        if np.mean(aehnlich) > .45:
+            for g, (a, b) in zip(gruppe, T): speichern(x[a:b], sr, "stimme/ton/%s.mp3" % g[0]); fertig.append(g[0])
+            return fertig
+    if namen: streng = min(streng, .66)
     for g, t, z in zip(gruppe, texte, zuordnen(texte, worte)):
         if not z: print("  fehlt:", t); continue
         y = x[T[z[0]][0]:T[z[1] - 1][1]]; ge = hoere(y, sr); q = max(gleich(ge, t), gleich(" ".join(worte[z[0]:z[1]]), t)); tempo = len(t) / (len(y) / sr)
-        if q < streng or not 5 < tempo < 30: print("  verworfen %.2f %.0f/s: %s | %s" % (q, tempo, t, ge)); continue
+        if q < streng or not (3 if namen else 5) < tempo < 30: print("  verworfen %.2f %.0f/s: %s | %s" % (q, tempo, t, ge)); continue
         speichern(y, sr, "stimme/ton/%s.mp3" % g[0]); fertig.append(g[0])
     return fertig
 def liste():
@@ -78,17 +89,22 @@ def sichern():
     if os.environ.get("KEIN_GIT"): return
     subprocess.run("git add stimme toene.js && (git diff --cached --quiet || git commit -qm 'Neue Aufnahmen des Herolds') && git pull -q --rebase && git push -q", shell=True)
 
-L, da = liste(); print("gesamt", len(L), "vorhanden", len(da), flush=True); zuviel = False; runde = 0
+L, da = liste(); print("gesamt", len(L), "vorhanden", len(da), flush=True); runde = 0; leer = set()
+GROESSE = {"name": 76, "spruch": 24, "frage": 42}  # gratis sind je Modell nur 10 Anfragen am Tag
 try:
     for streng in (.8, .74, .6):  # was beim ersten Mal nicht passt, kommt noch zweimal dran
         offen = [l for l in L if l[0] not in da]; paket = []
-        for art in ("spruch", "frage"):
-            a = [l for l in offen if l[2] == art]; g = {"spruch": 19, "frage": 36}[art];  # gratis sind nur 10 Anfragen am Tag
-            paket += [a[i:i + g] for i in range(0, len(a), g)]
+        for art in GROESSE: a = [l for l in offen if l[2] == art]; g = GROESSE[art]; paket += [a[i:i + g] for i in range(0, len(a), g)]
         for p in paket:
-            if time.time() > ENDE: raise TimeoutError
-            neu = aufnehmen(p, streng); da |= set(neu); runde += 1; print("Anfrage", runde, ":", len(neu), "von", len(p), "| insgesamt", len(da), flush=True)
-            if runde % 3 == 0: sichern()
-except gemini.Leer: print("Kontingent verbraucht, der Rest folgt beim nächsten Lauf.")
+            for modell in ((EINFACH, STARK) if p[0][2] == "frage" else (STARK,)):
+                if modell in leer: continue
+                if time.time() > ENDE: raise TimeoutError
+                try: neu = aufnehmen(p, streng, modell)
+                except gemini.Leer: print("Kontingent verbraucht:", modell, flush=True); leer.add(modell); continue
+                except gemini.Nein: print("abgelehnt:", modell, flush=True); leer.add(modell); continue
+                da |= set(neu); runde += 1; print("Anfrage", runde, modell[11:], p[0][2], ":", len(neu), "von", len(p), "| insgesamt", len(da), flush=True)
+                if runde % 3 == 0: sichern()
+                break
+        if len(leer) > 1: break
 except TimeoutError: print("Zeit um, der Rest folgt beim nächsten Lauf.")
 sichern(); print("vorhanden", len(da), "von", len(L))

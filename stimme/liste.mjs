@@ -1,10 +1,12 @@
 // Stellt zusammen, was aufgenommen werden soll: [Dateiname, Text mit Regie, Art]. Erst die Sprüche, dann die Fragen quer durch alle Themen.
 import fs from "fs";import vm from "vm";
 const c={Math,String,Object,Number,JSON,console};c.window=c;vm.createContext(c);
-for(const f of ["sprueche.js","quellen.js","fragen1.js","fragen2.js","fragen3.js","zahlen.js"]){try{vm.runInContext(fs.readFileSync(f,"utf8"),c)}catch(e){console.error(f,e.message)}}
+for(const f of ["sprueche.js","sprueche2.js","figuren.js","quellen.js","fragen1.js","fragen2.js","fragen3.js","zahlen.js"]){try{vm.runInContext(fs.readFileSync(f,"utf8"),c)}catch(e){if(f!=="figuren.js"||!c.FIGUREN)console.error(f,e.message)}}
 const aus=[],da={},dazu=(t,a)=>{const n=vm.runInContext("tonname",c)(t);if(da[n]){if(da[n]!==t)console.error("doppelt:",t);return}da[n]=t;aus.push([n,t,a])};
-const S=vm.runInContext("SPRUECHE",c);for(const k in S)S[k].forEach(z=>dazu(z.s,"spruch"));
-["Welcher Ort ist hier zu sehen?","Was ist das?","Was ist hier zu sehen?","Zu welchem Land gehört diese Flagge?","Welches Land hat diesen Umriss?","Wer hat das gemalt oder gezeichnet?","Welcher Vogel ist das?","Welches Tier ist das?"].forEach(t=>dazu(t,"frage"));
+// Persönliches zuerst: Figuren und Namen, dann die Du-Sprüche, dann der Rest
+for(const f of vm.runInContext("FIGUREN",c)){const n=vm.runInContext("tonname",c)(f.n+"!");da[n]=1;aus.push([n,f.n.replace("R-0-LF","Rolf").replace("404","Vier-Null-Vier")+"!","name"])}for(const n of vm.runInContext("NAMEN",c))dazu(n+"!","name");
+const S=vm.runInContext("SPRUECHE",c),wie=k=>/^du:/.test(k)?0:/^d:/.test(k)?2:1;Object.keys(S).sort((a,b)=>wie(a)-wie(b)).forEach(k=>S[k].forEach(z=>dazu(z.s,"spruch")));
+["Welcher Ort ist hier zu sehen?","Was ist das?","Was ist hier zu sehen?","Zu welchem Land gehört diese Flagge?","Welches Land hat diesen Umriss?","Wer hat das gemalt oder gezeichnet?","Welcher Vogel ist das?","Welches Tier ist das?","Wer ist das?","Was ist das, ganz nah dran?","Welcher Film ist das?","Welche Redensart ist das?","Welches Märchen ist das?","Welche Stadt ist das?","Welcher Beruf ist das?"].forEach(t=>dazu(t,"frage"));
 const Q={};let roh="";for(const f of ["fragen1.js","fragen2.js","fragen3.js"])roh+=fs.readFileSync(f,"utf8").replace(/fragen\(`/g,"\n").replace(/`\);?/g,"\n");
 roh.split("\n").forEach(z=>{const m=/^([a-z])\d\|([^|]+)\|/.exec(z);if(m)(Q[m[1]]=Q[m[1]]||[]).push(m[2])});
 Q["#s"]=vm.runInContext("SCHAETZ",c).map(x=>x.q);Q["#r"]=vm.runInContext("REIHE",c).map(x=>x.q);

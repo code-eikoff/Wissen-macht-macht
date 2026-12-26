@@ -4,6 +4,7 @@ KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 URL = os.environ.get("GEMINI_URL", "https://generativelanguage.googleapis.com/v1beta/interactions")
 PAUSE = float(os.environ.get("PAUSE", 1))
 class Leer(Exception): "Kontingent für heute verbraucht"
+class Nein(Exception): "Anfrage abgelehnt"
 
 def ton(o):  # sucht die Audiodaten in der Antwort
     if isinstance(o, dict):
@@ -32,7 +33,7 @@ def sprich(text, stil, stimme="Sadachbia", modell="gemini-3.8-flash-tts"):
             if e.code == 429:
                 voll += 1; m = re.search(r"retry(?:Delay\W+| in )([\d.]+)", t); warte = min(90, float(m.group(1)) + 2 if m else 40)
                 if re.search(r"per.?day|daily", t, re.I) or voll > 4: raise Leer()
-            elif e.code in (400, 401, 403, 404): raise SystemExit("Gemini lehnt die Anfrage ab.")
+            elif e.code in (400, 401, 403, 404): raise Nein()
         except (OSError, ValueError) as e: print(type(e).__name__, e, flush=True)
         time.sleep(warte * PAUSE)
     return None
