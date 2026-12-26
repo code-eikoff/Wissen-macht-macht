@@ -11,7 +11,7 @@ if(!FIGUREN[me.f])me.f=rnd(FIGUREN.length);
 var my=hash(me.id);
 function keep(){store("wmm_me",me)}keep();
 function send(c,x){x=x||{};x.c=c;x.i=me.id;if(solo){if(Spiel.on())setTimeout(function(){Spiel.msg(x)},0);return}if(link&&B)link.send(B.t+"spiel",x)}
-function put(v){pend={k:O.k,v:v,at:Date.now()};send("v",{k:O.k,v:v})} // Antwort merken und nachsenden, falls sie verloren geht
+function put(v){pend={k:O.k,v:v,at:Date.now()};send("v",{k:O.k,v:v});var d=pend;if(mine(O)&&mine(O)[5])setTimeout(function(){if(pend===d&&O&&O.k===d.k)send("v",{k:d.k,v:d.v})},900)} // Antwort merken und nachsenden, falls sie verloren geht
 function say(t){$("jmsg").textContent=t||""}
 
 // ---------- Beitreten ----------
@@ -143,25 +143,30 @@ function load(o,p,m){m.className="mid";var vi=o.top==="k"&&o.f.vid==="play"&&!o.
 function kopfzeile(o){var m=o.q.m;return[o.h&&m?A.media(m,false,o):null,!o.h&&m?el("p","leise",{vid:"Das Video läuft auf dem Fernseher.",img:"Das Bild ist auf dem Fernseher zu sehen.",flag:"Die Flagge ist auf dem Fernseher zu sehen.",emo:"Die Emojis sind auf dem Fernseher zu sehen.",form:"Der Umriss ist auf dem Fernseher zu sehen.",ton:"Der Song läuft auf dem Fernseher."}[m.k]):null,o.nt?el("p","leise",o.nt):null,el("h2",o.q.q.length>70?"lang":"",o.q.q)]}
 function frage(o,p,m,fresh){
  m.className="";var q=o.q,f=q.t;
- if(!fresh&&m.getAttribute("data-k")===o.k){if(p[5]&&ans==null)ans=pend?pend.v:null;state2(o,p);return}
+ if(!fresh&&m.getAttribute("data-k")===o.k){if(p[5]&&ans==null&&offen!==o.k)ans=pend?pend.v:null;state2(o,p);return}
  m.setAttribute("data-k",o.k);
  if(f==="g")m.className="spielt";
  var pad=box("pad "+f,[]);
  fill(m,(f==="g"?[p[5]?null:el("h2","",q.q)]:kopfzeile(o)).concat([pad,box("nach",[])]));
- if(p[5]){pad.hidden=true;state2(o,p);return} // nach dem Neuladen schon beantwortet
+ if(p[5]&&offen!==o.k){pad.hidden=true;state2(o,p);return} // nach dem Neuladen schon beantwortet
  if(f==="c")pad.className+=q.a.some(function(a){return a.length>24})?" eins":"";
- if(f==="c")q.a.forEach(function(a,i){var b=btn("wahl","",function(){if(ans!=null)return;ans=i;put(i);state2(O,mine(O))});b.setAttribute("data-i",i);b.appendChild(el("b","",A.LET.charAt(i)));b.appendChild(el("span","",a));pad.appendChild(b)});
- if(f==="v"){pad.className+=q.id?" leute":" zweier";q.a.forEach(function(a,i){var x=q.id&&A.who(o,q.id[i]),b=btn("wahl","",function(){if(ans!=null)return;ans=i;put(i);state2(O,mine(O))});b.setAttribute("data-i",i);if(x)b.appendChild(A.kopf(x));b.appendChild(el("span","",a));pad.appendChild(b)})}
+ if(f==="c")q.a.forEach(function(a,i){var b=btn("wahl","",function(){tippe(i)});b.setAttribute("data-i",i);b.appendChild(el("b","",A.LET.charAt(i)));b.appendChild(el("span","",a));pad.appendChild(b)});
+ if(f==="v"){pad.className+=q.id?" leute":" zweier";q.a.forEach(function(a,i){var x=q.id&&A.who(o,q.id[i]),b=btn("wahl","",function(){tippe(i)});b.setAttribute("data-i",i);if(x)b.appendChild(A.kopf(x));b.appendChild(el("span","",a));pad.appendChild(b)})}
  if(f==="g")minispiel(o,pad);
  if(f==="n")regler(o,pad);
  if(f==="o")folge(o,pad);
  state2(o,p);
 }
+// Auswahl antippen. Solange Ändern erlaubt ist, gilt immer der letzte Tipp
+function tippe(i){if(ans!=null&&!O.f.aend||ans===i)return;ans=i;put(i);state2(O,mine(O));A.fit()}
+var offen=""; // Runde, in der gerade der eigene Tipp geändert wird
+function aendern(){if(!O||O.p!=="ask")return;offen=O.k;pend=null;send("aend",{k:O.k});if(ans==null){$("pmain").removeAttribute("data-k");draw(O);return}ans=null;state2(O,mine(O));A.fit()}
 function state2(o,p){ // nach dem Abgeben: Eingabe sperren
+ if(ans!=null)offen="";var aend=o.f.aend&&o.q.t!=="g",da=ans!=null||p[5]&&offen!==o.k;
  var pad=document.querySelector(".pad"),n=document.querySelector(".nach");if(!pad||!n)return;var q=o.q;
- if(ans!=null){pad.className=pad.className.replace(" zu","")+" zu";if(q.t==="g")pad.hidden=true;if(/[cv]/.test(q.t))Array.prototype.forEach.call(pad.querySelectorAll(".wahl"),function(b){b.className="wahl"+(+b.getAttribute("data-i")===ans?" on":" weg")})}
- var L=[];if(ans!=null||p[5])L.push(el("p","gross",ans!=null&&q.t==="n"?"Dein Tipp: "+zahl(ans,q):ans!=null&&q.t==="g"?"Dein Ergebnis: "+SPIELE[q.g].wert(ans,q.d):"Abgegeben!"),rest(o));
- if(ans!=null||p[5])L.push(chief(o,"Jetzt auflösen"));fill(n,L);
+ pad.className=pad.className.replace(" zu","");if(ans!=null){if(!aend||!/[cv]/.test(q.t))pad.className+=" zu";if(q.t==="g")pad.hidden=true;if(/[cv]/.test(q.t))Array.prototype.forEach.call(pad.querySelectorAll(".wahl"),function(b){b.className="wahl"+(+b.getAttribute("data-i")===ans?" on":aend?"":" weg")})}
+ var L=[];if(da)L.push(el("p","gross",ans!=null&&q.t==="n"?"Dein Tipp: "+zahl(ans,q):ans!=null&&q.t==="g"?"Dein Ergebnis: "+SPIELE[q.g].wert(ans,q.d):"Abgegeben!"),aend&&A.missing(o).length===0?el("p","leise eng","Gleich wird aufgelöst …"):rest(o),!aend?null:ans!=null&&/[cv]/.test(q.t)?el("p","leise eng","Vertippt? Tippe einfach eine andere Antwort an."):btn("aendern",q.t==="o"?"Reihenfolge ändern":"Tipp ändern",aendern));
+ if(da)L.push(chief(o,"Jetzt auflösen"));fill(n,L);
 }
 // ---------- Minispiele ----------
 function minispiel(o,pad){
@@ -212,7 +217,7 @@ function write(o,p,m,fresh){
 }
 function vote(o,p,m){
  m.className="abst";var no=o.no.indexOf(my)>=0,v=pend&&pend.k===o.k?pend.v:null;
- fill(m,[o.h&&o.q.m?A.media(o.q.m,false,o):null,el("h2","lang",o.q.t==="y"?o.q.m?"Welcher Spruch ist der beste?":o.q.q:o.q.q),no?el("p","gross","Du hast die echte Erklärung getroffen: 800 Punkte! Schau zu, wie die anderen raten."):null,box("pad c eins"+(o.l.length>5?" viele":"")+(v!=null?" zu":""),o.l.map(function(x,i){var own=o.by[i].indexOf(my)>=0,b=btn("wahl"+(v===i?" on":v!=null||own?" weg":""),"",function(){if(!no&&!own){put(i);draw(O)}});b.disabled=no||own;b.appendChild(el("b","",A.LET.charAt(i)));var s=box("tx",[el("span","",x)]);if(own)s.appendChild(el("small","","von dir"));b.appendChild(s);return b})),v!=null||no?rest(o):null,v!=null||no?chief(o,"Jetzt auflösen"):null]);
+ fill(m,[o.h&&o.q.m?A.media(o.q.m,false,o):null,el("h2","lang",o.q.t==="y"?o.q.m?"Welcher Spruch ist der beste?":o.q.q:o.q.q),no?el("p","gross","Du hast die echte Erklärung getroffen: 800 Punkte! Schau zu, wie die anderen raten."):null,box("pad c eins"+(o.l.length>5?" viele":"")+(v!=null&&!o.f.aend?" zu":""),o.l.map(function(x,i){var own=o.by[i].indexOf(my)>=0,b=btn("wahl"+(v===i?" on":v!=null&&!o.f.aend||own?" weg":""),"",function(){if(!no&&!own&&(v==null||o.f.aend)){put(i);draw(O)}});b.disabled=no||own;b.appendChild(el("b","",A.LET.charAt(i)));var s=box("tx",[el("span","",x)]);if(own)s.appendChild(el("small","","von dir"));b.appendChild(s);return b})),v!=null||no?rest(o):null,v!=null||no?chief(o,"Jetzt auflösen"):null]);
 }
 // ---------- Auflösung ----------
 function reveal(o,p,m,fresh){
