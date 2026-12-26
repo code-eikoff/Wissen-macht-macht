@@ -6,6 +6,15 @@ var SETS=[
  ["qn","Fragen je Runde",2,[[1,"1"],[2,"2"],[3,"3"]]],
  ["wahl","Thema wählen","alle",[["alle","Alle stimmen ab"],["rum","Reihum"],["los","Zufall"]]],
  ["typ","Was gespielt wird","wbmkxsrgp",[["w","Wissen"],["b","Bilder"],["m","Musik"],["k","Klickschätzer"],["x","Wortschwindel"],["s","Schätzen"],["r","Reihenfolge"],["g","Minispiele"],["p","Partyrunden"]],1],
+ // Feinauswahl der Bilderrätsel: erst die Arten, dann je Art die Themen. Die Einstellungsseite zeigt immer nur einen dieser Themenblöcke
+ ["bart","Bilderrätsel: Arten","kgotpdzefu",[["k","Wer hat's gemalt?"],["g","Szenen"],["o","Orte"],["t","Tiere"],["p","Personen"],["d","Dinge"],["z","Ganz nah dran"],["e","Emojis"],["f","Flaggen"],["u","Umrisse"]],1],
+ ["bk","Gemälde aus","1234",[["1","Impressionismus"],["2","Alte Meister"],["3","1700 bis 1880"],["4","Moderne"]],1],
+ ["bg","Szenen aus","BHML",[["B","Bibel"],["H","Heiligenlegenden"],["M","Griechen und Römer"],["L","Alltag von früher"]],1],
+ ["bo","Orte","bn",[["b","Städte und Bauwerke"],["n","Natur"]],1],
+ ["bt","Tiere","vsk",[["v","Vögel"],["s","Säugetiere"],["k","Wasser, Insekten, Reptilien"]],1],
+ ["bp","Personen","ukqd",[["u","US-Präsidenten"],["k","Herrscher"],["q","Berühmte Frauen"],["d","Denker und Künstler"]],1],
+ ["be","Emojis zu","frmlb",[["f","Filmen"],["r","Redensarten"],["m","Märchen"],["l","Städten"],["b","Berufen"]],1],
+ ["bl","Flaggen und Umrisse aus","esfao",[["e","Europa"],["s","Asien"],["f","Afrika"],["a","Amerika"],["o","Ozeanien"]],1],
  ["df","Schwierigkeit","mix",[["leicht","Leicht"],["mix","Gemischt"],["schwer","Schwer"]]],
  ["sec","Zeit zum Antworten",25,[[15,"15 s"],[25,"25 s"],[40,"40 s"],[60,"60 s"]]],
  ["tempo","Tempo zählt",1,[[1,"Ja, schnell bringt mehr"],[0,"Nein"]]],
@@ -84,8 +93,9 @@ function start(){
 }
 // Was schon dran war, merken sich auch die Handys (gedaechtnis.js)
 function verschicken(t){if(t&&link&&box)link.send(box.t+"alle",{ged:t})}
+function bildAn(k){return typ(k)!=="b"||S.bart.indexOf(k.charAt(2))>=0} // Feinauswahl der Bilderrätsel
 function doors(){ // vier Karten mit verschiedenen Spielarten. Was in dieser Partie oder heute Abend schon dran war, kommt nicht noch einmal
- var n3=all().length>2,T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0&&(S.hum==="schwarz"||!dunkel(t[0]))&&(n3||typ(t[0])!=="p")}),H=Quellen.heute(),last=G.old.length?typ(G.old[G.old.length-1]):"",res=[];
+ var n3=all().length>2,T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0&&bildAn(t[0])&&(S.hum==="schwarz"||!dunkel(t[0]))&&(n3||typ(t[0])!=="p")}),H=Quellen.heute(),last=G.old.length?typ(G.old[G.old.length-1]):"",res=[];
  if(!T.length)T=THEMEN.filter(function(t){return typ(t[0])==="w"}); // Partyrunden brauchen drei Leute
  // Wissen, Bilder und Musik: jedes Thema nur einmal am Abend. Die anderen Spielarten haben immer neuen Inhalt, sie kommen einmal pro Partie
  var A=T.filter(function(t){return dunkel(t[0])?G.old.slice(-3).indexOf(t[0])<0:G.old.indexOf(t[0])<0&&(!/[wbmg]/.test(typ(t[0]))||H.t.indexOf(t[0])<0)});
@@ -117,8 +127,8 @@ function topic(k){
 function ersatz(k){return Quellen.make("w:"+pick("ngefkswlmbupzotrcdijvxyq".split("")),S).then(function(q){q.nt=typ(k)==="m"?"Keine Hörprobe zu bekommen, dafür eine Wissensfrage.":"Das hat gerade nicht geladen, dafür eine Wissensfrage.";return q})}
 function finThemen(){ // Auch das Finale hält sich an die gewählten Spielarten
  var h=function(y){return S.typ.indexOf(y)>=0},l=[];
- if(h("w")){l="ngefkswlmbuphzotrcdijvxyq".split("").map(function(c){return"w:"+c});if(h("b"))l.push("b:f","b:e","b:p");return l}
- if(h("b"))THEMEN.forEach(function(t){if(typ(t[0])==="b")l.push(t[0])});if(h("m"))l.push("m:a","m:t");if(h("x"))l.push("w:a"); // w:a fragt Fremdwörter mit vier Antworten ab
+ if(h("w")){l="ngefkswlmbuphzotrcdijvxyq".split("").map(function(c){return"w:"+c});if(h("b"))l=l.concat(["b:f","b:e","b:p"].filter(bildAn));return l}
+ if(h("b"))THEMEN.forEach(function(t){if(typ(t[0])==="b"&&bildAn(t[0]))l.push(t[0])});if(h("m"))l.push("m:a","m:t");if(h("x"))l.push("w:a"); // w:a fragt Fremdwörter mit vier Antworten ab
  if(!l.length&&h("g"))THEMEN.forEach(function(t){if(typ(t[0])==="g")l.push(t[0])});if(!l.length&&h("p"))l=["w:u","w:r","w:p","w:k"];
  return l.length?l:S.typ.split("");
 }
@@ -221,7 +231,7 @@ function lobby(nt){gen++;next=null;if(stop)stop();var h=all();P=h;var s=G.s;blan
 // Spielleiter: weiter, ohne auf alle zu warten
 function force(){var g=G.p;if(g==="lobby")start();else if(g==="door")doorsDone();else if(g==="intro")ask();else if(g==="ask"||g==="pick")reveal();else if(g==="write")toPick();else if(g!=="load")forward()}
 // ---------- Stand verschicken ----------
-function pubQ(q){var o={t:q.t,q:q.q,k:q.k};if(q.a)o.a=q.a;if(q.t==="n"){o.lo=q.lo;o.hi=q.hi;o.u=q.u;if(q.log)o.log=1;if(q.dez)o.dez=1}if(q.t==="x")o.w=q.w;if(q.t==="g"){o.g=q.g;o.h=q.h;o.d=q.d}if(q.id)o.id=q.id;if(q.m){o.m={k:q.m.k};if(q.m.k!=="ton"){o.m.u=q.m.u;if(q.m.cut)o.m.cut=1;if(q.m.z){o.m.z=q.m.z;o.m.f=q.m.f}if(q.m.k==="vid")o.m.c=q.m.c}}return o}
+function pubQ(q){var o={t:q.t,q:q.q,k:q.k};if(q.a)o.a=q.a;if(q.t==="n"){o.lo=q.lo;o.hi=q.hi;o.u=q.u;if(q.log)o.log=1;if(q.dez)o.dez=1}if(q.t==="x")o.w=q.w;if(q.t==="g"){o.g=q.g;o.h=q.h;o.d=q.d}if(q.id)o.id=q.id;if(q.m){o.m={k:q.m.k};if(q.m.k!=="ton"){o.m.u=q.m.u;if(q.m.r)o.m.r=q.m.r;if(q.m.z){o.m.z=q.m.z;o.m.f=q.m.f}if(q.m.k==="vid")o.m.c=q.m.c}}return o}
 function state(){
  var g=G.p,o={p:g,k:tok(),r:G.r,n:G.n,cn:G.top||G.f?count():1,f:S,c:chef(),nt:G.nt,h:own?1:0,pl:P.map(function(p){return[p.id,p.name,p.fig,p.pts,here(p)?1:0,done(p)?1:0,abend().s[p.id]||0,p.st||0,S.selfie&&BILD[p.id]?BILD[p.id].h:""]})};
  if(limit())o.e=Math.max(0,Math.round((endsAt-Date.now())/100)/10),o.lim=limit();

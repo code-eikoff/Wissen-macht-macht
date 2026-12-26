@@ -80,29 +80,43 @@ function haupt(S){
 function art(x){return({ch:"die Schweiz",tr:"die Türkei",ua:"die Ukraine",sk:"die Slowakei",mn:"die Mongolei",us:"die USA",nl:"die Niederlande",ae:"die Vereinigten Arabischen Emirate",cf:"die Zentralafrikanische Republik",cd:"die DR Kongo",cg:"die Republik Kongo",ci:"die Elfenbeinküste",lb:"den Libanon",sd:"den Sudan",ss:"den Südsudan",td:"den Tschad",ne:"den Niger",iq:"den Irak",ir:"den Iran",xk:"den Kosovo",va:"den Vatikan",do:"die Dominikanische Republik"})[x.k]||x.n}
 // ---------- Bilder ----------
 var ARTQ={o:"Welcher Ort ist hier zu sehen?",d:"Was ist das?",g:"Was ist hier zu sehen?",p:"Wer ist das?",z:"Was ist das, ganz nah dran?"};
+// Feinauswahl aus den Einstellungen. Gibt sie zu wenig her, zählt wieder alles
+function fein(l,w,f){var r=w?l.filter(function(x){return w.indexOf(f(x))>=0}):l;return r.length>3?r:l}
+var ERDE={eu:"e",as:"s",af:"f",na:"a",sa:"a",oz:"o"};
+function teil(b){ // zu welchem Thema der Feinauswahl gehört ein Bild?
+ var c=b.c.charAt(0),g=b.g||"",a=b.a;
+ if(c==="k")return b.c.charAt(1);
+ if(c==="g")return g?/[AN]/.test(g)?"B":g:/Daniel|David|Paradies|Abendmahl|Saba/.test(a)?"B":/heilige/.test(a)?"H":/Laokoon|Phaeton/.test(a)?"M":"L";
+ if(c==="o")return g==="n"||/fälle|Tal\b|Vesuv|küste|Canyon|Yellowstone|fall\b|Alpen|Gletscher/i.test(a)?"n":"b";
+ if(c==="t")return b.k==="v"?"v":b.k==="s"||g==="z"?"s":g?"k":"s";
+ return g;
+}
 function bild(c,S){
- if(c==="f"){var f=take(hard(LAENDER,S.df),function(y){return"f"+y.k},null,"f",erdteil);return quiz("Zu welchem Land gehört diese Flagge?",f.n,near(f,LAENDER,3).map(function(y){return y.n}),{m:{k:"flag",u:"https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/flags/4x3/"+f.k+".svg"}})}
- if(c==="u"){var U=LAENDER.filter(function(y){return y.u}),u=take(hard(U,S.df),function(y){return"u"+y.k},null,"u",erdteil);return umriss(u).then(function(d){return quiz("Welches Land hat diesen Umriss?",u.n,near(u,U,3).map(function(y){return y.n}),{m:{k:"form",u:d}})})}
+ if(c==="f"){var f=take(hard(fein(LAENDER,S.bl,function(y){return ERDE[y.r]}),S.df),function(y){return"f"+y.k},null,"f",erdteil);return quiz("Zu welchem Land gehört diese Flagge?",f.n,near(f,LAENDER,3).map(function(y){return y.n}),{m:{k:"flag",u:"https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/flags/4x3/"+f.k+".svg"}})}
+ if(c==="u"){var U=LAENDER.filter(function(y){return y.u}),u=take(hard(fein(U,S.bl,function(y){return ERDE[y.r]}),S.df),function(y){return"u"+y.k},null,"u",erdteil);return umriss(u).then(function(d){return quiz("Welches Land hat diesen Umriss?",u.n,near(u,U,3).map(function(y){return y.n}),{m:{k:"form",u:d}})})}
  if(c==="e"){
-  var e=take(EMOJI,function(y){return"e"+y.e},null,"e",function(y){return y.s});
+  var e=take(fein(EMOJI,S.be,function(y){return y.s}),function(y){return"e"+y.e},null,"e",function(y){return y.s});
   return quiz(EMOJIQ[e.s],e.a,shuffle(EMOJI.filter(function(y){return y.s===e.s&&y!==e})).map(function(y){return y.a}),{m:{k:"emo",u:e.e}});
  }
  var nah=c==="z",B=bilder().filter(function(b){return nah?b.c==="d":b.c.charAt(0)===c}); // „Ganz nah dran“ nimmt die Dinge vom Dachboden
- var x=take(B,function(b){return b.u.slice(0,13)},motiv,"b"+c,/[kop]/.test(c)?function(b){return b.c+(b.g||"")}:null),w=x.w,q=ARTQ[c];
+ var x=take(fein(B,{k:S.bk,g:S.bg,o:S.bo,t:S.bt,p:S.bp}[c],teil),function(b){return b.u.slice(0,13)},motiv,"b"+c,/[kop]/.test(c)?function(b){return b.c+(b.g||"")}:null),w=x.w,q=ARTQ[c];
  if(c==="k")q="Wer hat das gemalt oder gezeichnet?";
  if(c==="t")q=x.k==="v"?"Welcher Vogel ist das?":"Welches Tier ist das?";
  if(w.length<3){var n={},W=B.filter(function(b){return b.c===x.c&&(b.g||"")===(x.g||"")}),N=function(L){return shuffle(L).map(function(b){return b.a}).filter(function(a){var p=a.toLowerCase(),r=x.a.toLowerCase();return p.indexOf(r)<0&&r.indexOf(p)<0&&!n[a]&&(n[a]=1)})};w=w.concat(N(W));if(w.length<3)w=w.concat(N(B))}
- return quiz(q,x.a,shuffle(w),{m:{k:"img",z:nah?2:S.zoom&&/[td]/.test(c)?1:0,u:"https://api.nga.gov/iiif/"+x.u+"/full/!1200,1200/0/default.jpg",c:x.i,cut:c==="t"?1:0,f:nah?[38+rnd(24),38+rnd(24)]:[25+rnd(50),25+rnd(45)]}});
+ return quiz(q,x.a,shuffle(w),{m:{k:"img",z:nah?2:S.zoom&&/[td]/.test(c)?1:0,u:"https://api.nga.gov/iiif/"+x.u+"/full/!1200,1200/0/default.jpg",c:x.i,r:rand(x),f:nah?[38+rnd(24),38+rnd(24)]:[25+rnd(50),25+rnd(45)]}});
 }
 // Bilder mit derselben Geschichte zählen als ein Motiv, auch wenn die Antwort etwas anders heißt
 var MOTIVE=[[/drache/i,"drache"],[/martin.*mantel/i,"martin"],[/laokoon/i,"laokoon"],[/phaeton/i,"phaeton"],[/karten(spiel|haus)/i,"karten"],[/l(ö|oe)wenjagd|mit dem löwen|einen löwen/i,"loewe"]];
 function motiv(b){var c=b.c.charAt(0);if(c==="g")for(var i=0;i<MOTIVE.length;i++)if(MOTIVE[i][0].test(b.a))return MOTIVE[i][1];return c+plain(b.a)}
+// Zuschnitt (schnitt.js): welcher Rand wird abgeschnitten, damit keine Schrift die Lösung verrät?
+var RAND=null;
+function rand(b){if(!RAND){RAND={};Object.keys(SCHNITT).forEach(function(k){SCHNITT[k][1].split(" ").forEach(function(u){RAND[u]=SCHNITT[k][0]})})}return RAND[b.u.slice(0,8)]||0}
 // Handverlesene Bilder (bilder.js) und der große Katalog (bilder2.js bis bilder5.js) in einer Liste
 var ALLE=null;
 function bilder(){
  if(ALLE)return ALLE;ALLE=BILDER.slice();
  MEHR.forEach(function(z){var p=z.split("|"),c=p[0].charAt(0),g=p[0].slice(1);p[3].split("~").forEach(function(b){ALLE.push({c:c==="k"?p[0]:c,g:c==="k"?"":g,a:p[1],w:p[2]?p[2].split(";"):[],k:c==="t"&&/^[wrexsmbgoh]$/.test(g)?"v":"",u:b.slice(0,36),i:b.slice(37)||(c==="d"?"Index of American Design, um 1935 bis 1942":"")})})});
- return ALLE;
+ ALLE=ALLE.filter(function(b){return(" "+RAUS+" ").indexOf(" "+b.c.charAt(0)+b.u.slice(0,8)+" ")<0});return ALLE;
 }
 // Umrisse: Landkarte von Natural Earth (gemeinfrei) aus dem Paket world-atlas, wird erst bei Bedarf geladen und hier in SVG-Pfade verwandelt
 var atlas=null,AURL=window.WMM_ATLAS||"https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json";
@@ -180,7 +194,7 @@ function party(c,S){
  if(c==="s"){var bo=take(BOESE,function(x){return"bo"+x});return{t:"v",wer:1,q:"Wer von euch "+bo+"?",a:[]}}
  if(c==="l")return{t:"y",q:take(LUECKE,function(x){return"lu"+x})};
  if(c==="e"){var l=take(LIEBER,function(x){return"li"+x[0]+x[1]});return{t:"v",q:"Was nimmt die Mehrheit: "+l[0]+" oder "+l[1]+"?",a:l}}
- var b=bild(pick(["g","t","p","g"]),S);return{t:"y",q:take(MEMEAUF,function(x){return"mm"+x}),m:{k:"img",u:b.m.u,c:b.m.c,cut:b.m.cut}};
+ var b=bild(pick(["g","t","p","g"]),S);return{t:"y",q:take(MEMEAUF,function(x){return"mm"+x}),m:{k:"img",u:b.m.u,c:b.m.c,r:b.m.r}};
 }
 // ---------- Klicks: Videoliste vom Klickschätzer, wird dort zweimal täglich erneuert ----------
 var vids=null,VURL=window.WMM_VIDEOS||["../klicksch-tzen/videos.json","https://code-eikoff.github.io/klicksch-tzen/videos.json"];
