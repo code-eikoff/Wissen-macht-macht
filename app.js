@@ -464,14 +464,14 @@ $("go").onclick=function(){Spiel.start()};$("leave").onclick=closeTV;$("next").o
 var setView=null; // {get,set,done,ph}, solange die Seite offen ist
 function drawSet(){
  if(!setView||$("settings").hidden)return;var now=setView.get(),a=document.activeElement&&document.activeElement.getAttribute("data-s");
- var ph=setView.ph,GR=[["Ablauf",["rn","qn","wahl","aend","fin"]],["Inhalt",["typ","df","mus"]],["Bilder",["bart"]],["Zeit",["sec","wt","tempo","go","gone"]],["Humor",["hum","mod","plap","meme","selfie"]],["Medien",["snd","d3","vid","zoom"]]],rs=setView.r||0;
+ var ph=setView.ph,GR=[["Ablauf",["rn","qn","wahl","aend","fin"]],["Inhalt",["typ","df","mus"]],["Bilder",["bart","emo"]],["Zeit",["sec","wt","tempo","go","gone"]],["Humor",["hum","mod","plap","meme","selfie"]],["Medien",["snd","d3","vid","zoom"]]],rs=setView.r||0;
  var reiter=box("reiter",GR.map(function(g,i){var b=btn(i===rs?"on":"",g[0],function(){setView.r=i;drawSet()});b.setAttribute("aria-pressed",i===rs);b.setAttribute("data-s","r"+i);return b}));
  // Reiter Bilder: unter den Arten steht die Feinauswahl für genau eine davon
- var bi=GR[rs][0]==="Bilder",BT=[["bk","Gemälde","k"],["bg","Szenen","g"],["bo","Orte","o"],["bt","Tiere","t"],["bp","Personen","p"],["be","Emojis","e"],["bl","Länder","fu"]],bw=setView.b||"bk",wahl=null;
+ var bi=GR[rs][0]==="Bilder",BT=[["bk","Gemälde","k"],["bg","Szenen","g"],["bo","Orte","o"],["bt","Tiere","t"],["bp","Personen","p"],["be","Emojis","e"],["bl","Länder","fu"]].filter(function(x){return x[0]!=="be"||now.emo}),bw=setView.b&&(setView.b!=="be"||now.emo)?setView.b:"bk",wahl=null;
  if(bi){wahl=el("div","srow");wahl.appendChild(box("",[el("b","","Feinauswahl für")]));wahl.appendChild(box("mix art",BT.map(function(x){var b=btn(x[0]===bw?"on":"",x[1],function(){setView.b=x[0];drawSet()});b.setAttribute("aria-pressed",x[0]===bw);b.setAttribute("data-s","b"+x[0]);return b})))}
  var aus=bi&&now.typ.indexOf("b")<0?el("p","leise","Bilderrätsel sind gerade ausgeschaltet. Einschalten: Inhalt, „Was gespielt wird“."):null;
  fill($("setl"),[reiter,aus].concat(SETS.filter(function(s){return GR[rs][1].indexOf(s[0])>=0||bi&&s[0]===bw}).map(function(s){
-  var r=el("div","srow"),m=el("div","mix");r.setAttribute("role","group");r.setAttribute("aria-label",s[1]);r.appendChild(box("",[el("b","",s[1]),s[4]&&(s[0]==="typ"||s[0]==="bart")?el("small","","Tippt an, was ihr spielen wollt. Mehrere gehen auch."):null]));var kl=r.querySelector("small");if(kl)kl.setAttribute("data-w",2);
+  var r=el("div","srow"+(s[3].length===2&&(s[3][0][1]+s[3][1][1]).length<13?" kurz":"")),m=el("div","mix");r.setAttribute("role","group");r.setAttribute("aria-label",s[1]);r.appendChild(box("",[el("b","",s[1]),s[4]&&(s[0]==="typ"||s[0]==="bart")?el("small","","Tippt an, was ihr spielen wollt. Mehrere gehen auch."):null]));var kl=r.querySelector("small");if(kl)kl.setAttribute("data-w",2);
   if(s[4]){var al=now[s[0]].length===s[3].length,ab=btn(al?"on":"","Alle",function(){setView.set(s[0],"*");drawSet()});ab.setAttribute("aria-pressed",al);ab.setAttribute("data-s",s[0]+":*");m.appendChild(ab)}
   s[3].forEach(function(v){var on=s[4]?!al&&now[s[0]].indexOf(v[0])>=0:now[s[0]]===v[0],b=btn(on?"on":"",v[1],function(){setView.set(s[0],v[0]);drawSet()});b.setAttribute("aria-pressed",on);b.setAttribute("data-s",s[0]+":"+v[0]);m.appendChild(b)});
   r.appendChild(m);return r})));if(bi)$("setl").insertBefore(wahl,$("setl").lastChild);fit();

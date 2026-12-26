@@ -18,6 +18,7 @@ Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es z
 
 ## Bilderrätsel
 
+- **Emoji-Rätsel:** von Haus aus aus, einschalten unter Einstellungen, „Bilder“
 - **Feinauswahl:** Einstellungen, „Bilder“. Oben die Rätselarten, darunter je Art die Themen, etwa Impressionismus, Bibel, Vögel oder Afrika
 - **Zuschnitt:** `schnitt.js` legt fest, welche Ränder während der Frage wegfallen, damit Titel, Bildunterschrift oder Signatur nichts verraten. Grundlage sind die Beschriftungen aus den offenen Daten der National Gallery of Art. Zur Auflösung erscheint das ganze Bild
 
