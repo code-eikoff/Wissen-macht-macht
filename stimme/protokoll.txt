@@ -11,10 +11,22 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-gesamt 864 vorhanden 88
-  verworfen 0.57 11/s: Reihenfolge! Erstens, zweitens, drittens, falsch. | Reihenfolge 1. 2. 3. Falsch
-Anfrage 1 : 18 von 19 | insgesamt 106
-Anfrage 2 : 19 von 19 | insgesamt 125
-429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 10h40m22s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
-Kontingent verbraucht, der Rest folgt beim nächsten Lauf.
-vorhanden 125 von 864
+gesamt 1436 vorhanden 125
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 6h33m51s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+Kontingent verbraucht: gemini-3.8-flash-tts
+Anfrage 1 flash-lite-tts frage : 42 von 42 | insgesamt 167
+Anfrage 2 flash-lite-tts frage : 42 von 42 | insgesamt 209
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.26 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Anfrage 3 flash-lite-tts frage : 42 von 42 | insgesamt 251
+Anfrage 4 flash-lite-tts frage : 42 von 42 | insgesamt 293
+Anfrage 5 flash-lite-tts frage : 42 von 42 | insgesamt 335
+  verworfen 0.79 13/s: Wie heißt das Kaffeehaus in „Friends“? | Wie heißt das Caféhaus in France?
+Anfrage 6 flash-lite-tts frage : 41 von 42 | insgesamt 376
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.20 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Anfrage 7 flash-lite-tts frage : 42 von 42 | insgesamt 418
+503 {"error":{"message":"gemini-3.8-flash-lite-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.","code":"service_unavailable"}}
+503 {"error":{"message":"gemini-3.8-flash-lite-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.","code":"service_unavailable"}}
+Anfrage 8 flash-lite-tts frage : 42 von 42 | insgesamt 460
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-lite-tts (limit: 10 requests per day on Free Tier). Please retry in 6h12m41s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+Kontingent verbraucht: gemini-3.8-flash-lite-tts
+vorhanden 460 von 1436
