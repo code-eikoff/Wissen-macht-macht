@@ -52,6 +52,8 @@ Grün ist der Raum, Elfenbein der Inhalt, Messing alles, was man bedient oder wa
 
 ## Punkte
 
+Solange noch nicht aufgelöst ist, lässt sich ein Tipp ändern (Einstellungen, „Tipp noch ändern“). Fürs Tempo zählt dann die letzte Fassung. Haben alle getippt, wartet das Spiel noch gut zwei Sekunden.
+
 | Spielart | Punkte |
 | --- | --- |
 | Wissen, Bilder, Musik (vier Antworten) | 500 für richtig, dazu bis zu 500 fürs Tempo |
