@@ -11,22 +11,67 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-gesamt 1436 vorhanden 125
-429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 6h33m51s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+gesamt 2419 vorhanden 460
+  Namen im Schnitt 0.88
+Anfrage 1 flash-tts name : 76 von 76 | insgesamt 536
+  Namen im Schnitt 0.94
+Anfrage 2 flash-tts name : 76 von 76 | insgesamt 612
+  Namen im Schnitt 0.94
+Anfrage 3 flash-tts name : 76 von 76 | insgesamt 688
+  Namen im Schnitt 0.89
+Anfrage 4 flash-tts name : 76 von 76 | insgesamt 764
+  Namen im Schnitt 0.94
+Anfrage 5 flash-tts name : 76 von 76 | insgesamt 840
+  verworfen 0.50 7/s: Otto! | Auto
+  verworfen 0.25 7/s: Rene! | Rimi!
+  verworfen 0.44 10/s: Torben! | Tom!
+  verworfen 0.40 8/s: Yusuf! | Yosov.
+  fehlt: Vati!
+  fehlt: König!
+  verworfen 0.57 7/s: Hase! | Haz
+  verworfen 0.62 13/s: Bärchen! | Beatschen!
+  verworfen 0.60 10/s: Siggi! | Ziggy
+  verworfen 0.55 8/s: Ötzi! | Hört sie.
+  verworfen 0.53 10/s: Pumuckl! | Tomockel
+  verworfen 0.40 8/s: Bubi! | Puh-Bee
+Anfrage 6 flash-tts name : 37 von 49 | insgesamt 877
+  verworfen 0.60 6/s: Och nö. | Ach, nu.
+  verworfen 0.25 14/s: Oh weh, oh weh. | Ovi, ovi.
+  verworfen 0.56 23/s: Komm mal kurz her. | Komm'a kotzi'a.
+Anfrage 7 flash-tts kurz : 45 von 48 | insgesamt 922
+Anfrage 8 flash-tts spruch : 24 von 24 | insgesamt 946
+Anfrage 9 flash-tts spruch : 24 von 24 | insgesamt 970
+Anfrage 10 flash-tts spruch : 24 von 24 | insgesamt 994
+Anfrage 11 flash-tts spruch : 24 von 24 | insgesamt 1018
+Anfrage 12 flash-tts spruch : 24 von 24 | insgesamt 1042
+Anfrage 13 flash-tts spruch : 24 von 24 | insgesamt 1066
+  verworfen 0.11 181/s: Nach welchem System hast du DAS denn sortiert? Nach Farbe? | *Klopfen*
+  verworfen 0.63 7/s: So räumst du bestimmt auch die Spülmaschine ein. | Nach welchem System hast du das denn sortiert? Nach Farbe? So räumst du bestimmt auch die Spülmaschine ein.
+Anfrage 14 flash-tts spruch : 22 von 24 | insgesamt 1088
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 23h20m33s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
 Kontingent verbraucht: gemini-3.8-flash-tts
-Anfrage 1 flash-lite-tts frage : 42 von 42 | insgesamt 167
-Anfrage 2 flash-lite-tts frage : 42 von 42 | insgesamt 209
-/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.26 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
-Anfrage 3 flash-lite-tts frage : 42 von 42 | insgesamt 251
-Anfrage 4 flash-lite-tts frage : 42 von 42 | insgesamt 293
-Anfrage 5 flash-lite-tts frage : 42 von 42 | insgesamt 335
-  verworfen 0.79 13/s: Wie heißt das Kaffeehaus in „Friends“? | Wie heißt das Caféhaus in France?
-Anfrage 6 flash-lite-tts frage : 41 von 42 | insgesamt 376
-/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.20 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
-Anfrage 7 flash-lite-tts frage : 42 von 42 | insgesamt 418
-503 {"error":{"message":"gemini-3.8-flash-lite-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.","code":"service_unavailable"}}
-503 {"error":{"message":"gemini-3.8-flash-lite-tts is currently experiencing high demand, spikes in demand are usually temporary. Please try again later.","code":"service_unavailable"}}
-Anfrage 8 flash-lite-tts frage : 42 von 42 | insgesamt 460
-429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-lite-tts (limit: 10 requests per day on Free Tier). Please retry in 6h12m41s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+Anfrage 15 flash-lite-tts frage : 42 von 42 | insgesamt 1130
+Anfrage 16 flash-lite-tts frage : 42 von 42 | insgesamt 1172
+Anfrage 17 flash-lite-tts frage : 42 von 42 | insgesamt 1214
+  verworfen 0.79 14/s: Wie heißt das Kaffeehaus in „Friends“? | Wie heißt das Caféhaus in France?
+Anfrage 18 flash-lite-tts frage : 41 von 42 | insgesamt 1255
+Anfrage 19 flash-lite-tts frage : 42 von 42 | insgesamt 1297
+  verworfen 0.75 8/s: Wofür steht das „E“ in E = mc²? | Wofür steht das E in E gleich MC-Kordrat?
+Anfrage 20 flash-lite-tts frage : 41 von 42 | insgesamt 1338
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.13 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Anfrage 21 flash-lite-tts frage : 42 von 42 | insgesamt 1380
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.09 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.04 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+Anfrage 22 flash-lite-tts frage : 42 von 42 | insgesamt 1422
+Anfrage 23 flash-lite-tts frage : 42 von 42 | insgesamt 1464
+  verworfen 0.77 12/s: Was ist ein Filibuster? | Was ist ein Philly-Baste?
+  verworfen 0.70 8/s: In welcher Stadt wurde John F. Kennedy ermordet? | In welcher Stadt wurde John F. Kennedy ermordet? Welche Sprache spricht man in Brasilien?
+  fehlt: Welche Sprache spricht man in Brasilien?
+Anfrage 24 flash-lite-tts frage : 39 von 42 | insgesamt 1503
+Anfrage 25 flash-lite-tts frage : 42 von 42 | insgesamt 1545
+/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (7 tokens for 1.21 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
+  verworfen 0.77 15/s: Wer schrieb „Buddenbrooks“? | Wer schrieb "Buttenbruchs"?
+Anfrage 26 flash-lite-tts frage : 41 von 42 | insgesamt 1586
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-lite-tts (limit: 10 requests per day on Free Tier). Please retry in 22h57m32s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
 Kontingent verbraucht: gemini-3.8-flash-lite-tts
-vorhanden 460 von 1436
+vorhanden 1586 von 2419
