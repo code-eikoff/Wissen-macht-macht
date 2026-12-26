@@ -238,19 +238,25 @@ function placeVid(){var s=document.querySelector(".vidslot"),v=ys&&ys.b;if(!v)re
 // ---------- Gemeinsame Bausteine ----------
 // Rahmengröße: so groß wie möglich im erlaubten Feld, im Seitenverhältnis des Bildes
 var RATIO={};
-function mass(m,o,mw,mh){var r=m.k==="vid"?o.f.vid==="play"&&vidOn?16/9:4/3:m.k==="form"?1.2:m.k==="emo"?2.3:m.k==="flag"?1.33:m.k==="ton"?1:(RATIO[m.u]||1.3)*(m.cut?1.09:1),w=Math.min(mw,mh*Math.max(.55,Math.min(2.4,r)));return[w,Math.min(mh,w/Math.max(.55,Math.min(2.4,r)))]}
+function mass(m,o,mw,mh){var r=m.k==="vid"?o.f.vid==="play"&&vidOn?16/9:4/3:m.k==="form"?1.2:m.k==="emo"?2.3:m.k==="flag"?1.33:m.k==="ton"?1:(RATIO[m.u]||1.3)*(m.r?(100-m.r[0]-m.r[2])/(100-m.r[1]-m.r[3]):1),w=Math.min(mw,mh*Math.max(.55,Math.min(2.4,r)));return[w,Math.min(mh,w/Math.max(.55,Math.min(2.4,r)))]}
 // Bild, Flagge, Umriss, Platte oder Video. offen = Auflösung, dann ohne Zoom
+// Bild ohne die Ränder, auf denen Titel oder Signatur stehen. Gezeichnet wird auf eine Leinwand, die Quelle bleibt unverändert
+function beschnitten(m){
+ var c=el("canvas"),i=new Image(),r=m.r;c.width=4;c.height=3;
+ i.onload=function(){var W=i.naturalWidth,H=i.naturalHeight,w=Math.round(W*(100-r[0]-r[2])/100),h=Math.round(H*(100-r[1]-r[3])/100);if(!w||!h)return;c.width=w;c.height=h;c.getContext("2d").drawImage(i,Math.round(W*r[0]/100),Math.round(H*r[1]/100),w,h,0,0,w,h);if(isPhone&&document.body.contains(c))fit()};
+ i.src=m.u;return c;
+}
 function media(m,offen,o){
  var d=el("div","media "+m.k),i;
  if(m.k==="form"){d.innerHTML='<svg viewBox="-20 -20 1040 1040"><path d="'+(/^[MLz0-9 .-]+$/.test(m.u)?m.u:"")+'"/></svg>';return d}
  if(m.k==="emo"){emojiNamen(m.u).forEach(function(x){var e=el("img");e.alt=x[1];e.src=EMO+x[0]+".svg";e.onerror=function(){var s=el("span","",x[1]);if(e.parentNode)e.parentNode.replaceChild(s,e)};d.appendChild(e)});return d}
  if(m.k==="ton"){d.appendChild(html("platte",'<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="97" fill="#121212"/><g fill="none" stroke="#3a3a3a"><circle cx="100" cy="100" r="86"/><circle cx="100" cy="100" r="76"/><circle cx="100" cy="100" r="66"/><circle cx="100" cy="100" r="56"/><circle cx="100" cy="100" r="46"/></g><circle cx="100" cy="100" r="33" fill="#d2a857"/><path d="M82 86h36M88 114h24" stroke="#5e4212" stroke-width="2"/><circle cx="100" cy="100" r="3.5" fill="#121212"/></svg>'));if(offen&&m.art){d.textContent="";i=el("img");i.alt="";i.src=m.art;d.appendChild(i)}return d}
  if(m.k==="vid"&&tv&&o.f.vid==="play"&&vidOn){d.className="media vidslot";return d}
- i=el("img");i.alt="";i.src=m.k==="vid"?thumb(m.u):m.u;d.appendChild(i);
+ i=m.k==="img"&&m.r&&!offen?beschnitten(m):el("img");if(i.tagName==="IMG"){i.alt="";i.src=m.k==="vid"?thumb(m.u):m.u}d.appendChild(i);
  if(m.k==="vid"&&!tv&&!offen&&o.h&&o.f.vid==="play"){ // ohne Fernseher: das leitende Handy spielt ab, die anderen auf Antippen
   if(Spiel.on())clip(d,m.u);else{var b=btn("abspielen","Video abspielen",function(){clip(d,m.u)});d.appendChild(b)}
  }
- if(m.k==="img"){if(m.cut)d.className+=" cut";if(!offen&&m.z===2){i.className="nah";i.style.transformOrigin=m.f[0]+"% "+m.f[1]+"%"}else if(!offen&&m.z){i.className="zoom";i.style.transformOrigin=m.f[0]+"% "+m.f[1]+"%";i.style.animationDuration=(o.lim||25)*.8+"s";if(o.e!=null)i.style.animationDelay=-(o.lim-o.e)+"s"}}
+ if(m.k==="img"){if(!offen&&m.z===2){i.className="nah";i.style.transformOrigin=m.f[0]+"% "+m.f[1]+"%"}else if(!offen&&m.z){i.className="zoom";i.style.transformOrigin=m.f[0]+"% "+m.f[1]+"%";i.style.animationDuration=(o.lim||25)*.8+"s";if(o.e!=null)i.style.animationDelay=-(o.lim-o.e)+"s"}}
  return d;
 }
 function antwort(o,v){var q=o.q;if(v==null)return"keine Antwort";return q.t==="c"||q.t==="v"?q.a[v]:q.t==="g"?SPIELE[q.g].wert(v,q.d):q.t==="n"?zahl(v,q):q.t==="o"?v.map(function(i){return LET.charAt(i)}).join(" "):""}
@@ -458,13 +464,17 @@ $("go").onclick=function(){Spiel.start()};$("leave").onclick=closeTV;$("next").o
 var setView=null; // {get,set,done,ph}, solange die Seite offen ist
 function drawSet(){
  if(!setView||$("settings").hidden)return;var now=setView.get(),a=document.activeElement&&document.activeElement.getAttribute("data-s");
- var ph=setView.ph,GR=[["Ablauf",["rn","qn","wahl","aend","fin"]],["Inhalt",["typ","df","mus"]],["Zeit",["sec","wt","tempo","go","gone"]],["Stimmung",["hum","mod","plap","meme","selfie"]],["Medien",["snd","d3","vid","zoom"]]],rs=setView.r||0;
+ var ph=setView.ph,GR=[["Ablauf",["rn","qn","wahl","aend","fin"]],["Inhalt",["typ","df","mus"]],["Bilder",["bart"]],["Zeit",["sec","wt","tempo","go","gone"]],["Humor",["hum","mod","plap","meme","selfie"]],["Medien",["snd","d3","vid","zoom"]]],rs=setView.r||0;
  var reiter=box("reiter",GR.map(function(g,i){var b=btn(i===rs?"on":"",g[0],function(){setView.r=i;drawSet()});b.setAttribute("aria-pressed",i===rs);b.setAttribute("data-s","r"+i);return b}));
- fill($("setl"),[reiter].concat(SETS.filter(function(s){return GR[rs][1].indexOf(s[0])>=0}).map(function(s){
-  var r=el("div","srow"),m=el("div","mix");r.setAttribute("role","group");r.setAttribute("aria-label",s[1]);r.appendChild(box("",[el("b","",s[1]),s[4]?el("small","","Tippt an, was ihr spielen wollt. Mehrere gehen auch."):null]));
+ // Reiter Bilder: unter den Arten steht die Feinauswahl für genau eine davon
+ var bi=GR[rs][0]==="Bilder",BT=[["bk","Gemälde","k"],["bg","Szenen","g"],["bo","Orte","o"],["bt","Tiere","t"],["bp","Personen","p"],["be","Emojis","e"],["bl","Länder","fu"]],bw=setView.b||"bk",wahl=null;
+ if(bi){wahl=el("div","srow");wahl.appendChild(box("",[el("b","","Feinauswahl für")]));wahl.appendChild(box("mix art",BT.map(function(x){var b=btn(x[0]===bw?"on":"",x[1],function(){setView.b=x[0];drawSet()});b.setAttribute("aria-pressed",x[0]===bw);b.setAttribute("data-s","b"+x[0]);return b})))}
+ var aus=bi&&now.typ.indexOf("b")<0?el("p","leise","Bilderrätsel sind gerade ausgeschaltet. Einschalten: Inhalt, „Was gespielt wird“."):null;
+ fill($("setl"),[reiter,aus].concat(SETS.filter(function(s){return GR[rs][1].indexOf(s[0])>=0||bi&&s[0]===bw}).map(function(s){
+  var r=el("div","srow"),m=el("div","mix");r.setAttribute("role","group");r.setAttribute("aria-label",s[1]);r.appendChild(box("",[el("b","",s[1]),s[4]&&(s[0]==="typ"||s[0]==="bart")?el("small","","Tippt an, was ihr spielen wollt. Mehrere gehen auch."):null]));var kl=r.querySelector("small");if(kl)kl.setAttribute("data-w",2);
   if(s[4]){var al=now[s[0]].length===s[3].length,ab=btn(al?"on":"","Alle",function(){setView.set(s[0],"*");drawSet()});ab.setAttribute("aria-pressed",al);ab.setAttribute("data-s",s[0]+":*");m.appendChild(ab)}
   s[3].forEach(function(v){var on=s[4]?!al&&now[s[0]].indexOf(v[0])>=0:now[s[0]]===v[0],b=btn(on?"on":"",v[1],function(){setView.set(s[0],v[0]);drawSet()});b.setAttribute("aria-pressed",on);b.setAttribute("data-s",s[0]+":"+v[0]);m.appendChild(b)});
-  r.appendChild(m);return r})));fit();
+  r.appendChild(m);return r})));if(bi)$("setl").insertBefore(wahl,$("setl").lastChild);fit();
  if(a){var f=$("setl").querySelector('[data-s="'+a+'"]');if(f)f.focus()}
 }
 function openSet(v){setView=v;show("sab",!!O&&O.pl.some(function(p){return p[6]}));screen("settings");drawSet();fit();if(!v.ph)$("sok").focus();scrollTo(0,0)}

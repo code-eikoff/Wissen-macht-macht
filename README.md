@@ -16,6 +16,11 @@ Ohne Fernseher geht es auch: „Ohne Fernseher spielen“ macht das erste Handy 
 
 Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es zu langsam, schaltet das Spiel von selbst auf das einfache Bild um. Von Hand geht das unter Einstellungen, „Bild am Fernseher“.
 
+## Bilderrätsel
+
+- **Feinauswahl:** Einstellungen, „Bilder“. Oben die Rätselarten, darunter je Art die Themen, etwa Impressionismus, Bibel, Vögel oder Afrika
+- **Zuschnitt:** `schnitt.js` legt fest, welche Ränder während der Frage wegfallen, damit Titel, Bildunterschrift oder Signatur nichts verraten. Grundlage sind die Beschriftungen aus den offenen Daten der National Gallery of Art. Zur Auflösung erscheint das ganze Bild
+
 ## Keine Wiederholungen
 
 `gedaechtnis.js` merkt sich über alle Abende, welche Fragen, Bilder, Songs und Videos schon dran waren. Neues kommt zuerst, danach das, was am längsten her ist. Auch das Motiv zählt: sechs Gemälde mit Drachentöter gelten als eines, bei Songs der Interpret, bei Videos Kanal und Stichworte. Der Fernseher schickt die Liste verschlüsselt an die Handys und bekommt sie beim nächsten Mal zurück, falls sein Browser sie gelöscht hat.
