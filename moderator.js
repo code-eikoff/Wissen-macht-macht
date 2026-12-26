@@ -43,15 +43,43 @@ function wecken(){ // Browser erlauben Ton erst nach einem Antippen
  if(!SY||!window.SpeechSynthesisUtterance)return;try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;u.lang="de-DE";SY.speak(u);sammeln()}catch(e){}
 }
 // ---------- Texte. Rückgabe: [Sprechblase, gesprochener Text] ----------
-var beutel={},vorrat={}; // vorrat: solange noch nicht alles aufgenommen ist, nur Sprüche nehmen, die er auch sprechen kann
-// Jeder Spruch kommt erst wieder dran, wenn alle anderen seiner Sorte dran waren
-function mitTon(l){var m=l.filter(function(x){return TON[tonname(x.s)]});return m.length?m:l}
-function eins(k,n){
- var l=vorrat[k]||(vorrat[k]=mitTon(SPRUECHE[k]));if(!beutel[k]||!beutel[k].length){var z=beutel[k]&&beutel[k].z;beutel[k]=shuffle(l.map(function(x,i){return i}));if(l.length>1&&beutel[k][0]===z)beutel[k].push(beutel[k].shift())}
- var i=beutel[k].shift();beutel[k].z=i;return[l[i].b.replace("{n}",function(){return n||""}),satz(l[i].s)];
+var alt=null,vorrat={},opfer={}; // vorrat: solange noch nicht alles aufgenommen ist, nur Sprüche nehmen, die er auch sprechen kann
+// Jeder Spruch kommt erst wieder dran, wenn fast alle anderen seiner Sorte dran waren, auch über mehrere Abende (alt merkt sich die Reihenfolge)
+function mitTon(l){var m=l.filter(function(x){return TON[tonname(x.s)]});return m.length>5?m:l}
+function fuell(s,n,x){x=x||{};return s.replace(/\{n\}/g,function(){return n||""}).replace(/\{a\}/g,function(){return kurz(x.a||"Tja")}).replace(/\{y\}/g,function(){return x.y||""})}
+function kurz(s){s=String(s);return s.length>28?s.slice(0,26).replace(/\s+\S*$/,"")+" …":s}
+function eins(k,n,x){
+ if(!alt)alt=store("wmm_spruch")||[];
+ var l=vorrat[k]||(vorrat[k]=mitTon(SPRUECHE[k])),r=shuffle(l).map(function(z){return[alt.lastIndexOf(tonname(z.s)),z]}).sort(function(a,b){return a[0]-b[0]}); // -1 = noch nie
+ var neu=r.filter(function(z){return z[0]<0}),z=(neu.length?pick(neu):r[rnd(Math.ceil(r.length/3))])[1];
+ alt.push(tonname(z.s));if(alt.length>900)alt=alt.slice(-700);store("wmm_spruch",alt);return[fuell(z.b,n,x),satz(z.s)];
+}
+// ---------- Persönlich: wen nimmt er sich vor, und was ist dort schiefgegangen? ----------
+function anrede(p){ // Name, wenn er aufgenommen ist, sonst der Name der Figur
+ var n=p[1],e=n.split(/[\s-]/)[0];return TON[tonname(n)]?n:TON[tonname(e)]?e:FIGUREN[p[2]].n;
+}
+function du(k,p,x){var e=eins(k,p[1],x);opfer[p[0]]=(opfer[p[0]]||0)+1;return[e[0],anrede(p)+"\n"+e[1]]}
+function persoenlich(o,z,n){ // z.lauf: Serie je Spieler, z.zeit: Sekunden bis zur Antwort
+ var r=o.res,q=o.q,W=[],da=o.pl.filter(function(p){return p[4]&&r[p[0]]}),ok=da.filter(function(p){return r[p[0]].ok}),falsch=da.filter(function(p){return!r[p[0]].ok}),
+  rang=da.slice().sort(function(a,b){return o.fi?b[7]-a[7]:b[3]-a[3]}),erst=rang[0],letzt=rang[n-1],st=function(p){return o.fi?p[7]:p[3]};
+ function w(k,p,g,x){if(SPRUECHE[k])W.push([k,p,g/(1+1.4*(opfer[p[0]]||0)),x])} // wer schon viel abbekommen hat, wird eher verschont
+ falsch.forEach(function(p){
+  var v=r[p[0]],lauf=z.lauf[p[0]]||0,x={};if(v.a==null){if(q.t!=="x")w("du:lahm",p,3);return}
+  if(q.t==="c"){
+   x={a:q.a[v.a],y:q.a[o.y]};w("du:falsch",p,2.2,x);w("d:"+q.k,p,2.6,x);if(z.zeit[p[0]]<3.2)w("du:blitz",p,4,x);if(falsch.length===1&&n>2)w("du:nur",p,6,x);
+  }else if(q.t==="n"){x={a:zahl(v.a,q),y:zahl(o.v,q)};w(v.a>o.v?"du:hoch":"du:tief",p,2+4*(1-Math.min(1,v.p/800)),x)}
+  else if(q.t==="x"){w("du:rein",p,4);return}
+  else if(q.t==="o")w("du:ord",p,3);
+  if(lauf<=-3)w("du:serie",p,3.5,x);if(n>2&&p===letzt&&st(letzt)<st(rang[n-2])&&(o.r>1||o.fi))w("du:letzt",p,2,x);if(p===erst&&n>1&&st(erst)>st(rang[1])&&(o.r>1||o.fi))w("du:erst",p,2.6,x);
+ });
+ if(q.t!=="n")ok.forEach(function(p){
+  var lauf=z.lauf[p[0]]||0;if(ok.length===1&&n>2)w("du:allein",p,5);if(lauf>=3)w("du:lauf",p,2.5);if(n>2&&p===letzt&&o.r>2)w("du:glueck",p,2.5);if(r[p[0]].f&&n>1)w("du:schnell",p,.9);
+ });
+ if(!W.length)return null;var s=0;W.forEach(function(x){s+=x[2]});s*=Math.random();for(var i=0;i<W.length-1&&(s-=W[i][2])>0;i++);
+ return du(W[i][0],W[i][1],W[i][3]);
 }
 function und(l){l=l.map(function(p){return p[1]});return l.length>3?l.length+" Leute":l.join(", ").replace(/, ([^,]*)$/," und $1")}
-function text(o,neu){
+function text(o,neu,z){
  var f=o.f,l=o.pl.filter(function(p){return p[4]}),n=l.length,q=o.q,wer=function(id){return o.pl.filter(function(p){return p[0]===id})[0]};
  if(o.p==="door"){var t=wer(o.t);return o.r===1?eins("start"):o.r===f.rn&&f.rn>1?eins("letzte"):t?eins("wahl1",t[1]):eins("wahl")}
  if(o.p==="intro")return eins(SPRUECHE[o.top]?o.top:SPRUECHE[typ(o.top)]?typ(o.top):"wahl");
@@ -65,6 +93,8 @@ function text(o,neu){
  }
  if(o.p==="reveal"){
   var r=o.res,ok=o.pl.filter(function(p){return r[p[0]]&&r[p[0]].ok}),e;
+  if(n>1&&z&&!neu&&Math.random()<(ok.length&&ok.length<n?.85:.5)){var pe=persoenlich(o,z,n);if(pe)return pe} // meistens trifft es jemanden persönlich
+  if(n===1&&!ok.length&&z&&Math.random()<.8){pe=persoenlich(o,z,1);if(pe)return pe}
   if(q.t==="n"){var nah=o.pl.filter(function(p){return r[p[0]]&&r[p[0]].b});e=nah.length&&n>1?eins("nah",und(nah)):nah.length?eins("solo"):eins("weit")}
   else if(q.t==="x"){
    var best=o.pl.slice().sort(function(a,b){return(r[b[0]].tr||0)-(r[a[0]].tr||0)})[0],k=best&&r[best[0]].tr||0;

@@ -16,15 +16,22 @@ function ohneEinheit(v,q){var s=zahl(v,q);return q.u?s.slice(0,-String(q.u).leng
 var TYPEN={w:["Wissen","Vier Antworten, eine stimmt"],b:["Bilderrätsel","Schaut genau hin"],m:["Musik","Hört hin und erkennt den Song"],k:["Klickschätzer","Wie viele Aufrufe hat das Video?","YouTube"],x:["Wortschwindel","Erfindet Erklärungen und führt die anderen aufs Glatteis","Fremdwörter"],s:["Schätzen","Wer am nächsten dran ist, bekommt extra","Zahlen"],r:["Reihenfolge","Vier Dinge, richtig sortiert","Sortieren"]};
 // Themen: Schlüssel, Name, kurzer Hinweis
 var THEMEN=[["w:n","Natur & Tiere"],["w:g","Geschichte"],["w:e","Erdkunde"],["w:f","Film & Serie"],["w:k","Essen & Trinken"],["w:s","Sport"],["w:w","Wissenschaft & Technik"],["w:l","Sprache & Bücher"],["w:m","Musikwissen"],["w:b","Körper & Medizin"],["w:u","Unnützes Wissen"],["w:z","Bar & Genuss"],["w:o","Politik & Geld"],["w:t","Kunst & Kultur"],["w:r","Redensarten"],["w:p","Games & Internet"],["w:a","Fremdwörter"],["w:h","Länder & Hauptstädte"],
-["b:k","Wer hat's gemalt?"],["b:o","Orte auf Bildern"],["b:t","Tiere in alten Zeichnungen"],["b:d","Dinge vom Dachboden"],["b:g","Was passiert hier?"],["b:f","Flaggen"],["b:u","Länderumrisse"],
+["b:k","Wer hat's gemalt?"],["b:o","Orte auf Bildern"],["b:t","Tiere in alten Zeichnungen"],["b:d","Dinge vom Dachboden"],["b:g","Was passiert hier?"],["b:p","Wer ist das?"],["b:z","Ganz nah dran"],["b:e","Emoji-Rätsel"],["b:f","Flaggen"],["b:u","Länderumrisse"],
 ["m:a","Wer singt das?"],["m:t","Wie heißt der Song?"],["m:j","Aus welchem Jahr?"],["k","Klickschätzer"],["x","Wortschwindel"],["s","Schätzfragen"],["r","Reihenfolge"]];
 function thema(k){return THEMEN.filter(function(t){return t[0]===k})[0]||THEMEN[0]}
 function typ(k){return k.charAt(0)}
 var Quellen=(function(){
 var seen=store("wmm_seen")||[];
-function fresh(l,id){var f=l.filter(function(x){return seen.indexOf(id(x))<0});return f.length?f:l}
-function mark(i){seen.push(i);if(seen.length>2500)seen=seen.slice(-2000);store("wmm_seen",seen)}
+function fresh(l,id){ // Neues zuerst. Ist alles schon gezeigt worden, dann das, was am längsten her ist
+ var f=l.filter(function(x){return seen.indexOf(id(x))<0});if(f.length)return f;
+ return l.map(function(x){return[seen.lastIndexOf(id(x)),x]}).sort(function(a,b){return a[0]-b[0]}).slice(0,Math.ceil(l.length/4)).map(function(z){return z[1]});
+}
+function mark(i){seen.push(i);if(seen.length>5000)seen=seen.slice(-4200);store("wmm_seen",seen)}
 function take(l,id){if(!l.length)return null;var x=pick(fresh(l,id));mark(id(x));return x}
+// Der Abend: gespielte Themen (t), angebotene Karten (g) und Lösungen (a). Nach sechs Stunden Pause beginnt ein neuer
+var H=store("wmm_heute");
+function heute(){if(!H||!H.t||Date.now()-H.at>216e5)H={t:[],g:[],a:[]};H.at=Date.now();return H}
+function merke(k,l,n){var h=heute();h[k]=h[k].concat(l).slice(-n);store("wmm_heute",h)}
 // Für eine gute Mischung: aus jeder Gruppe (Epoche, Maler, Erdteil, Jahrzehnt) kommt zuerst dran, was am längsten nicht dran war
 var mix=store("wmm_mix");if(!mix||!mix.l)mix={n:0,l:{}};
 function reihum(l,name,key){
@@ -64,14 +71,27 @@ function haupt(S){
 }
 function art(x){return({ch:"die Schweiz",tr:"die Türkei",ua:"die Ukraine",sk:"die Slowakei",mn:"die Mongolei",us:"die USA",nl:"die Niederlande",ae:"die Vereinigten Arabischen Emirate",cf:"die Zentralafrikanische Republik",cd:"die DR Kongo",cg:"die Republik Kongo",ci:"die Elfenbeinküste",lb:"den Libanon",sd:"den Sudan",ss:"den Südsudan",td:"den Tschad",ne:"den Niger",iq:"den Irak",ir:"den Iran",xk:"den Kosovo",va:"den Vatikan",do:"die Dominikanische Republik"})[x.k]||x.n}
 // ---------- Bilder ----------
-var ARTQ={o:"Welcher Ort ist hier zu sehen?",d:"Was ist das?",g:"Was ist hier zu sehen?"};
+var ARTQ={o:"Welcher Ort ist hier zu sehen?",d:"Was ist das?",g:"Was ist hier zu sehen?",p:"Wer ist das?",z:"Was ist das, ganz nah dran?"};
 function bild(c,S){
  if(c==="f"){var f=take(reihum(hard(LAENDER,S.df),"f",erdteil),function(y){return"f"+y.k});return quiz("Zu welchem Land gehört diese Flagge?",f.n,near(f,LAENDER,3).map(function(y){return y.n}),{m:{k:"flag",u:"https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/flags/4x3/"+f.k+".svg"}})}
  if(c==="u"){var U=LAENDER.filter(function(y){return y.u}),u=take(reihum(hard(U,S.df),"u",erdteil),function(y){return"u"+y.k});return umriss(u).then(function(d){return quiz("Welches Land hat diesen Umriss?",u.n,near(u,U,3).map(function(y){return y.n}),{m:{k:"form",u:d}})})}
- var l=BILDER.filter(function(b){return b.c.charAt(0)===c}),x=take(c==="k"?reihum(reihum(l,"kg",function(b){return b.c}),"k",function(b){return b.a}):l,function(b){return b.u}),w=x.w,q=ARTQ[c];
- if(c==="k"){q="Wer hat das gemalt oder gezeichnet?";var n={};w=shuffle(BILDER.filter(function(b){return b.c===x.c&&b.a!==x.a&&!n[b.a]&&(n[b.a]=1)})).map(function(b){return b.a})}
+ if(c==="e"){
+  var e=take(reihum(EMOJI,"e",function(y){return y.s}),function(y){return"e"+y.e});
+  return quiz(EMOJIQ[e.s],e.a,shuffle(EMOJI.filter(function(y){return y.s===e.s&&y!==e})).map(function(y){return y.a}),{m:{k:"emo",u:e.e}});
+ }
+ var nah=c==="z",B=bilder().filter(function(b){return nah?b.c==="d":b.c.charAt(0)===c}); // „Ganz nah dran“ nimmt die Dinge vom Dachboden
+ var l=reihum(c==="k"||c==="g"||c==="o"||c==="p"?reihum(B,"g"+c,function(b){return b.c+(b.g||"")}):B,"b"+c,function(b){return b.a}),x=take(l,function(b){return b.u.slice(0,13)}),w=x.w,q=ARTQ[c];
+ if(c==="k")q="Wer hat das gemalt oder gezeichnet?";
  if(c==="t")q=x.k==="v"?"Welcher Vogel ist das?":"Welches Tier ist das?";
- return quiz(q,x.a,shuffle(w),{m:{k:"img",z:S.zoom&&/[td]/.test(c)?1:0,u:"https://api.nga.gov/iiif/"+x.u+"/full/!1200,1200/0/default.jpg",c:x.i,cut:c==="t"?1:0,f:[25+rnd(50),25+rnd(45)]}});
+ if(w.length<3){var n={},W=B.filter(function(b){return b.c===x.c&&(b.g||"")===(x.g||"")}),N=function(L){return shuffle(L).map(function(b){return b.a}).filter(function(a){var p=a.toLowerCase(),r=x.a.toLowerCase();return p.indexOf(r)<0&&r.indexOf(p)<0&&!n[a]&&(n[a]=1)})};w=w.concat(N(W));if(w.length<3)w=w.concat(N(B))}
+ return quiz(q,x.a,shuffle(w),{m:{k:"img",z:nah?2:S.zoom&&/[td]/.test(c)?1:0,u:"https://api.nga.gov/iiif/"+x.u+"/full/!1200,1200/0/default.jpg",c:x.i,cut:c==="t"?1:0,f:nah?[38+rnd(24),38+rnd(24)]:[25+rnd(50),25+rnd(45)]}});
+}
+// Handverlesene Bilder (bilder.js) und der große Katalog (bilder2.js bis bilder5.js) in einer Liste
+var ALLE=null;
+function bilder(){
+ if(ALLE)return ALLE;ALLE=BILDER.slice();
+ MEHR.forEach(function(z){var p=z.split("|"),c=p[0].charAt(0),g=p[0].slice(1);p[3].split("~").forEach(function(b){ALLE.push({c:c==="k"?p[0]:c,g:c==="k"?"":g,a:p[1],w:p[2]?p[2].split(";"):[],k:c==="t"&&/^[wrexsmbgoh]$/.test(g)?"v":"",u:b.slice(0,36),i:b.slice(37)||(c==="d"?"Index of American Design, um 1935 bis 1942":"")})})});
+ return ALLE;
 }
 // Umrisse: Landkarte von Natural Earth (gemeinfrei) aus dem Paket world-atlas, wird erst bei Bedarf geladen und hier in SVG-Pfade verwandelt
 var atlas=null,AURL=window.WMM_ATLAS||"https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-50m.json";
@@ -162,10 +182,15 @@ function reihe(S){
  var x=take(REIHE,function(y){return y.a.join()});return ordnen(x.q,x.a);
 }
 function wort(){var x=take(dict().filter(function(y){return y.d>1&&y.a.length<130&&y.a.length>12}),function(y){return"x"+y.w});return{t:"x",q:"Was bedeutet „"+x.w+"“?",w:x.w,s:up(x.a)}}
-function make(k,S){
+function roh(k,S){
  var c=k.charAt(2);return new Promise(function(ok){
   ok(k.charAt(0)==="w"?c==="a"?fremd(S):c==="h"?haupt(S):wissen(c,S):k.charAt(0)==="b"?bild(c,S):k.charAt(0)==="m"?musik(c,S):k==="k"?klicks():k==="s"?schaetz():k==="r"?reihe(S):wort());
- }).then(function(q){q.k=k;return q});
+ });
 }
-return{make:make,reihum:reihum,recent:function(k){var l=store("wmm_top")||[];if(k){l.push(k);l=l.slice(-12);store("wmm_top",l)}return l},warm:function(){videos().catch(function(){})}};
+function make(k,S,n){ // Kam dieselbe Lösung heute schon vor (etwa Paris als Hauptstadt und als Bild), wird eine andere Frage gezogen
+ return roh(k,S).then(function(q){
+  if(q.t==="c"){var a=plain(q.a[q.y]);if(a.length>2&&heute().a.indexOf(a)>=0&&(n||0)<6)return make(k,S,(n||0)+1);merke("a",[a],400)}
+  q.k=k;return q});
+}
+return{make:make,reihum:reihum,heute:heute,gespielt:function(k){merke("t",[k],200)},angeboten:function(l){merke("g",l,12)},warm:function(){videos().catch(function(){})}};
 })();

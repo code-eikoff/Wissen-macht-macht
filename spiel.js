@@ -52,24 +52,24 @@ function sprecher(){return S.mod==="aus"||S.mod==="text"?S.mod:S.mod==="auto"&&M
 function ansage(){
  if(S.mod==="aus"||G.p==="load")return;if(G.p==="lobby"){G.sa=null;return}
  var neu="",l=P.slice().sort(function(a,b){return b.pts-a.pts});if(G.p==="reveal"&&!G.f&&l.length>1&&l[0].pts>l[1].pts){if(G.vorn&&G.vorn!==l[0].id)neu=l[0].name;G.vorn=l[0].id}
- var t=Moderator.text(state(),neu);G.sa=t?[Date.now(),t[0],t[1]]:null;
+ var z={lauf:{},zeit:{}};P.forEach(function(p){z.lauf[p.id]=p.lauf||0;z.zeit[p.id]=p.t?(p.t-limit0[0])/1000:99});var t=Moderator.text(state(),neu,z);G.sa=t?[Date.now(),t[0],t[1]]:null;
 }
 // ---------- Ablauf ----------
 function start(){
  if(!all().length||!all().every(function(p){return p.rdy===tok()}))return;
  G.f=0;G.r=0;G.old=[];G.c=0;G.vorn="";G.mom={};G.blitzR=-9;P.forEach(function(p){p.lauf=0;p.pts=0;p.st=0;p.turn=0;p.z={ok:0,fast:0,trick:0}});nextRound();
 }
-function doors(){ // drei Karten mit verschiedenen Spielarten, möglichst nichts doppelt
- var T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0});
- // Themen der letzten Runden, auch aus dem Spiel davor, kommen erst wieder, wenn die anderen dran waren
- var last=G.old.length?typ(G.old[G.old.length-1]):"",A=T,res=[];
- [Quellen.recent(),G.old].forEach(function(l){var f=A.filter(function(t){return l.indexOf(t[0])<0||t[0].length===1});if(f.length>5||(l===G.old&&f.length>2))A=f});
- if(T.length<5){var g=G.old[G.old.length-1],z=T.filter(function(t){return t[0]!==g});if(z.length>1)A=z} // bei wenigen Themen wenigstens nicht zweimal hintereinander dasselbe
+function doors(){ // drei Karten mit verschiedenen Spielarten. Was in dieser Partie oder heute Abend schon dran war, kommt nicht noch einmal
+ var T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0}),H=Quellen.heute(),last=G.old.length?typ(G.old[G.old.length-1]):"",res=[];
+ // Wissen, Bilder und Musik: jedes Thema nur einmal am Abend. Die anderen Spielarten haben immer neuen Inhalt, sie kommen einmal pro Partie
+ var A=T.filter(function(t){return G.old.indexOf(t[0])<0&&(!/[wbm]/.test(typ(t[0]))||H.t.indexOf(t[0])<0)});
+ if(A.length<3){var rest=T.filter(function(t){return A.indexOf(t)<0}).sort(function(a,b){return H.t.lastIndexOf(a[0])-H.t.lastIndexOf(b[0])});A=A.concat(rest.slice(0,Math.max(3-A.length,Math.ceil(rest.length/3))));if(T.length>3)A=A.filter(function(t){return t[0]!==G.old[G.old.length-1]})}
+ var frisch=A.filter(function(t){return H.g.slice(-6).indexOf(t[0])<0});if(frisch.length>5)A=frisch; // gerade erst angebotene, nicht gewählte Karten pausieren
  var types=shuffle("wbmkxsr".split("").filter(function(y){return A.some(function(t){return typ(t[0])===y})}));
- types.sort(function(a,b){function c(y){return(y===last?9:0)+G.old.filter(function(k){return typ(k)===y}).length*(y==="w"?.4:y==="b"?.7:1)}return c(a)-c(b)+(Math.random()-.5)*.8});
+ types.sort(function(a,b){function c(y){var n=function(l){return l.filter(function(k){return typ(k)===y}).length};return(y===last?9:0)+(n(G.old)+n(H.t))*(y==="w"?.2:y==="b"?.25:.6)}return c(a)-c(b)+(Math.random()-.5)*1.4});
  types.slice(0,3).forEach(function(y){res.push(pick(A.filter(function(t){return typ(t[0])===y}))[0])});
  shuffle(A).forEach(function(t){if(res.length<3&&res.indexOf(t[0])<0)res.push(t[0])});
- return shuffle(res);
+ Quellen.angeboten(res);return shuffle(res);
 }
 function nextRound(){
  if(!all().length)return lobby();
@@ -85,16 +85,17 @@ function doorsDone(){
 }
 function count(){return G.f?1:typ(G.top)==="x"||typ(G.top)==="k"?1:S.qn}
 function topic(k){
- G.top=k;G.old.push(k);Quellen.recent(k);load();begin("intro");
+ G.top=k;G.old.push(k);Quellen.gespielt(k);load();begin("intro");
 }
 function ersatz(k){return Quellen.make("w:"+pick("ngefkswlmbupzotr".split("")),S).then(function(q){q.nt=typ(k)==="m"?"Keine Hörprobe zu bekommen, dafür eine Wissensfrage.":"Das hat gerade nicht geladen, dafür eine Wissensfrage.";return q})}
 function finThemen(){ // Auch das Finale hält sich an die gewählten Spielarten
  var h=function(y){return S.typ.indexOf(y)>=0},l=[];
- if(h("w")){l="ngefkswlmbuphzotr".split("").map(function(c){return"w:"+c});if(h("b"))l.push("b:f");return l}
+ if(h("w")){l="ngefkswlmbuphzotr".split("").map(function(c){return"w:"+c});if(h("b"))l.push("b:f","b:e","b:p");return l}
  if(h("b"))THEMEN.forEach(function(t){if(typ(t[0])==="b")l.push(t[0])});if(h("m"))l.push("m:a","m:t");if(h("x"))l.push("w:a"); // w:a fragt Fremdwörter mit vier Antworten ab
  return l.length?l:S.typ.split("");
 }
-function load(){var my=++gen,k=G.f?Quellen.reihum(finThemen(),"fin",String)[0]:G.top;next=Quellen.make(k,S).then(function(q){return q},function(){return ersatz(k)});next.my=my}
+function finNeu(){var l=finThemen(),f=l.filter(function(k){return G.old.indexOf(k)<0});return f.length>5?f:l} // im Finale lieber Themen, die noch nicht dran waren
+function load(){var my=++gen,k=G.f?Quellen.reihum(finNeu(),"fin",String)[0]:G.top;next=Quellen.make(k,S).then(function(q){return q},function(){return ersatz(k)});next.my=my}
 function ask(){ // Frage laden, Bild oder Ton bereitstellen, dann läuft die Uhr
  if(stop)stop();if(!next)load();G.n++;G.res={};G.Q=null;P.forEach(function(p){p.v=null;p.t=0});begin("load");
  var pr=next,k=tok(),tries=0;next=null;
@@ -178,7 +179,7 @@ function lobby(nt){gen++;next=null;if(stop)stop();var h=all();P=h;var s=G.s;blan
 // Spielleiter: weiter, ohne auf alle zu warten
 function force(){var g=G.p;if(g==="lobby")start();else if(g==="door")doorsDone();else if(g==="intro")ask();else if(g==="ask"||g==="pick")reveal();else if(g==="write")toPick();else if(g!=="load")forward()}
 // ---------- Stand verschicken ----------
-function pubQ(q){var o={t:q.t,q:q.q,k:q.k};if(q.a)o.a=q.a;if(q.t==="n"){o.lo=q.lo;o.hi=q.hi;o.u=q.u;if(q.log)o.log=1;if(q.dez)o.dez=1}if(q.t==="x")o.w=q.w;if(q.m){o.m={k:q.m.k};if(q.m.k!=="ton"){o.m.u=q.m.u;if(q.m.cut)o.m.cut=1;if(q.m.z){o.m.z=1;o.m.f=q.m.f}if(q.m.k==="vid")o.m.c=q.m.c}}return o}
+function pubQ(q){var o={t:q.t,q:q.q,k:q.k};if(q.a)o.a=q.a;if(q.t==="n"){o.lo=q.lo;o.hi=q.hi;o.u=q.u;if(q.log)o.log=1;if(q.dez)o.dez=1}if(q.t==="x")o.w=q.w;if(q.m){o.m={k:q.m.k};if(q.m.k!=="ton"){o.m.u=q.m.u;if(q.m.cut)o.m.cut=1;if(q.m.z){o.m.z=q.m.z;o.m.f=q.m.f}if(q.m.k==="vid")o.m.c=q.m.c}}return o}
 function state(){
  var g=G.p,o={p:g,k:tok(),r:G.r,n:G.n,cn:G.top||G.f?count():1,f:S,c:chef(),nt:G.nt,h:own?1:0,pl:P.map(function(p){return[p.id,p.name,p.fig,p.pts,here(p)?1:0,done(p)?1:0,abend().s[p.id]||0,p.st||0]})};
  if(limit())o.e=Math.max(0,Math.round((endsAt-Date.now())/100)/10),o.lim=limit();
