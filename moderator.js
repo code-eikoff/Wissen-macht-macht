@@ -48,7 +48,9 @@ var alt=null,vorrat={},opfer={}; // vorrat: solange noch nicht alles aufgenommen
 function mitTon(l){var m=l.filter(function(x){return TON[tonname(x.s)]});return m.length>5?m:l}
 function fuell(s,n,x){x=x||{};return s.replace(/\{n\}/g,function(){return n||""}).replace(/\{a\}/g,function(){return kurz(x.a||"Tja")}).replace(/\{y\}/g,function(){return x.y||""})}
 function kurz(s){s=String(s);return s.length>28?s.slice(0,26).replace(/\s+\S*$/,"")+" …":s}
+var schwarz=false; // Modus Rabenschwarz: meistens die dunkle Fassung eines Spruchs
 function eins(k,n,x){
+ if(schwarz&&SPRUECHE[k+"#"]&&Math.random()<(SPRUECHE[k+"#"].length>3?.8:.6))k+="#";
  if(!alt)alt=store("wmm_spruch")||[];
  var l=vorrat[k]||(vorrat[k]=mitTon(SPRUECHE[k])),r=shuffle(l).map(function(z){return[alt.lastIndexOf(tonname(z.s)),z]}).sort(function(a,b){return a[0]-b[0]}); // -1 = noch nie
  var neu=r.filter(function(z){return z[0]<0}),z=(neu.length?pick(neu):r[rnd(Math.ceil(r.length/3))])[1];
@@ -80,12 +82,14 @@ function persoenlich(o,z,n){ // z.lauf: Serie je Spieler, z.zeit: Sekunden bis z
 }
 function und(l){l=l.map(function(p){return p[1]});return l.length>3?l.length+" Leute":l.join(", ").replace(/, ([^,]*)$/," und $1")}
 function text(o,neu,z){
+ schwarz=o.f.hum==="schwarz";
  var f=o.f,l=o.pl.filter(function(p){return p[4]}),n=l.length,q=o.q,wer=function(id){return o.pl.filter(function(p){return p[0]===id})[0]};
  if(o.p==="door"){var t=wer(o.t);return o.r===1?eins("start"):o.r===f.rn&&f.rn>1?eins("letzte"):t?eins("wahl1",t[1]):eins("wahl")}
- if(o.p==="intro")return eins(SPRUECHE[o.top]?o.top:SPRUECHE[typ(o.top)]?typ(o.top):"wahl");
+ if(o.p==="intro")return eins(SPRUECHE[o.top]?(typ(o.top)==="g"&&Math.random()<.35?"g":o.top):SPRUECHE[typ(o.top)]?typ(o.top):"wahl");
+ if(o.p==="ask"&&q.t==="g")return["",q.h];if(o.p==="ask"&&q.t==="v"&&!q.id)return["","Was nimmt die Mehrheit hier?"];
  if(o.p==="ask")return q.m&&/ton|vid/.test(q.m.k)?null:["",q.q];
- if(o.p==="write")return eins("schreib");
- if(o.p==="pick")return eins("wort");
+ if(o.p==="write")return eins(q.t==="y"?"schreibm":"schreib");
+ if(o.p==="pick")return eins(q.t==="y"?"wortm":"wort");
  if(o.p==="fin")return eins("finale");
  if(o.p==="end"){
   var top=o.pl.slice().sort(function(a,b){return(f.fin?b[7]-a[7]:0)||b[3]-a[3]}),w=top.filter(function(p){return(!f.fin||p[7]===top[0][7])&&p[3]===top[0][3]});
@@ -93,9 +97,17 @@ function text(o,neu,z){
  }
  if(o.p==="reveal"){
   var r=o.res,ok=o.pl.filter(function(p){return r[p[0]]&&r[p[0]].ok}),e;
-  if(n>1&&z&&!neu&&Math.random()<(ok.length&&ok.length<n?.85:.5)){var pe=persoenlich(o,z,n);if(pe)return pe} // meistens trifft es jemanden persönlich
-  if(n===1&&!ok.length&&z&&Math.random()<.8){pe=persoenlich(o,z,1);if(pe)return pe}
-  if(q.t==="n"){var nah=o.pl.filter(function(p){return r[p[0]]&&r[p[0]].b});e=nah.length&&n>1?eins("nah",und(nah)):nah.length?eins("solo"):eins("weit")}
+  if(n>1&&z&&!neu&&!/[gvy]/.test(q.t)&&Math.random()<(ok.length&&ok.length<n?.85:.5)){var pe=persoenlich(o,z,n);if(pe)return pe} // meistens trifft es jemanden persönlich
+  if(n===1&&!ok.length&&z&&!/[gvy]/.test(q.t)&&Math.random()<.8){pe=persoenlich(o,z,1);if(pe)return pe}
+  if(q.t==="v"){
+   var ge=o.tv&&o.tv.length===1&&q.id?wer(q.id[o.tv[0]]):null;e=ge?du("du:gewaehlt",ge):eins(ok.length?"mehrheit":"uneinig");
+  }else if(q.t==="y"){
+   var be=ok[0],st=o.pl.filter(function(p){return r[p[0]]&&r[p[0]].a!=null&&!r[p[0]].p});e=!be?eins("memenull"):st.length&&Math.random()<.4?du("du:stumm",pick(st)):Math.random()<.6?du("du:meme",be):eins("meme",und(ok));
+  }else if(q.t==="g"&&n>1){
+   var gs=o.pl.filter(function(p){return r[p[0]]&&r[p[0]].b})[0],gv=o.pl.filter(function(p){return p[4]&&r[p[0]]&&!r[p[0]].ok}).sort(function(a,b){return r[a[0]].p-r[b[0]].p});
+   e=gv.length&&(!gs||Math.random()<.6)?du(r[gv[0][0]].a==null?"du:lahm":"du:spiel",gv[0]):gs?du("du:sieg",gs):null;
+  }
+  else if(q.t==="n"){var nah=o.pl.filter(function(p){return r[p[0]]&&r[p[0]].b});e=nah.length&&n>1?eins("nah",und(nah)):nah.length?eins("solo"):eins("weit")}
   else if(q.t==="x"){
    var best=o.pl.slice().sort(function(a,b){return(r[b[0]].tr||0)-(r[a[0]].tr||0)})[0],k=best&&r[best[0]].tr||0;
    e=k>1?eins("lug",best[1]):!ok.length&&n>1?eins("rein"):ok.length===n&&n>1?eins("keiner"):null;

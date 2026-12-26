@@ -13,13 +13,15 @@ function zahl(v,q){
  var s=q.u||v>=2100||v<1000?(v%1?String(v).replace(".",","):dots(v)):String(v);return s+(q.u?NB+String(q.u).replace(/ /g,NB):"");
 }
 function ohneEinheit(v,q){var s=zahl(v,q);return q.u?s.slice(0,-String(q.u).length-1):s}
-var TYPEN={w:["Wissen","Vier Antworten, eine stimmt"],b:["Bilderrätsel","Schaut genau hin"],m:["Musik","Hört hin und erkennt den Song"],k:["Klickschätzer","Wie viele Aufrufe hat das Video?","YouTube"],x:["Wortschwindel","Erfindet Erklärungen und führt die anderen aufs Glatteis","Fremdwörter"],s:["Schätzen","Wer am nächsten dran ist, bekommt extra","Zahlen"],r:["Reihenfolge","Vier Dinge, richtig sortiert","Sortieren"]};
+var TYPEN={w:["Wissen","Vier Antworten, eine stimmt"],b:["Bilderrätsel","Schaut genau hin"],m:["Musik","Hört hin und erkennt den Song"],k:["Klickschätzer","Wie viele Aufrufe hat das Video?","YouTube"],x:["Wortschwindel","Erfindet Erklärungen und führt die anderen aufs Glatteis","Fremdwörter"],s:["Schätzen","Wer am nächsten dran ist, bekommt extra","Zahlen"],r:["Reihenfolge","Vier Dinge, richtig sortiert","Sortieren"],g:["Minispiele","Alle spielen gleichzeitig am Handy"],p:["Partyrunde","Jetzt geht es um euch"]};
 // Themen: Schlüssel, Name, kurzer Hinweis
-var THEMEN=[["w:n","Natur & Tiere"],["w:g","Geschichte"],["w:e","Erdkunde"],["w:f","Film & Serie"],["w:k","Essen & Trinken"],["w:s","Sport"],["w:w","Wissenschaft & Technik"],["w:l","Sprache & Bücher"],["w:m","Musikwissen"],["w:b","Körper & Medizin"],["w:u","Unnützes Wissen"],["w:z","Bar & Genuss"],["w:o","Politik & Geld"],["w:t","Kunst & Kultur"],["w:r","Redensarten"],["w:p","Games & Internet"],["w:a","Fremdwörter"],["w:h","Länder & Hauptstädte"],
+var THEMEN=[["w:n","Natur & Tiere"],["w:g","Geschichte"],["w:e","Erdkunde"],["w:f","Film & Serie"],["w:k","Essen & Trinken"],["w:s","Sport"],["w:w","Wissenschaft & Technik"],["w:l","Sprache & Bücher"],["w:m","Musikwissen"],["w:b","Körper & Medizin"],["w:u","Unnützes Wissen"],["w:z","Bar & Genuss"],["w:o","Politik & Geld"],["w:t","Kunst & Kultur"],["w:r","Redensarten"],["w:p","Games & Internet"],["w:a","Fremdwörter"],["w:h","Länder & Hauptstädte"],["w:c","Auto & Verkehr"],["w:d","Deutschland"],["w:i","Marken & Werbung"],["w:j","Feste & Bräuche"],["w:v","Krimi & Verbrechen"],["w:x","Weltall"],["w:y","Mythen & Sagen"],["w:q","Rekorde"],
 ["b:k","Wer hat's gemalt?"],["b:o","Orte auf Bildern"],["b:t","Tiere in alten Zeichnungen"],["b:d","Dinge vom Dachboden"],["b:g","Was passiert hier?"],["b:p","Wer ist das?"],["b:z","Ganz nah dran"],["b:e","Emoji-Rätsel"],["b:f","Flaggen"],["b:u","Länderumrisse"],
-["m:a","Wer singt das?"],["m:t","Wie heißt der Song?"],["m:j","Aus welchem Jahr?"],["k","Klickschätzer"],["x","Wortschwindel"],["s","Schätzfragen"],["r","Reihenfolge"]];
+["m:a","Wer singt das?"],["m:t","Wie heißt der Song?"],["m:j","Aus welchem Jahr?"],["k","Klickschätzer"],["x","Wortschwindel"],["s","Schätzfragen"],["r","Reihenfolge"],
+["p:w","Wer von euch?"],["p:e","Entweder oder"],["p:m","Meme-Schmiede"],["w:Z","Morbides Wissen"],["p:l","Böser Lückentext"],["p:s","Wer von euch? Rabenschwarz"]].concat(Object.keys(SPIELE).map(function(k){return["g:"+k,SPIELE[k].n]}));
 function thema(k){return THEMEN.filter(function(t){return t[0]===k})[0]||THEMEN[0]}
 function typ(k){return k.charAt(0)}
+function dunkel(k){return k==="w:Z"||k==="p:l"||k==="p:s"} // nur im Modus Rabenschwarz
 var Quellen=(function(){
 var seen=store("wmm_seen")||[];
 function fresh(l,id){ // Neues zuerst. Ist alles schon gezeigt worden, dann das, was am längsten her ist
@@ -160,6 +162,17 @@ function musik(c,S,n){
   return quiz(c==="a"?"Wer singt das?":"Wie heißt dieser Song?",c==="a"?s.a.replace(/^\*/,""):s.t,w,{m:m});
  });
 }
+// ---------- Minispiele und Partyrunden ----------
+function aussagen(n){var l=[];for(var i=0;i<n;i++)l.push(take(AUSSAGEN.filter(function(a){return l.indexOf(a)<0}),function(a){return"a"+a.s}));return l}
+function salat(){return take(SALAT,function(w){return"sa"+w})}
+function minispiel(c){var s=SPIELE[c];return{t:"g",g:c,q:s.n,h:s.h,d:s.neu()}}
+function party(c,S){
+ if(c==="w"){var w=take(WERVON,function(x){return"wv"+x});return{t:"v",wer:1,q:"Wer von euch "+w+"?",a:[]}}
+ if(c==="s"){var bo=take(BOESE,function(x){return"bo"+x});return{t:"v",wer:1,q:"Wer von euch "+bo+"?",a:[]}}
+ if(c==="l")return{t:"y",q:take(LUECKE,function(x){return"lu"+x})};
+ if(c==="e"){var l=take(LIEBER,function(x){return"li"+x[0]+x[1]});return{t:"v",q:"Was nimmt die Mehrheit: "+l[0]+" oder "+l[1]+"?",a:l}}
+ var b=bild(pick(["g","t","p","g"]),S);return{t:"y",q:take(MEMEAUF,function(x){return"mm"+x}),m:{k:"img",u:b.m.u,c:b.m.c,cut:b.m.cut}};
+}
 // ---------- Klicks: Videoliste vom Klickschätzer, wird dort zweimal täglich erneuert ----------
 var vids=null,VURL=window.WMM_VIDEOS||["../klicksch-tzen/videos.json","https://code-eikoff.github.io/klicksch-tzen/videos.json"];
 function videos(i){
@@ -184,7 +197,7 @@ function reihe(S){
 function wort(){var x=take(dict().filter(function(y){return y.d>1&&y.a.length<130&&y.a.length>12}),function(y){return"x"+y.w});return{t:"x",q:"Was bedeutet „"+x.w+"“?",w:x.w,s:up(x.a)}}
 function roh(k,S){
  var c=k.charAt(2);return new Promise(function(ok){
-  ok(k.charAt(0)==="w"?c==="a"?fremd(S):c==="h"?haupt(S):wissen(c,S):k.charAt(0)==="b"?bild(c,S):k.charAt(0)==="m"?musik(c,S):k==="k"?klicks():k==="s"?schaetz():k==="r"?reihe(S):wort());
+  ok(k.charAt(0)==="w"?c==="a"?fremd(S):c==="h"?haupt(S):wissen(c,S):k.charAt(0)==="b"?bild(c,S):k.charAt(0)==="m"?musik(c,S):k==="k"?klicks():k==="s"?schaetz():k==="r"?reihe(S):k.charAt(0)==="g"?minispiel(c):k.charAt(0)==="p"?party(c,S):wort());
  });
 }
 function make(k,S,n){ // Kam dieselbe Lösung heute schon vor (etwa Paris als Hauptstadt und als Bild), wird eine andere Frage gezogen
@@ -192,5 +205,5 @@ function make(k,S,n){ // Kam dieselbe Lösung heute schon vor (etwa Paris als Ha
   if(q.t==="c"){var a=plain(q.a[q.y]);if(a.length>2&&heute().a.indexOf(a)>=0&&(n||0)<6)return make(k,S,(n||0)+1);merke("a",[a],400)}
   q.k=k;return q});
 }
-return{make:make,reihum:reihum,heute:heute,gespielt:function(k){merke("t",[k],200)},angeboten:function(l){merke("g",l,12)},warm:function(){videos().catch(function(){})}};
+return{make:make,aussagen:aussagen,salat:salat,reihum:reihum,heute:heute,gespielt:function(k){merke("t",[k],200)},angeboten:function(l){merke("g",l,12)},warm:function(){videos().catch(function(){})}};
 })();
