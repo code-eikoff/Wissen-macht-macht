@@ -79,8 +79,10 @@ function plaudern(){
 // ---------- Ablauf ----------
 function start(){
  if(!all().length||!all().every(function(p){return p.rdy===tok()}))return;
- G.f=0;G.r=0;G.old=[];G.c=0;G.vorn="";G.mom={};G.blitzR=-9;P.forEach(function(p){p.lauf=0;p.pts=0;p.st=0;p.turn=0;p.z={ok:0,fast:0,trick:0}});nextRound();
+ G.f=0;G.r=0;G.old=[];G.c=0;G.vorn="";G.mom={};G.blitzR=-9;P.forEach(function(p){p.lauf=0;p.pts=0;p.st=0;p.turn=0;p.z={ok:0,fast:0,trick:0}});verschicken(Gedaechtnis.alles());nextRound();
 }
+// Was schon dran war, merken sich auch die Handys (gedaechtnis.js)
+function verschicken(t){if(t&&link&&box)link.send(box.t+"alle",{ged:t})}
 function doors(){ // drei Karten mit verschiedenen Spielarten. Was in dieser Partie oder heute Abend schon dran war, kommt nicht noch einmal
  var n3=all().length>2,T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0&&(S.hum==="schwarz"||!dunkel(t[0]))&&(n3||typ(t[0])!=="p")}),H=Quellen.heute(),last=G.old.length?typ(G.old[G.old.length-1]):"",res=[];
  if(!T.length)T=THEMEN.filter(function(t){return typ(t[0])==="w"}); // Partyrunden brauchen drei Leute
@@ -180,7 +182,7 @@ function reveal(){
  }
  var F=A.filter(function(p){return res[p.id].ok}).sort(function(a,b){return a.t-b.t});if(F[0]&&q.t==="c"){F[0].z.fast++;res[F[0].id].f=1}
  P.forEach(function(p){if(res[p.id].ok)p.z.ok++});
- G.res=res;G.me=Meme.aufloesung(G,P,res,q);begin("reveal");vorher();
+ G.res=res;G.me=Meme.aufloesung(G,P,res,q);begin("reveal");vorher();verschicken(Gedaechtnis.frisches());
  if(G.f)auto(S.mod==="auto"||S.mod==="handy"?6800:5200);else if(typeof S.go==="number")auto(S.go*1000);
 }
 function auto(ms){var k=tok();autoT=setTimeout(function(){if(on&&tok()===k)forward()},ms)}
@@ -281,6 +283,7 @@ function msg(m){
  if(m.c==="foto"){ // Selfie: kleines Bild, geht verschlüsselt an alle Geräte der Runde und wird nirgends gespeichert
   if(!S.selfie)return;if(!m.v)delete BILD[id];else if(typeof m.v==="string"&&m.v.length<30000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.v))BILD[id]={d:m.v,h:hash(m.v).slice(0,6)};else return;
   fotoAn(id);if(m.v&&G.p==="lobby"&&!p.sf&&dazwischen("selfie",p))p.sf=1;sync();return}
+ if(m.c==="ged"){if(id!==own)Gedaechtnis.dazu(m.v);return}
  if(m.c==="fotos"){if(Date.now()-fotoT>2500){fotoT=Date.now();for(var f0 in BILD)fotoAn(f0)}return}
  if(m.c==="bye"&&id!==own){kick(id);delete out[id];return}
  var g=G.p,cur=m.k===tok();
@@ -334,7 +337,7 @@ return{
  warten:function(ms){if(on&&G.p==="ask"){endsAt+=ms;G.at+=ms;if(Date.now()-warteT>900){warteT=Date.now();sync()}}}, // Uhr anhalten, solange ein Video hängt
  set:function(){return S},code:function(){return code},on:function(){return on},song:function(){return G&&G.Q&&G.Q.m},
  // o: own = eigene Kennung ohne Fernseher, view = zeichnen, arm = Bild/Ton bereitstellen, stop = Medien anhalten, qr = Code anzeigen
- lead:function(o){own=o.own||"";emo=o.emo;fotoCb=o.foto;view=o.view;vor=o.vor;arm=o.arm;stop=o.stop;qr=o.qr;on=true;if(!G)restore();open(code?"AB".indexOf(code.charAt(0)):0);sync();Quellen.warm()},
+ lead:function(o){own=o.own||"";emo=o.emo;fotoCb=o.foto;view=o.view;vor=o.vor;arm=o.arm;stop=o.stop;qr=o.qr;on=true;try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){})}catch(e){}if(!G)restore();open(code?"AB".indexOf(code.charAt(0)):0);sync();Quellen.warm()},
  close:function(){on=false;if(stop)stop();G=null;P=[];BILD={};if(link)link.close();link=box=null}
 };
 })();

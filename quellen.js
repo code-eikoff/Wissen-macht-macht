@@ -23,13 +23,19 @@ function thema(k){return THEMEN.filter(function(t){return t[0]===k})[0]||THEMEN[
 function typ(k){return k.charAt(0)}
 function dunkel(k){return k==="w:Z"||k==="p:l"||k==="p:s"} // nur im Modus Rabenschwarz
 var Quellen=(function(){
-var seen=store("wmm_seen")||[];
-function fresh(l,id){ // Neues zuerst. Ist alles schon gezeigt worden, dann das, was am längsten her ist
- var f=l.filter(function(x){return seen.indexOf(id(x))<0});if(f.length)return f;
- return l.map(function(x){return[seen.lastIndexOf(id(x)),x]}).sort(function(a,b){return a[0]-b[0]}).slice(0,Math.ceil(l.length/4)).map(function(z){return z[1]});
+// Aus einer Liste ziehen. id: Schlüssel der Aufgabe, mo: ihr Motiv, name und gr: Gruppen, die sich abwechseln sollen.
+// Erst kommt, was noch nie da war (Aufgabe und Motiv), danach immer das, was am längsten her ist.
+function take(l,id,mo,name,gr){
+ if(!l.length)return null;var G=Gedaechtnis,R=function(x){return"M"+mo(x)},f=l.filter(function(x){return!G.wann(id(x))&&!(mo&&G.wann(R(x)))}),x;
+ if(!f.length){
+  if(mo){ // alle Motive waren schon dran: die ältesten nehmen, davon möglichst ein ungesehenes Bild
+   var z={},A=[];l.forEach(function(y){var k=R(y);if(z[k]==null){z[k]=G.wann(k);A.push(k)}});A=shuffle(A).sort(function(a,b){return z[a]-z[b]});A=A.slice(0,Math.ceil(A.length/6));f=l.filter(function(y){return A.indexOf(R(y))>=0});var u=f.filter(function(y){return!G.wann(id(y))});if(u.length)f=u;
+  }else f=shuffle(l).sort(function(a,b){return G.wann(id(a))-G.wann(id(b))}).slice(0,Math.ceil(l.length/6));
+ }
+ if(gr)f=reihum(f,name,gr);
+ if(mo){var W={};f.forEach(function(y){(W[R(y)]=W[R(y)]||[]).push(y)});f=W[pick(Object.keys(W))]} // jedes Motiv hat dieselbe Chance, egal wie viele Bilder es davon gibt
+ x=pick(f);G.merke(mo?[id(x),R(x)]:[id(x)]);return x;
 }
-function mark(i){seen.push(i);if(seen.length>5000)seen=seen.slice(-4200);store("wmm_seen",seen)}
-function take(l,id){if(!l.length)return null;var x=pick(fresh(l,id));mark(id(x));return x}
 // Der Abend: gespielte Themen (t), angebotene Karten (g) und Lösungen (a). Nach sechs Stunden Pause beginnt ein neuer
 var H=store("wmm_heute");
 function heute(){if(!H||!H.t||Date.now()-H.at>216e5)H={t:[],g:[],a:[]};H.at=Date.now();return H}
@@ -68,26 +74,29 @@ function haupt(S){
   var g=x.g.map(land).filter(Boolean),n=g.filter(function(y){return y.d<3});if(n.length)g=n;var a=pick(g),w=shuffle(LAENDER.filter(function(y){return y.r===x.r&&y!==x&&x.g.indexOf(y.k)<0&&y.d<3})).slice(0,3);
   if(w.length===3)return quiz("Welches Land grenzt an "+art(x)+"?",a.n,w.map(function(y){return y.n}));
  }
- x=take(reihum(l.filter(function(y){return y.h}),"h",erdteil),function(y){return"h"+y.k});var o=near(x,LAENDER.filter(function(y){return y.h}),3);
+ x=take(l.filter(function(y){return y.h}),function(y){return"h"+y.k},null,"h",erdteil);var o=near(x,LAENDER.filter(function(y){return y.h}),3);
  return r>.65?quiz("Zu welchem Land gehört die Hauptstadt "+x.h+"?",x.n,o.map(function(y){return y.n})):quiz("Hauptstadt gesucht: "+x.n,x.h,o.map(function(y){return y.h}));
 }
 function art(x){return({ch:"die Schweiz",tr:"die Türkei",ua:"die Ukraine",sk:"die Slowakei",mn:"die Mongolei",us:"die USA",nl:"die Niederlande",ae:"die Vereinigten Arabischen Emirate",cf:"die Zentralafrikanische Republik",cd:"die DR Kongo",cg:"die Republik Kongo",ci:"die Elfenbeinküste",lb:"den Libanon",sd:"den Sudan",ss:"den Südsudan",td:"den Tschad",ne:"den Niger",iq:"den Irak",ir:"den Iran",xk:"den Kosovo",va:"den Vatikan",do:"die Dominikanische Republik"})[x.k]||x.n}
 // ---------- Bilder ----------
 var ARTQ={o:"Welcher Ort ist hier zu sehen?",d:"Was ist das?",g:"Was ist hier zu sehen?",p:"Wer ist das?",z:"Was ist das, ganz nah dran?"};
 function bild(c,S){
- if(c==="f"){var f=take(reihum(hard(LAENDER,S.df),"f",erdteil),function(y){return"f"+y.k});return quiz("Zu welchem Land gehört diese Flagge?",f.n,near(f,LAENDER,3).map(function(y){return y.n}),{m:{k:"flag",u:"https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/flags/4x3/"+f.k+".svg"}})}
- if(c==="u"){var U=LAENDER.filter(function(y){return y.u}),u=take(reihum(hard(U,S.df),"u",erdteil),function(y){return"u"+y.k});return umriss(u).then(function(d){return quiz("Welches Land hat diesen Umriss?",u.n,near(u,U,3).map(function(y){return y.n}),{m:{k:"form",u:d}})})}
+ if(c==="f"){var f=take(hard(LAENDER,S.df),function(y){return"f"+y.k},null,"f",erdteil);return quiz("Zu welchem Land gehört diese Flagge?",f.n,near(f,LAENDER,3).map(function(y){return y.n}),{m:{k:"flag",u:"https://cdn.jsdelivr.net/npm/flag-icons@7.10.0/flags/4x3/"+f.k+".svg"}})}
+ if(c==="u"){var U=LAENDER.filter(function(y){return y.u}),u=take(hard(U,S.df),function(y){return"u"+y.k},null,"u",erdteil);return umriss(u).then(function(d){return quiz("Welches Land hat diesen Umriss?",u.n,near(u,U,3).map(function(y){return y.n}),{m:{k:"form",u:d}})})}
  if(c==="e"){
-  var e=take(reihum(EMOJI,"e",function(y){return y.s}),function(y){return"e"+y.e});
+  var e=take(EMOJI,function(y){return"e"+y.e},null,"e",function(y){return y.s});
   return quiz(EMOJIQ[e.s],e.a,shuffle(EMOJI.filter(function(y){return y.s===e.s&&y!==e})).map(function(y){return y.a}),{m:{k:"emo",u:e.e}});
  }
  var nah=c==="z",B=bilder().filter(function(b){return nah?b.c==="d":b.c.charAt(0)===c}); // „Ganz nah dran“ nimmt die Dinge vom Dachboden
- var l=reihum(c==="k"||c==="g"||c==="o"||c==="p"?reihum(B,"g"+c,function(b){return b.c+(b.g||"")}):B,"b"+c,function(b){return b.a}),x=take(l,function(b){return b.u.slice(0,13)}),w=x.w,q=ARTQ[c];
+ var x=take(B,function(b){return b.u.slice(0,13)},motiv,"b"+c,/[kop]/.test(c)?function(b){return b.c+(b.g||"")}:null),w=x.w,q=ARTQ[c];
  if(c==="k")q="Wer hat das gemalt oder gezeichnet?";
  if(c==="t")q=x.k==="v"?"Welcher Vogel ist das?":"Welches Tier ist das?";
  if(w.length<3){var n={},W=B.filter(function(b){return b.c===x.c&&(b.g||"")===(x.g||"")}),N=function(L){return shuffle(L).map(function(b){return b.a}).filter(function(a){var p=a.toLowerCase(),r=x.a.toLowerCase();return p.indexOf(r)<0&&r.indexOf(p)<0&&!n[a]&&(n[a]=1)})};w=w.concat(N(W));if(w.length<3)w=w.concat(N(B))}
  return quiz(q,x.a,shuffle(w),{m:{k:"img",z:nah?2:S.zoom&&/[td]/.test(c)?1:0,u:"https://api.nga.gov/iiif/"+x.u+"/full/!1200,1200/0/default.jpg",c:x.i,cut:c==="t"?1:0,f:nah?[38+rnd(24),38+rnd(24)]:[25+rnd(50),25+rnd(45)]}});
 }
+// Bilder mit derselben Geschichte zählen als ein Motiv, auch wenn die Antwort etwas anders heißt
+var MOTIVE=[[/drache/i,"drache"],[/martin.*mantel/i,"martin"],[/laokoon/i,"laokoon"],[/phaeton/i,"phaeton"],[/karten(spiel|haus)/i,"karten"],[/l(ö|oe)wenjagd|mit dem löwen|einen löwen/i,"loewe"]];
+function motiv(b){var c=b.c.charAt(0);if(c==="g")for(var i=0;i<MOTIVE.length;i++)if(MOTIVE[i][0].test(b.a))return MOTIVE[i][1];return c+plain(b.a)}
 // Handverlesene Bilder (bilder.js) und der große Katalog (bilder2.js bis bilder5.js) in einer Liste
 var ALLE=null;
 function bilder(){
@@ -150,7 +159,7 @@ function songs(S){return SONGS.filter(function(s){
  if(!s.y||/w|z|l/.test(s.f)||(/x/.test(s.f)))return false;var de=/[dgj]/.test(s.f);
  return S.mus==="de"?de:S.mus==="int"?!de:S.mus==="alt"?s.y<2000:S.mus==="neu"?s.y>=2000:true})}
 function musik(c,S,n){
- var L=songs(S),s=take(reihum(L,"m",function(x){return Math.floor(Math.max(1960,x.y)/10)}),function(x){return"m"+x.a+x.t});n=n||0;
+ var L=songs(S),s=take(L,function(x){return"m"+x.a+x.t},function(x){return"i"+plain(first(x.a))},"m",function(x){return Math.floor(Math.max(1960,x.y)/10)});n=n||0;
  return preview(s).then(function(p){if(!p)throw 0;return p}).catch(function(e){if(n>3||(e&&e.message==="net"&&n>1))throw new Error("musik");return musik(c,S,n+1).then(function(q){return{q:q}})}).then(function(p){
   if(p.q)return p.q;
   var m={k:"ton",u:p.u,art:p.art,l:p.l,c:s.t+", "+s.a.replace(/^\*/,"")+", "+s.y};
@@ -179,9 +188,19 @@ function videos(i){
  if(vids)return Promise.resolve(vids);i=i||0;if(i>=VURL.length)return Promise.reject(new Error("klicks"));
  return fetch(VURL[i]).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j.v||!j.v.length)throw 0;vids=j;return j}).catch(function(){return videos(i+1)});
 }
+// Videos ähneln sich oft (zehnmal Spielzeugzug). Deshalb zählen auch Kanal, Stichworte im Titel und ob es ein Kindervideo ist
+var KIND=/kids|nursery|toddler|kinder|children|blippi|cocomelon|baby|rhymes|pororo|peppa|preschool|for babies|cartoon|spielzeug|\btoys?\b/i,FUELL=/^(video|official|with|from|this|that|your|what|when|full|best|shorts?|music|feat|the|and|der|die|das|und|mit|von|fuer|eine?r?|auf|wie|ist|new|202\d|201\d|how|you|for|live|part|episode)$/;
+function worte(v){var n={},l=v.t.split(/[^A-Za-z0-9À-ž]+/).map(plain).filter(function(w){return w.length>2&&!/^\d{1,3}$/.test(w)&&!FUELL.test(w)&&!n[w]&&(n[w]=1)});return l.slice(0,9).map(function(w){return"vw"+w.replace(/s$/,"")})}
 function klicks(){return videos().then(function(j){
- var b={};fresh(j.v,function(v){return"v"+v.id}).forEach(function(v){if(v.n<100)return;var k=Math.floor(Math.log(v.n)/Math.LN10+1e-9);(b[k]=b[k]||[]).push(v)}); // erst Größenordnung losen, dann Video
- var v=pick(b[pick(Object.keys(b))]);mark("v"+v.id);var d=new Date(j.at);
+ var G=Gedaechtnis,L=j.v.filter(function(v){return v.n>=100}),B={};
+ L.forEach(function(v){
+  var s=0,t=G.tage("v"+v.id),kind=KIND.test(v.t+" "+v.c);if(t<1e8)s+=1000-Math.min(900,t); // schon gesehen: nur, wenn sonst nichts mehr da ist, dann das älteste
+  t=G.tage("vc"+(plain(v.c)||v.c));if(t<120)s+=6;if(kind)s+=G.tage("vkind")<2?8:1;worte(v).forEach(function(w){var a=G.tage(w);if(a<.5)s+=4;else if(a<14)s+=1});v.s=s;
+ });
+ L=shuffle(L).sort(function(a,b){return a.s-b.s});L=L.filter(function(v,i){return i<Math.max(40,L.length*.12)||v.s<=L[0].s}).filter(function(v){return v.s<L[0].s+4}); // nur die unverbrauchtesten
+ L.forEach(function(v){var k=Math.floor(Math.log(v.n)/Math.LN10+1e-9);(B[k]=B[k]||[]).push(v)});
+ var K=Object.keys(B),sum=0,W=K.map(function(k){var w=Math.pow(B[k].length,.4);sum+=w;return w}),z=Math.random()*sum,i=0;while(i<K.length-1&&(z-=W[i])>0)i++; // Größenordnung losen, seltene etwas seltener
+ var v=pick(reihum(B[K[i]],"vk",function(v){return v.k||""}));G.merke(["v"+v.id,"vc"+(plain(v.c)||v.c)].concat(worte(v),KIND.test(v.t+" "+v.c)?["vkind"]:[]));var d=new Date(j.at);
  return{t:"n",q:"Wie oft wurde dieses Video angeklickt?",log:1,lo:100,hi:1e10,u:"Aufrufe",v:v.n,i:"Stand "+d.getDate()+"."+(d.getMonth()+1)+"."+d.getFullYear(),m:{k:"vid",u:v.id,c:v.t+(v.c?", "+v.c:"")}};
 })}
 // ---------- Schätzen, Reihenfolge, Wortschwindel ----------
@@ -194,7 +213,7 @@ function reihe(S){
  if(r<.5){var s=spread(songs(S),function(x){return x.y},function(a,b){return Math.abs(a-b)>5});if(s.length===4)return ordnen("Welcher Song kam zuerst heraus? Der älteste zuerst",s.map(function(x){return x.t+" ("+first(x.a)+")"}),s.map(function(x){return String(x.y)}))}
  var x=take(REIHE,function(y){return y.a.join()});return ordnen(x.q,x.a);
 }
-function wort(){var x=take(dict().filter(function(y){return y.d>1&&y.a.length<130&&y.a.length>12}),function(y){return"x"+y.w});return{t:"x",q:"Was bedeutet „"+x.w+"“?",w:x.w,s:up(x.a)}}
+function wort(){var x=take(dict().filter(function(y){return y.d>1&&y.a.length<130&&y.a.length>12}),function(y){return"w"+y.w});return{t:"x",q:"Was bedeutet „"+x.w+"“?",w:x.w,s:up(x.a)}}
 function roh(k,S){
  var c=k.charAt(2);return new Promise(function(ok){
   ok(k.charAt(0)==="w"?c==="a"?fremd(S):c==="h"?haupt(S):wissen(c,S):k.charAt(0)==="b"?bild(c,S):k.charAt(0)==="m"?musik(c,S):k==="k"?klicks():k==="s"?schaetz():k==="r"?reihe(S):k.charAt(0)==="g"?minispiel(c):k.charAt(0)==="p"?party(c,S):wort());
