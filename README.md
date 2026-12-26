@@ -16,6 +16,10 @@ Ohne Fernseher geht es auch: „Ohne Fernseher spielen“ macht das erste Handy 
 
 Der Fernseher zeigt einen Thronsaal in 3D. Kann ein Gerät kein 3D oder ist es zu langsam, schaltet das Spiel von selbst auf das einfache Bild um. Von Hand geht das unter Einstellungen, „Bild am Fernseher“.
 
+## Keine Wiederholungen
+
+`gedaechtnis.js` merkt sich über alle Abende, welche Fragen, Bilder, Songs und Videos schon dran waren. Neues kommt zuerst, danach das, was am längsten her ist. Auch das Motiv zählt: sechs Gemälde mit Drachentöter gelten als eines, bei Songs der Interpret, bei Videos Kanal und Stichworte. Der Fernseher schickt die Liste verschlüsselt an die Handys und bekommt sie beim nächsten Mal zurück, falls sein Browser sie gelöscht hat.
+
 ## Siege des Abends
 
 Wer eine Partie gewinnt, trägt den Rest des Abends eine kleine Krone neben dem Namen. Nach zwölf Stunden Pause beginnt ein neuer Abend. Löschen geht in den Einstellungen.

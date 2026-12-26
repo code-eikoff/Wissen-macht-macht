@@ -42,7 +42,7 @@ function enter(){
 }
 function dial(){
  var n="AB".indexOf(code.charAt(0));
- vault(code).then(function(v){link=connect(Spiel.BROKERS[n],v.k,v.t+"alle",function(){B=v;send("join",{n:me.n,l:me.f,x:heard?0:1})},function(o){heard=Date.now();if(o&&o.pl)draw(o);else if(o&&o.foto)Selfie.setz(o.foto[0],o.foto[1]);else if(o&&o.emo&&O&&O.h)A.ruf(o.emo[0],o.emo[1])},function(){B=null;setTimeout(dial,1500)})});
+ vault(code).then(function(v){link=connect(Spiel.BROKERS[n],v.k,v.t+"alle",function(){B=v;send("join",{n:me.n,l:me.f,x:heard?0:1});setTimeout(function(){if(B)send("ged",{v:Gedaechtnis.alles()})},1200)},function(o){heard=Date.now();if(o&&o.pl)draw(o);else if(o&&o.ged)Gedaechtnis.dazu(o.ged);else if(o&&o.foto)Selfie.setz(o.foto[0],o.foto[1]);else if(o&&o.emo&&O&&O.h)A.ruf(o.emo[0],o.emo[1])},function(){B=null;setTimeout(dial,1500)})});
 }
 setInterval(function(){
  if(!joined)return;send("hi");
