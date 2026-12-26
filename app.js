@@ -66,7 +66,7 @@ function rank(o){return o.pl.slice().sort(function(a,b){return o.fi?b[7]-a[7]||b
 
 // ---------- Alles passt auf den Bildschirm ----------
 var SCREENS=["start","lobby","stage","end","phone","join","settings"],isPhone=false,tv=false,fitS=0,fitH=0;
-function screen(n){SCREENS.forEach(function(s){show(s,s===n)});fit()}
+function screen(n){SCREENS.forEach(function(s){show(s,s===n)});Hinweis.zeigen(n);fit()}
 // Handy: nichts soll über den Rand ragen. Erst etwas kleiner schreiben, dann Beiwerk (data-w, kleine Zahl zuerst) weglassen, dann weiter verkleinern
 function fitMob(R,s,size){
  var m=s.id==="phone"?$("pmain"):s,W=Array.prototype.slice.call(m.querySelectorAll("[data-w]")).sort(function(a,b){return a.getAttribute("data-w")-b.getAttribute("data-w")}),klein=size*.86,min=13;
@@ -140,7 +140,7 @@ if(navigator.mediaSession&&window.MediaMetadata)try{navigator.mediaSession.metad
 var audio=new Audio(),yt=null,ytReady=null,vidOn=false,ys=null,vorab=null,zaeh=0;audio.preload="auto";
 var SILENCE=(function(){var n=800,s="RIFF",le=function(v,b){for(var o="",i=0;i<b;i++)o+=String.fromCharCode(v>>(8*i)&255);return o};s+=le(36+n,4)+"WAVEfmt "+le(16,4)+le(1,2)+le(1,2)+le(8000,4)+le(8000,4)+le(1,2)+le(8,2)+"data"+le(n,4);for(var i=0;i<n;i++)s+="\x80";return"data:audio/wav;base64,"+btoa(s)})();
 var EMO="https://cdn.jsdelivr.net/npm/@twemoji/svg@15.0.0/";
-function thumb(id){return"https://i.ytimg.com/vi/"+encodeURIComponent(id)+"/hqdefault.jpg"}
+function thumb(id){return!Hinweis.yt()?Hinweis.LEER:"https://i.ytimg.com/vi/"+encodeURIComponent(id)+"/hqdefault.jpg"}
 function arm(q,cb){
  var m=q.m;if(m.k==="form")return cb(true);
  if(m.k==="emo"){var l=emojiNamen(m.u),n=l.length;l.forEach(function(x){var i=new Image();i.onload=i.onerror=function(){if(--n===0)cb(true)};i.src=EMO+x[0]+".svg"});return}
@@ -254,7 +254,7 @@ function media(m,offen,o){
  if(m.k==="vid"&&tv&&o.f.vid==="play"&&vidOn){d.className="media vidslot";return d}
  i=m.k==="img"&&m.r&&!offen?beschnitten(m):el("img");if(i.tagName==="IMG"){i.alt="";i.src=m.k==="vid"?thumb(m.u):m.u}d.appendChild(i);
  if(m.k==="vid"&&!tv&&!offen&&o.h&&o.f.vid==="play"){ // ohne Fernseher: das leitende Handy spielt ab, die anderen auf Antippen
-  if(Spiel.on())clip(d,m.u);else{var b=btn("abspielen","Video abspielen",function(){clip(d,m.u)});d.appendChild(b)}
+  if(Spiel.on())clip(d,m.u);else{var b=btn("abspielen",Hinweis.yt()?"Video abspielen":"Video von YouTube laden",function(){clip(d,m.u)});d.appendChild(b)}
  }
  if(m.k==="img"){if(!offen&&m.z===2){i.className="nah";i.style.transformOrigin=m.f[0]+"% "+m.f[1]+"%"}else if(!offen&&m.z){i.className="zoom";i.style.transformOrigin=m.f[0]+"% "+m.f[1]+"%";i.style.animationDuration=(o.lim||25)*.8+"s";if(o.e!=null)i.style.animationDelay=-(o.lim-o.e)+"s"}}
  return d;
@@ -303,7 +303,7 @@ function zusatz(o){ // Zeile unter der Auflösung
 var O=null,lastK="",drawn="",clockEnd=0,clockLen=1,lastTick=0;
 function hostTV(){
  if(isLocal)return;if(!subtle){$("msg").textContent="Dieser Browser ist zu alt für die sichere Verbindung. Bitte einen aktuelleren verwenden.";return}
- tv=true;unlock();Moderator.wecken();full(true);awake();screen("lobby");if(Spiel.set().typ.indexOf("k")>=0&&Spiel.set().vid==="play")loadYT().catch(function(){});saal3(Spiel.set().d3);Spiel.lead({view:drawTV,emo:ruf,foto:Selfie.setz,vor:vorladen,arm:arm,stop:halt,qr:drawQR});$("opts").focus();
+ tv=true;unlock();Moderator.wecken();full(true);awake();screen("lobby");if(Spiel.set().typ.indexOf("k")>=0&&Spiel.set().vid==="play"&&Hinweis.yt())loadYT().catch(function(){});saal3(Spiel.set().d3);Spiel.lead({view:drawTV,emo:ruf,foto:Selfie.setz,vor:vorladen,arm:arm,stop:halt,qr:drawQR});$("opts").focus();
 }
 function closeTV(){memeZeigen({});Spiel.close();killVid(true);Selfie.leer();Moderator.still();leise(false);tv=false;O=null;lastK=drawn="";show("over",false);screen("start");Welt.leer();$("host").focus()}
 // Thronsaal in 3D an- oder ausschalten. Geht es nicht, bleibt das einfache Bild
@@ -323,7 +323,7 @@ function drawQR(){
  if(window.qrcode)return go();
  var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js";s.crossOrigin="anonymous";s.integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k";s.onload=go;document.head.appendChild(s);
 }
-function ask(t,a,af,b,bf,c,cf){$("otext").textContent=t;[["oa",a,af],["ob",b,bf],["oc",c,cf]].forEach(function(x){show(x[0],!!x[1]);$(x[0]).textContent=x[1]||"";$(x[0]).onclick=x[2]||null});show("over",true);$("oa").focus()}
+function ask(t,a,af,b,bf,c,cf){$("otext").textContent=t;fill($("ozus"),[]);$("over").className="";[["oa",a,af],["ob",b,bf],["oc",c,cf]].forEach(function(x){show(x[0],!!x[1]);$(x[0]).textContent=x[1]||"";$(x[0]).onclick=x[2]||null});show("over",true);$("oa").focus()}
 function unask(){show("over",false);var f=O&&(O.p==="lobby"?$("go").disabled?$("opts"):$("go"):O.p==="end"?$("again"):$("next"));if(f&&!f.disabled)f.focus()}
 function tvNext(){
  var o=O;if(!o||o.p==="load")return;var l=missing(o),k=o.k,go=function(){unask();if(O.k===k)Spiel.force()};
@@ -432,7 +432,7 @@ function turmAlt(o){ // erst alte Höhe zeigen, dann wachsen lassen
 var KR="<svg viewBox='0 0 24 18' aria-hidden='true'><path d='M2 16L1 4l6 4 5-7 5 7 6-4-1 12z' fill='currentColor'/></svg>";
 function kronen(n){if(!n)return null;var d=html("kronen",n>3?KR+"<i>"+(n|0)+"</i>":new Array(n+1).join(KR));d.setAttribute("title",n+(n>1?" Siege":" Sieg")+" heute Abend");return d}
 function arten(f){var l=SETS.filter(function(s){return s[0]==="typ"})[0][3];return f.typ.length===l.length?"alle Spielarten":(f.typ.length===1?"nur ":"")+l.filter(function(x){return f.typ.indexOf(x[0])>=0}).map(function(x){return x[1]}).join(", ").replace(/, ([^,]*)$/," und $1")}
-function summary(f){return f.rn+" Runden mit je "+(f.qn===1?"einer Frage":f.qn+" Fragen")+", "+arten(f)+", "+f.sec+" s Zeit"+(f.fin?", Finale mit "+f.fin+" Stufen":", ohne Finale")+"."}
+function summary(f){return (Spiel.on()&&f.typ==="k"&&!Hinweis.yt()?"YouTube ist aus, deshalb gibt es Wissensfragen. ":"")+f.rn+" Runden mit je "+(f.qn===1?"einer Frage":f.qn+" Fragen")+", "+arten(f)+(Spiel.on()&&f.typ!=="k"&&f.typ.indexOf("k")>=0&&!Hinweis.yt()?" ohne Klickschätzer":"")+", "+f.sec+" s Zeit"+(f.fin?", Finale mit "+f.fin+" Stufen":", ohne Finale")+"."}
 function tvLobby(o,fresh){
  if($("lobby").hidden)screen("lobby");var m=missing(o),n=o.pl.filter(function(p){return p[4]}).length;
  fill($("who"),o.pl.map(function(p){var b=btn("act"+(p[4]?"":" off")+(p[5]&&p[4]?" done":""),"",function(){ask(p[1]+" aus der Runde nehmen?","Behalten",unask,"Entfernen",function(){unask();Spiel.kick(p[0])})});b.setAttribute("data-p",p[0]);b.appendChild(figur(p[2],p[5]?"j":"n"));var d=box("pod",[el("span","",p[1]),el("small","",!p[4]?"weg":(p[6]?p[6]+(p[6]>1?" Siege, ":" Sieg, "):"")+(p[5]?"bereit":p[6]?"wählt":"noch nicht bereit"))]);d.style.setProperty("--c",FIGUREN[p[2]].c);b.appendChild(d);return b}));
@@ -457,7 +457,15 @@ setInterval(function(){ // Uhr
  c.textContent=on?n:"";c.className="clock"+(on&&n<=5?" late":"");b.style.transform="scaleX("+(on?Math.min(1,s/clockLen):0)+")";
  if(on&&n<=5&&n>0&&n!==lastTick&&Spiel.on()&&/ask|pick/.test(O.p)){lastTick=n;play("tick")}
 },200);
-$("host").onclick=hostTV;$("play1").onclick=function(){location.search="?c="};$("solo").onclick=function(){location.search="?h=1"};
+// Vor dem ersten Spiel: KI-Hinweis und die Frage nach YouTube. Beide Antworten sehen gleich aus und führen gleich schnell ins Spiel
+function vorweg(los){
+ if(Hinweis.gefragt())return los();
+ function wahl(an){return function(){Hinweis.setYt(an);show("over",false);los()}}
+ ask("Kurz vorweg","Mit YouTube spielen",wahl(1),"Ohne YouTube spielen",wahl(0),"Alle Hinweise lesen",function(){location.href="hinweise.html"});
+ $("over").className="vorweg";fill($("ozus"),[el("p","","Der Spielleiter spricht mit einer KI-Stimme. Auch Fragen, Sprüche und Figuren sind mit KI entstanden und können Fehler enthalten."),el("p","kiw","„"+Hinweis.witz().replace(/„/g,"‚").replace(/“/g,"‘")+"“"),el("p","","Der Klickschätzer zeigt Videos von YouTube. Dabei erfährt Google deine IP-Adresse und kann Cookies setzen. Ohne YouTube entfällt nur der Klickschätzer. Ändern geht jederzeit unter „Hinweise und Datenschutz“.")]);
+}
+$("kihb").onclick=function(){location.href="hinweise.html"};$("jkw").textContent=Hinweis.witz();
+$("host").onclick=function(){if(!isLocal)vorweg(hostTV)};$("play1").onclick=function(){location.search="?c="};$("solo").onclick=function(){vorweg(function(){location.search="?h=1"})};
 $("go").onclick=function(){Spiel.start()};$("leave").onclick=closeTV;$("next").onclick=tvNext;$("menu").onclick=tvMenu;$("again").onclick=function(){Spiel.again()};
 
 // ---------- Einstellungen ----------
