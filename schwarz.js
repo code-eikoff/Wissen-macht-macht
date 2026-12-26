@@ -92,7 +92,7 @@ var R={
 "start#":`Willkommen, ihr Sterblichen!|Willkommen, ihr Sterblichen! Heute wird es rabenschwarz. Die gute Nachricht: Am Ende sitzt jemand auf dem Thron. Die schlechte: Am Ende sterben wir alle. <short pause> Wählt ein Thema!
 Tretet ein. Der Sarg ist noch frei.|Tretet näher, der Sarg ist noch frei! Willkommen zur schwarzen Stunde. Wer hier Mitgefühl sucht, hat sich im Raum geirrt.
 Mein Beileid. Vorab.|Mein herzliches Beileid. <short pause> Schon mal vorab. Ich habe eure Antworten von letztem Mal gelesen.`,
-"wahl#":`Wählt euer Verderben.|Drei Karten. Drei Wege ins Grab. Wählt euren liebsten.
+"wahl#":`Wählt euer Verderben.|Vier Karten. Vier Wege ins Grab. Wählt euren liebsten.
 Sucht euch ein schönes Ende aus.|Sucht euch etwas Schönes aus. Es könnte das Letzte sein.
 Trödelt nicht. Das Leben ist kurz.|Bitte nicht trödeln. Das Leben ist kurz. Bei manchen hier sogar peinlich kurz.
 Der Sensenmann hätte die linke genommen.|Der Sensenmann hätte die linke genommen. Aber der hat es ja auch nicht eilig.
