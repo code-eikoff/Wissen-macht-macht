@@ -63,7 +63,7 @@ P.V=function(p,r,c,o){ // Schlauch mit wechselnder Dicke
 function bogen(x,y,z,w,h,n){var l=[];n=n||6;for(var i=0;i<=n;i++){var a=i/n*2-1;l.push([x+a*w/2,y+h*(1-a*a),z-(a*a)*.03])}return l}
 // Gesicht mit drei Launen. e: Augenabstand, y/z Lage, s Größe, my/mz/mw Mund
 P.G=function(e,y,z,s,my,mz,mw,o){
- o=o||{};s*=.94;var t=this,lid=t.lid;t.auge=[e,y,z,s]; /* für die Sonnenbrille */function A(g,x,px,py,zu,rz){ // Auge mit Lid: halb geschlossen wirkt es überlegen statt niedlich
+ o=o||{};s*=.94;var t=this,lid=t.lid;t.auge=[e,y,z,s,0,my,mz,mw]; /* für Sonnenbrille und Selfie */function A(g,x,px,py,zu,rz){ // Auge mit Lid: halb geschlossen wirkt es überlegen statt niedlich
   t.in(g).S(x,y,z,s,s*(o.hoch||1),s*.45,o.aug||0xf3ecdf);t.S(x+px,y+py,z+s*.37,s*.42,s*.46,s*.18,INK,{s:10});t.S(x+px-s*.14,y+py+s*.12,z+s*.53,s*.11,s*.11,s*.06,W,{s:7});
   if(lid)t.add(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI*zu),x,y,z,lid,{sx:s*1.09,sy:s*(o.hoch||1)*1.1,sz:s*.62,rx:.34,rz:rz})}
  A("n",-e,s*.05,-s*.16,.44,.06);A("n",e,-s*.05,-s*.16,.44,-.06);A("t",-e,s*.42,-s*.1,.5,.2);A("t",e,s*.42,-s*.1,.5,-.2); // t: Blick zur Seite, unbeeindruckt
@@ -212,7 +212,7 @@ function(b){ // Herold Trarabert, der Spielleiter
  b.G(.2,1.68,.44,.135,1.2,.5,.34,{br:0x7a4a1c})}
 ];
 // Gesicht seitlich versetzt
-function gx(b,e,y,z,s,my,mz,mw){var d=b.off,n={};["n","j","t"].forEach(function(k){n[k]=b.g[k].length});b.G(e,y,z,s,my,mz,mw);b.auge=[e,y+d[1],z+d[2],b.auge[3],d[0]];["n","j","t"].forEach(function(k){b.g[k].slice(n[k]).forEach(function(p){p.g.translate(d[0],d[1],d[2])})})}
+function gx(b,e,y,z,s,my,mz,mw){var d=b.off,n={};["n","j","t"].forEach(function(k){n[k]=b.g[k].length});b.G(e,y,z,s,my,mz,mw);b.auge=[e,y+d[1],z+d[2],b.auge[3],d[0],my+d[1],mz+d[2],mw];["n","j","t"].forEach(function(k){b.g[k].slice(n[k]).forEach(function(p){p.g.translate(d[0],d[1],d[2])})})}
 // ---------- Verschmelzen ----------
 var cache={};
 function schmelz(l,fig){ // viele Körper zu einem Netz mit Farbe und Metall-Kennung. fig: gedeckte Farben für Figuren
@@ -231,7 +231,15 @@ function schmelz(l,fig){ // viele Körper zu einem Netz mit Farbe und Metall-Ken
  var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(pos,3));g.setAttribute("normal",new THREE.BufferAttribute(nor,3));g.setAttribute("color",new THREE.BufferAttribute(col,3));g.setAttribute("aM",new THREE.BufferAttribute(am,1));g.setIndex(new THREE.BufferAttribute(idx,1));g.computeBoundingSphere();return g;
 }
 function netz(geo,mat){var G=new THREE.Group();G.add(new THREE.Mesh(geo,mat));return G}
-var AUGE={};
+var AUGE={},LAGE={};
+// Wo das Gesicht einer Figur sitzt: Mitte und halbe Höhe, das Selfie ist ein Oval im Verhältnis 4 zu 5
+function gesicht(i){
+ var a=AUGE[i]||{6:[.29,1.66,.6,.17,0,1.22,.74,.3],8:[.24,1.58,.4,.13,0,1.3,.5,.36],23:[.22,1.5,.46,.12,0,1.22,.56,.3]}[i];if(!a)return null;var e=a[0],y=a[1],s=a[3],my=a[5]==null?y-s*2:a[5],mw=a[7]||e*1.6,hr=Math.max((y-my)/2+s*1.75,(e+s*1.25)/.8,mw*.62/.8,.4)*1.1;return{x:a[4]||0,y:(y+my)/2+s*.12,z:Math.max(a[2],a[6]||0)+s*.5,h:hr};
+}
+function maske(i,cv){ // gewölbtes Netz mit dem Selfie
+ var L=gesicht(i);if(!L)return null;var f=196/180,h=L.h*2*f,w=L.h*1.6*(160/144),g=new THREE.PlaneGeometry(w,h,12,14),p=g.attributes.position,k=.26/L.h;for(var j=0;j<p.count;j++){var x=p.getX(j),y=p.getY(j);p.setZ(j,-(x*x*1.25+y*y*.7)*k)}
+ var t=new THREE.CanvasTexture(cv);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,alphaTest:.05,side:THREE.DoubleSide}));m.material.onBeforeCompile=function(sh){sh.vertexShader=sh.vertexShader.replace("#include <project_vertex>","#include <project_vertex>\nvec4 vorn=projectionMatrix*(mvPosition+vec4(0.,0.,.9,0.));gl_Position.z=vorn.z/vorn.w*gl_Position.w;")}; /* liegt in der Tiefe vor Bart, Brille und Schnabel */m.position.set(L.x,L.y,L.z+.1);m.userData.weg=function(){t.dispose();g.dispose();m.material.dispose()};return m;
+}
 function bauen(i){ // fertige Figur: laune("n"|"j"|"t"), grau(0..1), zeit(t) für kleine Eigenbewegungen
  var c=cache[i];if(!c){var b=new Bau();b.lid=LIDER[i];F[i](b);c=cache[i]={};for(var k in b.g)c[k]=schmelz(b.g[k],1);AUGE[i]=b.auge}
  var G=new THREE.Group(),m=stoffe().farbe(),T={};["k","n","j","t","x"].forEach(function(k){if(c[k]){T[k]=netz(c[k],m);G.add(T[k])}});
@@ -247,7 +255,7 @@ function apparat(cv,px){var a={alpha:true,antialias:true,preserveDrawingBuffer:!
 function kamera(){var c=new THREE.PerspectiveCamera(24,1,.1,50);c.position.set(0,1.75,7.35);c.lookAt(0,1.3,0);return c}
 function knips(i,l){var k=i+l;if(foto[k])return foto[k];
  if(!R){R=apparat(null,232);scn=new THREE.Scene();cam=kamera()}
- var f=bauen(i);f.userData.laune(l);f.rotation.y=-.22;scn.add(f);R.render(scn,cam);foto[k]=R.domElement.toDataURL("image/png");scn.remove(f);f.userData.weg();return foto[k]}
+ var f=bauen(i);f.userData.laune(l);f.rotation.y=-.22;scn.add(f);R.render(scn,cam);if(!LAGE[i]){var ge=gesicht(i);if(ge){f.updateMatrixWorld(true);var pu=function(y){return new THREE.Vector3(ge.x,y,ge.z+.05).applyMatrix4(f.matrixWorld).project(cam)},pm=pu(ge.y),po=pu(ge.y+ge.h),pn=pu(ge.y-ge.h);LAGE[i]={x:(pm.x+1)/2,y:(1-pm.y)/2,h:(po.y-pn.y)/2}}}foto[k]=R.domElement.toDataURL("image/png");scn.remove(f);f.userData.weg();return foto[k]}
 // Alle Fotos nacheinander machen, ohne die Seite anzuhalten. fertig() wird nach jedem Schwung gerufen
 function fotos(schritt){
  if(!kannGL())return Promise.reject(new Error("webgl"));
@@ -258,9 +266,10 @@ function fotos(schritt){
 function schau(){
  var cv=document.createElement("canvas"),r=null,s,k,f=null,wer=-1,l="n",t0=0,lauf=false;cv.className="schau";cv.setAttribute("aria-hidden","true");
  function bild(t){if(!document.body.contains(cv)||!cv.offsetParent){lauf=false;return}requestAnimationFrame(bild);if(!f)return;var z=(t-t0)/1000,h=Math.max(0,1-z*1.6);f.rotation.y=Math.sin(z*.9)*.55+h*h*7;var q=l==="j"?Math.abs(Math.sin(z*5))*.16:0;f.position.y=q;f.scale.set(1-q*.2,1+Math.sin(z*2.4)*.012+q*.3,1);f.userData.zeit(z);r.render(s,k)}
- return{canvas:cv,zeige:function(i,laune){
+ var ma=null,mg=null;
+ return{canvas:cv,zeige:function(i,laune,ges){
   if(!kannGL())return false;
-  laden().then(function(){if(!r){r=apparat(cv,320);s=new THREE.Scene();k=kamera()}if(wer!==i){if(f){s.remove(f);f.userData.weg()}f=bauen(i);s.add(f);wer=i;t0=performance.now()}l=laune||"n";f.userData.laune(l);if(!lauf){lauf=true;requestAnimationFrame(bild)}}).catch(function(){cv.style.display="none"});return true}};
+  laden().then(function(){if(!r){r=apparat(cv,320);s=new THREE.Scene();k=kamera()}if(wer!==i){if(f){s.remove(f);f.userData.weg()}f=bauen(i);s.add(f);wer=i;t0=performance.now()}if(ma&&(ma.parent!==f||mg!==ges)){if(ma.parent)ma.parent.remove(ma);ma.userData.weg();ma=null}if(ges&&!ma){ma=maske(i,ges);if(ma)f.add(ma)}mg=ges;l=laune||"n";f.userData.laune(l);if(!lauf){lauf=true;requestAnimationFrame(bild)}}).catch(function(){cv.style.display="none"});return true}};
 }
-return{schau:schau,laden:laden,kannGL:kannGL,bauen:bauen,fotos:fotos,foto:function(i,l){return foto[i+(l||"n")]||""},Bau:Bau,schmelz:schmelz,netz:netz,stoffe:function(){return stoffe()},eck:function(w,h,r){return eck(w,h,r)},apparat:apparat,kamera:kamera,anzahl:F.length};
+return{maske:maske,lage:function(i){return LAGE[i]},schau:schau,laden:laden,kannGL:kannGL,bauen:bauen,fotos:fotos,foto:function(i,l){return foto[i+(l||"n")]||""},Bau:Bau,schmelz:schmelz,netz:netz,stoffe:function(){return stoffe()},eck:function(w,h,r){return eck(w,h,r)},apparat:apparat,kamera:kamera,anzahl:F.length};
 })();
