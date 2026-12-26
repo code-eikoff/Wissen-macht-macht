@@ -69,12 +69,13 @@ var SCREENS=["start","lobby","stage","end","phone","join","settings"],isPhone=fa
 function screen(n){SCREENS.forEach(function(s){show(s,s===n)});fit()}
 // Handy: nichts soll über den Rand ragen. Erst etwas kleiner schreiben, dann Beiwerk (data-w, kleine Zahl zuerst) weglassen, dann weiter verkleinern
 function fitMob(R,s,size){
- var m=s.id==="phone"?$("pmain"):s,W=Array.prototype.slice.call(m.querySelectorAll("[data-w]")).sort(function(a,b){return a.getAttribute("data-w")-b.getAttribute("data-w")}),klein=size*.86,min=10.5;
- W.forEach(function(e){e.classList.remove("raus")});s.classList.remove("rollt");
+ var m=s.id==="phone"?$("pmain"):s,W=Array.prototype.slice.call(m.querySelectorAll("[data-w]")).sort(function(a,b){return a.getAttribute("data-w")-b.getAttribute("data-w")}),klein=size*.86,min=13;
+ W.forEach(function(e){e.classList.remove("raus")});s.classList.remove("rollt");s.classList.remove("knapp");
  for(var i=0;i<40;i++){
   if(fitS!==size){fitS=size;R.style.fontSize=size+"px"}
   if(m.scrollHeight<=m.clientHeight+1)return;
-  if(size>klein||!W.length&&size>min)size=Math.max(W.length?klein:min,size*.965);else if(W.length)W.shift().classList.add("raus");else break;
+  if(size<=klein&&!s.classList.contains("knapp"))s.classList.add("knapp"); // erst das Bild etwas kleiner, dann Beiwerk weg
+  else if(size>klein||!W.length&&size>min)size=Math.max(W.length?klein:min,size*.965);else if(W.length)W.shift().classList.add("raus");else break;
  }
  if(m.scrollHeight>m.clientHeight+1)s.classList.add("rollt"); // letzter Ausweg auf winzigen Schirmen
 }
@@ -457,20 +458,27 @@ $("go").onclick=function(){Spiel.start()};$("leave").onclick=closeTV;$("next").o
 var setView=null; // {get,set,done,ph}, solange die Seite offen ist
 function drawSet(){
  if(!setView||$("settings").hidden)return;var now=setView.get(),a=document.activeElement&&document.activeElement.getAttribute("data-s");
- var ph=setView.ph,GR=[["Ablauf",["rn","qn","wahl","aend","fin","go"]],["Inhalt",["typ","df"]],["Zeit",["sec","wt","tempo","gone"]],["Stimmung",["hum","mod","plap","meme","selfie"]],["Medien",["snd","d3","vid","zoom","mus"]]],rs=setView.r||0;
- var reiter=ph?box("reiter",GR.map(function(g,i){var b=btn(i===rs?"on":"",g[0],function(){setView.r=i;drawSet()});b.setAttribute("aria-pressed",i===rs);return b})):null;
- fill($("setl"),[reiter].concat(SETS.filter(function(s){return!ph||GR[rs][1].indexOf(s[0])>=0}).map(function(s){
+ var ph=setView.ph,GR=[["Ablauf",["rn","qn","wahl","aend","fin"]],["Inhalt",["typ","df","mus"]],["Zeit",["sec","wt","tempo","go","gone"]],["Stimmung",["hum","mod","plap","meme","selfie"]],["Medien",["snd","d3","vid","zoom"]]],rs=setView.r||0;
+ var reiter=box("reiter",GR.map(function(g,i){var b=btn(i===rs?"on":"",g[0],function(){setView.r=i;drawSet()});b.setAttribute("aria-pressed",i===rs);b.setAttribute("data-s","r"+i);return b}));
+ fill($("setl"),[reiter].concat(SETS.filter(function(s){return GR[rs][1].indexOf(s[0])>=0}).map(function(s){
   var r=el("div","srow"),m=el("div","mix");r.setAttribute("role","group");r.setAttribute("aria-label",s[1]);r.appendChild(box("",[el("b","",s[1]),s[4]?el("small","","Tippt an, was ihr spielen wollt. Mehrere gehen auch."):null]));
   if(s[4]){var al=now[s[0]].length===s[3].length,ab=btn(al?"on":"","Alle",function(){setView.set(s[0],"*");drawSet()});ab.setAttribute("aria-pressed",al);ab.setAttribute("data-s",s[0]+":*");m.appendChild(ab)}
   s[3].forEach(function(v){var on=s[4]?!al&&now[s[0]].indexOf(v[0])>=0:now[s[0]]===v[0],b=btn(on?"on":"",v[1],function(){setView.set(s[0],v[0]);drawSet()});b.setAttribute("aria-pressed",on);b.setAttribute("data-s",s[0]+":"+v[0]);m.appendChild(b)});
-  r.appendChild(m);return r})));if(ph)fit();
+  r.appendChild(m);return r})));fit();
  if(a){var f=$("setl").querySelector('[data-s="'+a+'"]');if(f)f.focus()}
 }
 function openSet(v){setView=v;show("sab",!!O&&O.pl.some(function(p){return p[6]}));screen("settings");drawSet();fit();if(!v.ph)$("sok").focus();scrollTo(0,0)}
 function closeSet(){if(!setView)return;var d=setView.done;setView=null;d()}
-$("sok").onclick=closeSet;$("sab").onclick=function(){if(setView){setView.set("abend",0);show("sab",false)}};$("sdef").onclick=function(){if(setView){setView.set("*",0);drawSet()}};
+$("sok").onclick=closeSet;$("sab").onclick=function(){if(setView){setView.set("abend",0);show("sab",false)}};$("sdef").onclick=function(){if(setView)ask("Alle Einstellungen auf Standard zurücksetzen?","Behalten",setZu,"Zurücksetzen",function(){setZu();if(setView){setView.set("*",0);drawSet()}})};
+function setZu(){show("over",false);$("sdef").focus()}
 $("opts").onclick=function(){openSet({get:Spiel.set,set:Spiel.change,done:function(){screen("lobby");drawn="";drawTV(O);$("opts").focus()}})};
 
+// Dialog, Menü und Kamera halten den Fokus bei sich, Escape schließt sie
+document.addEventListener("keydown",function(e){
+ var d=!$("over").hidden?$("over"):document.querySelector(".selfie")||document.querySelector(".blatt");if(!d||e.keyCode!==9)return;
+ var l=Array.prototype.filter.call(d.querySelectorAll("button,input"),function(b){return!b.disabled&&!b.hidden&&b.offsetParent!==null}),i=l.indexOf(document.activeElement);if(!l.length)return;
+ e.preventDefault();l[(i+(e.shiftKey?-1:1)+l.length)%l.length].focus();
+});
 // ---------- Fernbedienung ----------
 var backAt=0;
 function back(){

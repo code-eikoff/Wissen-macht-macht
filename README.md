@@ -6,7 +6,7 @@ Partyspiel für den Fernseher und bis zu 10 Handys: https://code-eikoff.github.i
 
 ## Ablauf
 
-1. **Thema wählen:** Drei Karten liegen aus, alle stimmen am Handy ab.
+1. **Thema wählen:** Vier Karten liegen aus, alle stimmen am Handy ab.
 2. **Antworten:** Die Antworten stehen nur auf den Handys.
 3. **Finale:** Die Punkte geben den Vorsprung auf dem Weg zum Thron. Jede richtige Antwort bringt eine Stufe, die schnellste zwei. Wer zuerst oben ist, gewinnt.
 
