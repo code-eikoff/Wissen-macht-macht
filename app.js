@@ -418,7 +418,7 @@ $("go").onclick=function(){Spiel.start()};$("leave").onclick=closeTV;$("next").o
 var setView=null; // {get,set,done,ph}, solange die Seite offen ist
 function drawSet(){
  if(!setView||$("settings").hidden)return;var now=setView.get(),a=document.activeElement&&document.activeElement.getAttribute("data-s");
- var ph=setView.ph,GR=[["Ablauf",["rn","qn","wahl","fin","go"]],["Inhalt",["typ","df"]],["Zeit",["sec","wt","tempo","gone"]],["Stimmung",["hum","mod","meme","selfie"]],["Medien",["snd","d3","vid","zoom","mus"]]],rs=setView.r||0;
+ var ph=setView.ph,GR=[["Ablauf",["rn","qn","wahl","fin","go"]],["Inhalt",["typ","df"]],["Zeit",["sec","wt","tempo","gone"]],["Stimmung",["hum","mod","plap","meme","selfie"]],["Medien",["snd","d3","vid","zoom","mus"]]],rs=setView.r||0;
  var reiter=ph?box("reiter",GR.map(function(g,i){var b=btn(i===rs?"on":"",g[0],function(){setView.r=i;drawSet()});b.setAttribute("aria-pressed",i===rs);return b})):null;
  fill($("setl"),[reiter].concat(SETS.filter(function(s){return!ph||GR[rs][1].indexOf(s[0])>=0}).map(function(s){
   var r=el("div","srow"),m=el("div","mix");r.setAttribute("role","group");r.setAttribute("aria-label",s[1]);r.appendChild(box("",[el("b","",s[1]),s[4]?el("small","","Tippt an, was ihr spielen wollt. Mehrere gehen auch."):null]));

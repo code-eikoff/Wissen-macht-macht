@@ -36,7 +36,11 @@ Jeder kann in der Lobby oder im Menü ein Selfie machen, es sitzt dann als Gesic
 
 ## Spielleiter
 
-Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Seine Sätze sind vorab mit einer Gemini-Stimme („Sadachbia“) aufgenommen und liegen in `stimme/ton`. Weil es Aufnahmen sind, spricht er keine Spielernamen, die stehen in der Sprechblase. Was noch nicht aufgenommen ist, steht nur als Text da. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
+Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Seine Sätze sind vorab mit einer Gemini-Stimme („Sadachbia“) aufgenommen und liegen in `stimme/ton`. Rund 400 Vornamen und alle Figurennamen sind einzeln aufgenommen, damit er Leute direkt ansprechen kann. Fehlt ein Name, nimmt er den Namen der Figur. Kurze Bausteine („Och nö.“, „Ich notiere das.“) hängt er zufällig vor oder hinter einen Spruch.
+
+Wenn sich länger nichts tut, ruft er dazwischen: in der Lobby, bei der Themenwahl, kurz vor Ablauf der Zeit und wenn alle auf eine Person warten. Das lässt sich unter Einstellungen, „Zwischenrufe des Spielleiters“, abschalten.
+
+ Was noch nicht aufgenommen ist, steht nur als Text da. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
 
 ## Aussehen
 
