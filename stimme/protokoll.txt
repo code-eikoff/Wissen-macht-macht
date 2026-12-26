@@ -11,11 +11,11 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-gesamt 2502 vorhanden 1722
-Anfrage 1 flash-tts spruch : 24 von 24 | insgesamt 1746
-Anfrage 2 flash-tts spruch : 24 von 24 | insgesamt 1770
-429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 17h42m2s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+gesamt 2502 vorhanden 1770
+Anfrage 1 flash-tts spruch : 24 von 24 | insgesamt 1794
+Anfrage 2 flash-tts spruch : 24 von 24 | insgesamt 1818
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 16h9m7s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
 Kontingent verbraucht: gemini-3.8-flash-tts
-429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-lite-tts (limit: 10 requests per day on Free Tier). Please retry in 17h42m2s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-lite-tts (limit: 10 requests per day on Free Tier). Please retry in 16h9m7s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
 Kontingent verbraucht: gemini-3.8-flash-lite-tts
-vorhanden 1770 von 2502
+vorhanden 1818 von 2502
