@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/runner/work/Wissen-macht-macht/Wissen-macht-macht/stimme/bilder.py", line 76, in <module>
+    L = liste(); erg = {}; klein = {}; p = AUS + "/ergebnis.json"
+        ^^^^^^^
+  File "/home/runner/work/Wissen-macht-macht/Wissen-macht-macht/stimme/bilder.py", line 14, in liste
+    return json.loads(subprocess.run(["node", "-e", js], capture_output=True, check=True).stdout)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '-e', 'const fs=require("fs"),vm=require("vm");global.window=global;fs.readdirSync(".").filter(f=>/^bilder\\d*\\.js$/.test(f)).sort().forEach(f=>vm.runInThisContext(fs.readFileSync(f,"utf8")));\n    const q=fs.readFileSync("quellen.js","utf8"),i=q.indexOf("var ALLE=null;");vm.runInThisContext(q.slice(i,q.indexOf("// Umrisse:",i)));process.stdout.write(JSON.stringify(bilder().map(b=>[b.u,b.c+(b.g||""),b.a,b.i||""])))']' returned non-zero exit status 1.
