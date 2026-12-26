@@ -136,7 +136,7 @@ function unlock(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioConte
 // ---------- Bild, Ton und Video bereitstellen (nur auf dem leitenden Gerät) ----------
 // Fernseher und Handys zeigen gern selbst an, was gerade läuft. Dort soll nichts vom Song verraten werden
 if(navigator.mediaSession&&window.MediaMetadata)try{navigator.mediaSession.metadata=new MediaMetadata({title:"Wissen macht Macht",artist:"Welcher Song ist das?",artwork:[]})}catch(e){}
-var audio=new Audio(),yt=null,ytReady=null,vidOn=false;audio.preload="auto";
+var audio=new Audio(),yt=null,ytReady=null,vidOn=false,ys=null,vorab=null,zaeh=0;audio.preload="auto";
 var SILENCE=(function(){var n=800,s="RIFF",le=function(v,b){for(var o="",i=0;i<b;i++)o+=String.fromCharCode(v>>(8*i)&255);return o};s+=le(36+n,4)+"WAVEfmt "+le(16,4)+le(1,2)+le(1,2)+le(8000,4)+le(8000,4)+le(1,2)+le(8,2)+"data"+le(n,4);for(var i=0;i<n;i++)s+="\x80";return"data:audio/wav;base64,"+btoa(s)})();
 var EMO="https://cdn.jsdelivr.net/npm/@twemoji/svg@15.0.0/";
 function thumb(id){return"https://i.ytimg.com/vi/"+encodeURIComponent(id)+"/hqdefault.jpg"}
@@ -151,30 +151,69 @@ function arm(q,cb){
  var i=new Image();i.onload=function(){if(i.naturalHeight)RATIO[m.u]=i.naturalWidth/i.naturalHeight;cb(true)};i.onerror=function(){cb(false)};i.src=m.k==="vid"?thumb(m.u):m.u;
 }
 function halt(soft){if(soft)return;audio.onerror=audio.onplaying=null;audio.pause();show("sound",false);killVid()}
-$("sound").onclick=function(){if(!yt)unlock();var m=Spiel.song();if(yt&&yt.unMute){yt.unMute();yt.playVideo()}else if(m&&m.k==="ton"){audio.src=m.u;audio.loop=true;audio.play()}show("sound",false)};
+$("sound").onclick=function(){if(ys){tonFest();return}if(!yt)unlock();var m=Spiel.song();if(yt&&yt.unMute){yt.unMute();yt.playVideo()}else if(m&&m.k==="ton"){audio.src=m.u;audio.loop=true;audio.play()}show("sound",false)};
 function loadYT(){if(!ytReady)ytReady=new Promise(function(ok,no){window.onYouTubeIframeAPIReady=ok;var s=document.createElement("script");s.src="https://www.youtube.com/iframe_api";s.onerror=function(){ytReady=null;no(new Error("yt"))};document.head.appendChild(s)});return ytReady}
-function killVid(){if(yt){try{yt.destroy()}catch(e){}yt=null}vidOn=false;$("vid").textContent="";show("vid",false)}
-function video(id,cb){
- var once=false,fin=function(v){if(!once){once=true;cb(v)}};
- loadYT().then(function(){
-  killVid();var f=document.createElement("iframe");f.id="yt";f.title="YouTube-Video";f.tabIndex=-1; // iframe selbst anlegen, damit die Referrer-Regel sicher gesetzt ist (sonst Fehler 153)
-  f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture");
-  f.src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?enablejsapi=1&autoplay=1&controls=0&rel=0&playsinline=1&fs=0&iv_load_policy=3&origin="+encodeURIComponent(location.origin);
-  $("vid").appendChild(f);vidOn=true;placeVid();
-  yt=new YT.Player("yt",{events:{onReady:function(e){var p=e.target;if(duck&&p.setVolume)p.setVolume(18);p.playVideo();anstoss(p,function(){return once||!vidOn},function(){show("sound",true);$("sound").focus()})},onStateChange:function(e){if(e.data===1)fin(true);if(e.data===0&&yt)e.target.playVideo()},onError:function(){fin(false)}}});
-  setTimeout(function(){fin(true)},6500);
- }).catch(function(){fin(false)});
+// Ein Video läuft in einem eigenen Kasten. Es gibt zwei: Während der Ansage lädt das nächste schon stumm und unsichtbar vor,
+// denn mit Werbeblocker lässt sich YouTube beim Start gern einige Sekunden Zeit.
+function spieler(id){
+ var kasten=$("vid").childNodes.length?$("vid2"):$("vid"),v={id:id,b:kasten,da:false,an:false,weg:false,err:false},f=document.createElement("iframe");
+ f.id="yt"+(++zaeh);f.title="YouTube-Video";f.tabIndex=-1; // iframe selbst anlegen, damit die Referrer-Regel sicher gesetzt ist (sonst Fehler 153)
+ f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture");
+ f.src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?enablejsapi=1&autoplay=1&mute=1&controls=0&rel=0&playsinline=1&fs=0&iv_load_policy=3&origin="+encodeURIComponent(location.origin);
+ kasten.style.cssText="";kasten.className="vidbox vorab";kasten.hidden=false;kasten.appendChild(f);
+ loadYT().then(function(){if(v.weg)return;v.p=new YT.Player(f.id,{events:{
+  onReady:function(e){if(v.weg)return;v.da=true;e.target.mute();e.target.playVideo()},
+  onStateChange:function(e){if(v.weg)return;if(e.data===1&&!v.an){e.target.pauseVideo();e.target.seekTo(0,true)}if(e.data===0&&v.an)e.target.playVideo()},
+  onError:function(){v.err=true}}})}).catch(function(){v.err=v.netz=true});
+ return v;
 }
-// Manche Browser erlauben Ton erst nach einem Antippen. Dann läuft das Video wenigstens stumm, mit Knopf für den Ton
-function anstoss(p,an,laut){setTimeout(function(){if(an()||!p.mute)return;try{p.mute();p.playVideo();laut()}catch(e){}},2600)}
+function wegmit(v){if(!v)return;v.weg=true;if(v.p)try{v.p.destroy()}catch(e){}v.b.textContent="";v.b.hidden=true}
+function killVid(alles){if(ys){wegmit(ys);ys=yt=null;show("sound",false)}if(alles){wegmit(vorab);vorab=null}vidOn=false}
+function vorladen(q){ // nächste Frage ist ein Video: schon mal anlaufen lassen
+ if(!tv||!q||!q.m||q.m.k!=="vid"||Spiel.set().vid!=="play"||vorab&&vorab.id===q.m.u||ys&&ys.id===q.m.u)return;wegmit(vorab);vorab=spieler(q.m.u);
+}
+function zeitVon(p){try{return p&&p.getCurrentTime?p.getCurrentTime()||0:0}catch(e){return 0}}
+function zustand(p){try{return p&&p.getPlayerState?p.getPlayerState():-1}catch(e){return -1}}
+var lahm=0; // wie oft ein Video gar nicht in Gang kam
+function video(id,cb){ // cb erst, wenn das Bild wirklich läuft. So lange steht die Uhr
+ killVid();var v=vorab&&vorab.id===id&&!vorab.err?vorab:null;if(!v){wegmit(vorab);v=spieler(id)}vorab=null;
+ v.an=true;ys=v;v.b.className="vidbox";vidOn=true;placeVid();var t0=Date.now(),frist=lahm>1?9000:25000,los=false,ruhig=0;
+ (function schau(){
+  if(v.weg||ys!==v)return;
+  if(v.err&&!v.netz){killVid();cb(false);return} // gesperrtes Video: ein anderes nehmen
+  if(v.da&&!los){los=true;yt=v.p;v.p.playVideo()}
+  var z=zustand(v.p);if(los&&z===1&&zeitVon(v.p)>.15){lahm=0;tonAn(v);cb(true);return}
+  if(v.netz||Date.now()-t0>frist){lahm++;killVid();cb(true);return} // YouTube antwortet nicht: mit dem Vorschaubild spielen
+  if(los&&(z===-1||z===5||z===2)){if(++ruhig===25){show("sound",true);$("sound").focus()}}else ruhig=0; // Browser verbietet auch den stummen Start
+  setTimeout(schau,200);
+ })();
+}
+// Videos starten stumm, das erlaubt jeder Browser. Sobald das Bild läuft, geht der Ton an. Verbietet der Browser das, bleibt ein Knopf
+function laut(p){p.unMute();if(p.setVolume)p.setVolume(duck?18:100)}
+function tonAn(v){
+ try{laut(v.p)}catch(e){return}
+ setTimeout(function(){if(ys!==v)return;var z=zustand(v.p),still=v.p.isMuted&&v.p.isMuted();if(z===1&&!still||z===3)return;if(z!==1){v.p.mute();v.p.playVideo()}show("sound",true);$("sound").focus()},1000);
+}
+function tonFest(){if(yt)try{laut(yt);yt.playVideo()}catch(e){}show("sound",false)}
+["pointerdown","keydown"].forEach(function(n){document.addEventListener(n,function(){if(ys&&!$("sound").hidden)tonFest()},true)}); // jede Taste der Fernbedienung genügt
+// Stockt das Video mitten in der Frage, hält die Uhr an, zusammen höchstens 20 Sekunden je Frage
+var clipP=null,stock={k:"",t:-1,n:0};
+setInterval(function(){
+ if(!O||!Spiel.on()||O.p!=="ask"||!O.q||!O.q.m||O.q.m.k!=="vid")return;var p=tv?vidOn&&yt:O.f.vid==="play"&&clipP;if(!p)return;
+ if(stock.k!==O.k)stock={k:O.k,t:-1,n:0};var t=zeitVon(p.p||p),z=zustand(p.p||p);if(t===stock.t||t===0){if(z!==2&&z!==0&&stock.n<40&&!(p.fest)){stock.n++;Spiel.warten(500)}}stock.t=t;
+},500);
 var cn=0;
 function clip(d,id){ // Video direkt im Bilderrahmen am Handy
  loadYT().then(function(){
   if(!document.body.contains(d))return;var alt=d.firstChild,f=document.createElement("iframe"),n="ytc"+(++cn),ok=false;f.id=n;f.title="YouTube-Video";
   f.setAttribute("referrerpolicy","strict-origin-when-cross-origin");f.setAttribute("allow","autoplay; encrypted-media; picture-in-picture; fullscreen");f.setAttribute("allowfullscreen","");
-  f.src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?enablejsapi=1&autoplay=1&controls=1&rel=0&playsinline=1&iv_load_policy=3&origin="+encodeURIComponent(location.origin);
+  f.src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?enablejsapi=1&autoplay=1&mute=1&controls=1&rel=0&playsinline=1&iv_load_policy=3&origin="+encodeURIComponent(location.origin);
   d.textContent="";d.appendChild(f);
-  var p=new YT.Player(n,{events:{onReady:function(){p.playVideo();anstoss(p,function(){return ok},function(){var b=btn("abspielen laut","Ton einschalten",function(){p.unMute();if(p.setVolume)p.setVolume(100);p.playVideo();d.removeChild(b)});if(document.body.contains(d))d.appendChild(b)})},onStateChange:function(e){if(e.data===1)ok=true},onError:function(){d.textContent="";d.appendChild(alt)}}});
+  var k={p:null,fest:false};clipP=k;
+  function knopf(){if(!document.body.contains(d)||d.querySelector(".laut"))return;var b=btn("abspielen laut","Ton einschalten",function(){laut(k.p);k.p.playVideo();d.removeChild(b)});d.appendChild(b)}
+  k.p=new YT.Player(n,{events:{onReady:function(){k.p.mute();k.p.playVideo()},onStateChange:function(e){
+   if(e.data!==1||ok)return;ok=true;laut(k.p);setTimeout(function(){if(!document.body.contains(f))return;if(zustand(k.p)!==1&&zustand(k.p)!==3){k.p.mute();k.p.playVideo();knopf()}else if(k.p.isMuted&&k.p.isMuted())knopf()},1000)},
+   onError:function(){k.fest=true;d.textContent="";d.appendChild(alt)}}});
  }).catch(function(){});
 }
 // Solange der Herold spricht, wird es leiser
@@ -193,7 +232,7 @@ function spruch(o){return o.sa&&o.sa[1]?box("spruch",[figur(HEROLD,o.p==="end"||
 // Bei Bildern und Videos bekommt das Bild fast den ganzen Schirm
 function gross(o){return o.p==="ask"&&o.q.m&&o.q.m.k!=="ton"||o.p==="load"&&o.top==="k"&&o.f.vid==="play"}
 // Das Video liegt frei über der Bühne, denn ein umgehängtes iframe würde neu laden
-function placeVid(){var s=document.querySelector(".vidslot"),v=$("vid");if(!vidOn||!s||$("stage").hidden){if(!v.hidden&&(!vidOn||!s))v.hidden=true;return}var r=s.getBoundingClientRect(),q=$("stage").getBoundingClientRect();v.hidden=false;v.style.left=r.left-q.left+"px";v.style.top=r.top-q.top+"px";v.style.width=r.width+"px";v.style.height=r.height+"px"}
+function placeVid(){var s=document.querySelector(".vidslot"),v=ys&&ys.b;if(!v)return;if(!vidOn||!s||$("stage").hidden){if(!v.hidden&&(!vidOn||!s))v.hidden=true;return}var r=s.getBoundingClientRect(),q=$("stage").getBoundingClientRect();v.hidden=false;v.style.left=r.left-q.left+"px";v.style.top=r.top-q.top+"px";v.style.width=r.width+"px";v.style.height=r.height+"px"}
 
 // ---------- Gemeinsame Bausteine ----------
 // Rahmengröße: so groß wie möglich im erlaubten Feld, im Seitenverhältnis des Bildes
@@ -257,9 +296,9 @@ function zusatz(o){ // Zeile unter der Auflösung
 var O=null,lastK="",drawn="",clockEnd=0,clockLen=1,lastTick=0;
 function hostTV(){
  if(isLocal)return;if(!subtle){$("msg").textContent="Dieser Browser ist zu alt für die sichere Verbindung. Bitte einen aktuelleren verwenden.";return}
- tv=true;unlock();Moderator.wecken();full(true);awake();screen("lobby");saal3(Spiel.set().d3);Spiel.lead({view:drawTV,emo:ruf,foto:Selfie.setz,arm:arm,stop:halt,qr:drawQR});$("opts").focus();
+ tv=true;unlock();Moderator.wecken();full(true);awake();screen("lobby");if(Spiel.set().typ.indexOf("k")>=0&&Spiel.set().vid==="play")loadYT().catch(function(){});saal3(Spiel.set().d3);Spiel.lead({view:drawTV,emo:ruf,foto:Selfie.setz,vor:vorladen,arm:arm,stop:halt,qr:drawQR});$("opts").focus();
 }
-function closeTV(){memeZeigen({});Spiel.close();Selfie.leer();Moderator.still();leise(false);tv=false;O=null;lastK=drawn="";show("over",false);screen("start");Welt.leer();$("host").focus()}
+function closeTV(){memeZeigen({});Spiel.close();killVid(true);Selfie.leer();Moderator.still();leise(false);tv=false;O=null;lastK=drawn="";show("over",false);screen("start");Welt.leer();$("host").focus()}
 // Thronsaal in 3D an- oder ausschalten. Geht es nicht, bleibt das einfache Bild
 var fertig=0,kein3=false,alt3=null; // nach einem Fehlschlag erst wieder versuchen, wenn jemand die Einstellung umschaltet
 function melde(t){var d=$("melde");d.textContent=t;d.hidden=false;clearTimeout(melde.t);melde.t=setTimeout(function(){d.hidden=true},9000)}
@@ -334,7 +373,7 @@ function drawTV(o){
  $("stage").className=gross(o)?"gross":o.fi?"fin":/^[bk]/.test(o.top||"")&&/load|ask|reveal/.test(o.p)||o.top==="p:m"||o.top==="x"&&/pick|reveal/.test(o.p)?"bild":"";show("cast",!o.fi&&!gross(o));
  var q=o.q,t=o.top&&o.p!=="door"?thema(o.top):null;
  fill($("tag"),gross(o)?[el("b","",q?q.q:"Wie oft wurde dieses Video angeklickt?")]:o.fi?[el("b","","Finale")]:t?[zeichen(o.top),el("b","",t[1])]:[el("b","","Thema wählen")]);
- $("prog").textContent=o.fi?(o.p==="fin"?"":"Frage "+Math.max(1,o.n)):"Runde "+o.r+" von "+o.f.rn+(o.cn>1&&o.n?", Frage "+o.n+" von "+o.cn:"");
+ $("prog").textContent=o.p==="load"&&o.top==="k"&&o.f.vid==="play"?"Video lädt. Die Uhr startet erst, wenn es läuft.":o.fi?(o.p==="fin"?"":"Frage "+Math.max(1,o.n)):"Runde "+o.r+" von "+o.f.rn+(o.cn>1&&o.n?", Frage "+o.n+" von "+o.cn:"");
  if(o.p==="ask"&&gross(o))$("prog").textContent=(o.nt?o.nt+" ":"")+o.pl.filter(function(p){return p[4]&&p[5]}).length+" von "+o.pl.filter(function(p){return p[4]}).length+" haben getippt";
  var sp=Welt.an()&&!(o.p==="fin"||o.fi&&o.p==="reveal"||o.p==="reveal"&&/^[bk]/.test(o.top||""))?null:spruch(o);fill($("sprech"),gross(o)||!sp?[]:[sp]);show("sprech",!!sp&&!gross(o));
  $("next").textContent={door:"Auslosen",intro:"Los",ask:"Auflösen",write:"Abstimmen",pick:"Auflösen",reveal:o.la===2?o.f.fin?"Zum Finale":"Zur Siegerehrung":"Weiter",fin:"Los"}[o.p]||"Weiter";$("next").disabled=o.p==="load";
