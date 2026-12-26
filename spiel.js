@@ -7,7 +7,8 @@ var SETS=[
  ["wahl","Thema wählen","alle",[["alle","Alle stimmen ab"],["rum","Reihum"],["los","Zufall"]]],
  ["typ","Was gespielt wird","wbmkxsrgp",[["w","Wissen"],["b","Bilder"],["m","Musik"],["k","Klickschätzer"],["x","Wortschwindel"],["s","Schätzen"],["r","Reihenfolge"],["g","Minispiele"],["p","Partyrunden"]],1],
  // Feinauswahl der Bilderrätsel: erst die Arten, dann je Art die Themen. Die Einstellungsseite zeigt immer nur einen dieser Themenblöcke
- ["bart","Bilderrätsel: Arten","kgotpdzefu",[["k","Wer hat's gemalt?"],["g","Szenen"],["o","Orte"],["t","Tiere"],["p","Personen"],["d","Dinge"],["z","Ganz nah dran"],["e","Emojis"],["f","Flaggen"],["u","Umrisse"]],1],
+ ["bart","Bilderrätsel: Arten","kgotpdzfu",[["k","Wer hat's gemalt?"],["g","Szenen"],["o","Orte"],["t","Tiere"],["p","Personen"],["d","Dinge"],["z","Ganz nah dran"],["f","Flaggen"],["u","Umrisse"]],1],
+ ["emo","Emoji-Rätsel",0,[[0,"Aus"],[1,"An"]]],
  ["bk","Gemälde aus","1234",[["1","Impressionismus"],["2","Alte Meister"],["3","1700 bis 1880"],["4","Moderne"]],1],
  ["bg","Szenen aus","BHML",[["B","Bibel"],["H","Heiligenlegenden"],["M","Griechen und Römer"],["L","Alltag von früher"]],1],
  ["bo","Orte","bn",[["b","Städte und Bauwerke"],["n","Natur"]],1],
@@ -93,7 +94,7 @@ function start(){
 }
 // Was schon dran war, merken sich auch die Handys (gedaechtnis.js)
 function verschicken(t){if(t&&link&&box)link.send(box.t+"alle",{ged:t})}
-function bildAn(k){return typ(k)!=="b"||S.bart.indexOf(k.charAt(2))>=0} // Feinauswahl der Bilderrätsel
+function bildAn(k){return typ(k)!=="b"||(k==="b:e"?!!S.emo:S.bart.indexOf(k.charAt(2))>=0)} // Feinauswahl der Bilderrätsel
 function doors(){ // vier Karten mit verschiedenen Spielarten. Was in dieser Partie oder heute Abend schon dran war, kommt nicht noch einmal
  var n3=all().length>2,T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0&&bildAn(t[0])&&(S.hum==="schwarz"||!dunkel(t[0]))&&(n3||typ(t[0])!=="p")}),H=Quellen.heute(),last=G.old.length?typ(G.old[G.old.length-1]):"",res=[];
  if(!T.length)T=THEMEN.filter(function(t){return typ(t[0])==="w"}); // Partyrunden brauchen drei Leute
