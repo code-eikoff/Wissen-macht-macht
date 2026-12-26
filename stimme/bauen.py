@@ -11,6 +11,8 @@ OHR = sherpa_onnx.OfflineRecognizer.from_whisper(encoder=W + "encoder.int8.onnx"
 ROLLE = ("Deutscher Showmaster einer frechen Quizsendung am Samstagabend. Muttersprachler, akzentfreies Hochdeutsch, lebendige Satzmelodie. ")
 STIL = {"spruch": ROLLE + "Triefend vor Ironie und Sarkasmus: gespielt höflich, innerlich fassungslos über die Kandidaten, süffisantes Lächeln in der Stimme, "
                   "trockenes Timing, gedehnte Betonung auf dem spöttischen Wort, Pointen knochentrocken abgesetzt. Nie albern, nie geschrien.",
+        "kurz": ROLLE + "Kurze Einwürfe zwischen zwei Sätzen: spontan, trocken, spöttisch, jeder mit eigener Betonung. "
+                "Jeder Einwurf steht für sich, danach folgt eine deutliche Pause.",
         "frage": ROLLE + "Liest einzelne Quizfragen vor: zügig, klar und deutlich, das wichtigste Wort betont, Stimme geht bei Fragen natürlich nach oben, "
                  "mit einem leicht süffisanten Unterton, als wüsste er schon, dass es gleich keiner weiß.",
         "name": ROLLE + "Ruft einzelne Kandidaten beim Namen auf: kurz, laut und mit süffisantem Tadel, so wie man jemanden anspricht, der gerade Unsinn gemacht hat. "
@@ -69,11 +71,12 @@ def aufnehmen(gruppe, streng, modell):
         if np.mean(aehnlich) > .45:
             for g, (a, b) in zip(gruppe, T): speichern(x[a:b], sr, "stimme/ton/%s.mp3" % g[0]); fertig.append(g[0])
             return fertig
+    if gruppe[0][2] == "kurz": streng = min(streng, .72)
     if namen: streng = min(streng, .66)
     for g, t, z in zip(gruppe, texte, zuordnen(texte, worte)):
         if not z: print("  fehlt:", t); continue
         y = x[T[z[0]][0]:T[z[1] - 1][1]]; ge = hoere(y, sr); q = max(gleich(ge, t), gleich(" ".join(worte[z[0]:z[1]]), t)); tempo = len(t) / (len(y) / sr)
-        if q < streng or not (3 if namen else 5) < tempo < 30: print("  verworfen %.2f %.0f/s: %s | %s" % (q, tempo, t, ge)); continue
+        if q < streng or not (3 if namen else 3.5 if g[2] == "kurz" else 5) < tempo < 30: print("  verworfen %.2f %.0f/s: %s | %s" % (q, tempo, t, ge)); continue
         speichern(y, sr, "stimme/ton/%s.mp3" % g[0]); fertig.append(g[0])
     return fertig
 def liste():
@@ -90,7 +93,7 @@ def sichern():
     subprocess.run("git add stimme toene.js && (git diff --cached --quiet || git commit -qm 'Neue Aufnahmen des Herolds') && git pull -q --rebase && git push -q", shell=True)
 
 L, da = liste(); print("gesamt", len(L), "vorhanden", len(da), flush=True); runde = 0; leer = set()
-GROESSE = {"name": 76, "spruch": 24, "frage": 42}  # gratis sind je Modell nur 10 Anfragen am Tag
+GROESSE = {"name": 76, "kurz": 48, "spruch": 24, "frage": 42}  # gratis sind je Modell nur 10 Anfragen am Tag
 try:
     for streng in (.8, .74, .6):  # was beim ersten Mal nicht passt, kommt noch zweimal dran
         offen = [l for l in L if l[0] not in da]; paket = []

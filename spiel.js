@@ -18,6 +18,7 @@ var SETS=[
  ["go","Weiter nach der Auflösung","all",[["all","Alle bereit"],["half","Mehrheit bereit"],[8,"Nach 8 s"],[15,"Nach 15 s"]]],
  ["hum","Humor","frech",[["frech","Frech"],["schwarz","Rabenschwarz"]]],
  ["mod","Spielleiter","auto",[["auto","Mit Stimme"],["handy","Stimme am Handy"],["text","Nur Text"],["aus","Aus"]]],
+ ["plap","Zwischenrufe des Spielleiters",1,[[1,"An"],[0,"Aus"]]],
  ["snd","Geräusche",1,[[1,"An"],[0,"Aus"]]],
  ["meme","Memes und Sticker",1,[[1,"An"],[0,"Aus"]]],
  ["selfie","Selfies als Gesicht",1,[[1,"Erlaubt"],[0,"Aus"]]],
@@ -56,6 +57,24 @@ function ansage(){
  if(S.mod==="aus"||G.p==="load")return;if(G.p==="lobby"){G.sa=null;return}
  var neu="",l=P.slice().sort(function(a,b){return b.pts-a.pts});if(G.p==="reveal"&&!G.f&&l.length>1&&l[0].pts>l[1].pts){if(G.vorn&&G.vorn!==l[0].id)neu=l[0].name;G.vorn=l[0].id}
  var z={lauf:{},zeit:{}};P.forEach(function(p){z.lauf[p.id]=p.lauf||0;z.zeit[p.id]=p.t?(p.t-limit0[0])/1000:99});var t=Moderator.text(state(),neu,z);G.sa=t?[Date.now(),t[0],t[1]]:null;
+}
+// Zwischenrufe: Der Herold treibt an, wenn sich eine Weile nichts tut. Läuft viermal in der Sekunde mit
+var zw={k:"",n:0,ruf:0};
+function dazwischen(art,p,nurTon){
+ if(!S.plap||S.mod==="aus"||nurTon&&S.mod==="text"||G.sa&&Date.now()<G.sa[0]+Moderator.dauer(G.sa[2])+1800)return false; // nie ins eigene Wort fallen
+ var o=state(),e=Moderator.zwischen(o,art,p&&o.pl.filter(function(x){return x[0]===p.id})[0],nurTon);if(!e)return false;G.sa=[Date.now(),e[0],e[1]];sync();return true;
+}
+function plaudern(){
+ var g=G.p,k=tok(),h=all(),off=h.filter(function(p){return!done(p)}),seit=(Date.now()-G.at)/1000,rest=(endsAt-Date.now())/1000,q=G.Q,einer=off.length===1&&h.length>2?off[0]:null;
+ if(!S.plap||!h.length)return;if(zw.k!==k)zw={k:k,n:0,at:0,ruf:zw.ruf,w:Math.random()};
+ function einmal(art,p,ton){if(dazwischen(art,p,ton))zw.at=Date.now();zw.n++}
+ if(g==="lobby"||g==="reveal"&&!G.f&&S.go==="all"){ // höchstens dreimal, mit immer längeren Pausen
+  var letzte=Math.max(zw.at||0,G.at||0,G.sa?G.sa[0]:0);if(zw.n<3&&off.length&&Date.now()-letzte>(g==="lobby"?30:20)*1000*(1+zw.n*.6))einmal(einer?"warte":g==="lobby"?"warte":"weiter",einer);
+ }else if(g==="door"){if(!zw.n&&rest<5.5&&off.length)einmal("eile")}
+ else if(g==="write"){if(!zw.n&&seit>S.wt*.5&&off.length)einmal("federn");else if(zw.n<2&&rest<11&&off.length){zw.n=1;einmal("zeit")}}
+ else if(g==="ask"&&!zw.n&&!G.f&&q&&q.t!=="g"&&!(q.m&&/ton|vid/.test(q.m.k))){ // bei Musik und Video hält er den Mund
+  if(einer&&seit>9&&rest>5&&zw.w<.45)einmal("warte",einer,1);else if(rest<10.5&&off.length&&S.sec>=25&&zw.w>.4)einmal("zeit",null,1);
+ }
 }
 // ---------- Ablauf ----------
 function start(){
@@ -257,10 +276,10 @@ function msg(m){
  p.seen=Date.now();
  if(m.c==="emo"){ // Reaktion vom Handy: geht sofort weiter, ohne den Spielstand neu zu zeichnen
   var v=m.v|0;if(!S.meme||!Meme.RUFE[v]||Date.now()-(p.emo||0)<1400)return;p.emo=Date.now();
-  if(link&&box)link.send(box.t+"alle",{emo:[id,v]});if(emo)emo(id,v);return}
+  if(link&&box)link.send(box.t+"alle",{emo:[id,v]});if(emo)emo(id,v);if(/lobby|reveal|end/.test(G.p)&&Date.now()-zw.ruf>40000&&Math.random()<.35&&dazwischen("ruf",p))zw.ruf=Date.now();return}
  if(m.c==="foto"){ // Selfie: kleines Bild, geht verschlüsselt an alle Geräte der Runde und wird nirgends gespeichert
   if(!S.selfie)return;if(!m.v)delete BILD[id];else if(typeof m.v==="string"&&m.v.length<30000&&/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(m.v))BILD[id]={d:m.v,h:hash(m.v).slice(0,6)};else return;
-  fotoAn(id);sync();return}
+  fotoAn(id);if(m.v&&G.p==="lobby"&&!p.sf&&dazwischen("selfie",p))p.sf=1;sync();return}
  if(m.c==="fotos"){if(Date.now()-fotoT>2500){fotoT=Date.now();for(var f0 in BILD)fotoAn(f0)}return}
  if(m.c==="bye"&&id!==own){kick(id);delete out[id];return}
  var g=G.p,cur=m.k===tok();
@@ -295,6 +314,7 @@ function check(){
 }
 setInterval(function(){
  if(!on||!G)return;var l=limit();
+ plaudern();
  if(l&&Date.now()>endsAt+(G.p==="ask"||G.p==="write"?900:0))force();
  var t=byId(G.t);if(G.p==="door"&&G.t&&(!t||!here(t))){G.t="";sync()}
 },250);
