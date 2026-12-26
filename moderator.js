@@ -19,7 +19,8 @@ function hole(n){return fetch("stimme/ton/"+n+".mp3").then(function(r){if(!r.ok)
 function sag(s,an,aus){
  if(!VIELE)return browser(s,an,aus);still();if(!AC)wecken();
  var ich=spricht,l=String(s).split("\n").filter(function(x){return TON[tonname(x)]}),lief=false;if(!l.length||!AC)return false;
- var ton=l.map(function(x){return hole(tonname(x)).catch(function(){return null})}),i=0;
+ if(l.length===1&&nurName(l[0]))return false; // nie bloß einen Namen rufen
+ var ton=[],i=0;
  function ende(){clearTimeout(warte);if(ich===spricht&&aus)aus()}
  function weiter(){
   if(ich!==spricht)return;if(i>=ton.length)return ende();var satz=l[i];
@@ -29,8 +30,13 @@ function sag(s,an,aus){
    if(!lief&&an)an();lief=true;clearTimeout(warte);warte=setTimeout(ende,b.duration*1000+4000); // falls das Gerät das Ende nicht meldet
   });
  }
- weiter();return true;
+ // erst alles laden, dann sprechen: So entsteht keine Lücke, und fehlt der Spruch, bleibt auch der Name weg
+ Promise.all(l.map(function(x){return hole(tonname(x)).catch(function(){return null})})).then(function(b){
+  if(ich!==spricht)return;var m=l.filter(function(x,j){return b[j]});if(m.length!==l.length&&(!m.length||nurName(m[m.length-1])||m.length===1&&nurName(m[0])))return ende();
+  ton=b.filter(Boolean).map(function(x){return Promise.resolve(x)});l=m;weiter();
+ });return true;
 }
+var NAMSATZ=null;function nurName(x){if(!NAMSATZ){NAMSATZ={};NAMEN.concat(FIGUREN.map(function(f){return f.n})).forEach(function(n){NAMSATZ[tonname(n)]=1})}return!!NAMSATZ[tonname(x)]}
 function browser(s,an,aus){
  still();var ich=spricht,fertig=false,ende=function(){if(!fertig&&ich===spricht){fertig=true;clearTimeout(warte);if(aus)aus()}};if(!kannBrowser())return false;
  var u=new SpeechSynthesisUtterance(lautschrift(s).slice(0,320)),v=stimmen.slice().sort(function(a,b){return guete(b)-guete(a)})[0];
@@ -45,14 +51,16 @@ function wecken(){ // Browser erlauben Ton erst nach einem Antippen
 // ---------- Texte. Rückgabe: [Sprechblase, gesprochener Text] ----------
 var alt=null,vorrat={},opfer={}; // vorrat: solange noch nicht alles aufgenommen ist, nur Sprüche nehmen, die er auch sprechen kann
 // Jeder Spruch kommt erst wieder dran, wenn fast alle anderen seiner Sorte dran waren, auch über mehrere Abende (alt merkt sich die Reihenfolge)
-function mitTon(l){var m=l.filter(function(x){return TON[tonname(x.s)]});return m.length>1?m:l}
+function mitTon(l){var m=l.filter(function(x){return TON[tonname(x.s)]});return m.length?m:l}
+var lesen=false; // Einstellung „Nur Text“: dann sind alle Sprüche recht
+function hat(k){return!VIELE||lesen||!!SPRUECHE[k]&&SPRUECHE[k].some(function(z){return TON[tonname(z.s)]})} // gibt es dazu schon eine Aufnahme?
 function fuell(s,n,x){x=x||{};return s.replace(/\{n\}/g,function(){return n||""}).replace(/\{a\}/g,function(){return kurz(x.a||"Tja")}).replace(/\{y\}/g,function(){return x.y||""})}
 function kurz(s){s=String(s);return s.length>28?s.slice(0,26).replace(/\s+\S*$/,"")+" …":s}
 var schwarz=false; // Modus Rabenschwarz: meistens die dunkle Fassung eines Spruchs
 function eins(k,n,x){
- if(schwarz&&SPRUECHE[k+"#"]&&Math.random()<(SPRUECHE[k+"#"].length>3?.8:.6))k+="#";
+ if(schwarz&&SPRUECHE[k+"#"]&&(hat(k+"#")||!hat(k))&&Math.random()<(SPRUECHE[k+"#"].length>3?.8:.6))k+="#";
  if(!alt)alt=store("wmm_spruch")||[];
- var l=vorrat[k]||(vorrat[k]=mitTon(SPRUECHE[k])),r=shuffle(l).map(function(z){return[alt.lastIndexOf(tonname(z.s)),z]}).sort(function(a,b){return a[0]-b[0]}); // -1 = noch nie
+ var l=lesen?SPRUECHE[k]:vorrat[k]||(vorrat[k]=mitTon(SPRUECHE[k])),r=shuffle(l).map(function(z){return[alt.lastIndexOf(tonname(z.s)),z]}).sort(function(a,b){return a[0]-b[0]}); // -1 = noch nie
  var neu=r.filter(function(z){return z[0]<0}),z=(neu.length?pick(neu):r[rnd(Math.ceil(r.length/3))])[1];
  alt.push(tonname(z.s));if(alt.length>900)alt=alt.slice(-700);store("wmm_spruch",alt);return[fuell(z.b,n,x),satz(z.s)];
 }
@@ -66,14 +74,18 @@ function anrede(p){ // Name, wenn er aufgenommen ist, sonst der Name der Figur
 }
 // Kurze Bausteine davor oder dahinter, aber nur, wenn sie schon aufgenommen sind. In der Sprechblase stehen sie nicht
 function klein(k){return SPRUECHE[k].some(function(z){return TON[tonname(z.s)]})?eins(k)[1]:""}
+// Fehlt die Aufnahme zu einem persönlichen Spruch noch, ruft er den Namen mit einem kurzen Einwurf statt den Namen allein
+var LOB=["Applaus, bitte!","Hört, hört!","Ich fasse es nicht."],TADEL=["Nicht dein Ernst.","Du meine Güte, was war das?","Ach, Mensch.","Bitte nicht weinen.","Oh weh, oh weh.","Ich fasse es nicht."],RUF=["Komm mal kurz her.","Schau mich an.","Ganz ehrlich?","Halt, stopp!"];
+function notnagel(k){var l=(/sieg|meme|vorn|auf|fast|schnell|glueck|allein|lauf/.test(k)?LOB:/warte|ruf|selfie|gewaehlt/.test(k)?RUF:TADEL).filter(function(t){return TON[tonname(t)]});return l.length?pick(l):""}
 function du(k,p,x,ohne){
+ if(!hat(k)&&!(schwarz&&hat(k+"#"))){var e0=eins(k,p[1],x),nn=notnagel(k);opfer[p[0]]=(opfer[p[0]]||0)+1;return[e0[0],nn?anrede(p)+"\n"+nn:""]}
  var e=eins(k,p[1],x),w=ohne?1:Math.random(),v=w<.3?klein("auf"):"",h=w>=.3&&w<.55?klein("ab"):"";opfer[p[0]]=(opfer[p[0]]||0)+1;
  return[e[0],[anrede(p),v,e[1],h].filter(Boolean).join("\n")];
 }
 // Zwischenrufe, während gewartet wird. nurTon: ohne Sprechblase, also nur mit fertiger Aufnahme sinnvoll
 function zwischen(o,art,p,nurTon){
- schwarz=o.f.hum==="schwarz";var e=p?du("du:"+art,p,null,1):eins(art);
- if(nurTon){if(!e[1].split("\n").every(function(x){return TON[tonname(x)]}))return null;e=["",e[1]]}
+ schwarz=o.f.hum==="schwarz";lesen=o.f.mod==="text";var e=p?du("du:"+art,p,null,1):eins(art);
+ if(nurTon){if(!hat(p?"du:"+art:art)||!e[1].split("\n").every(function(x){return TON[tonname(x)]}))return null;e=["",e[1]]}
  return e;
 }
 // Neue Runde: erst ein Wort zum Stand, dann die Themenwahl
@@ -92,7 +104,7 @@ var rang={};
 function persoenlich(o,z,n){ // z.lauf: Serie je Spieler, z.zeit: Sekunden bis zur Antwort
  var r=o.res,q=o.q,W=[],da=o.pl.filter(function(p){return p[4]&&r[p[0]]}),ok=da.filter(function(p){return r[p[0]].ok}),falsch=da.filter(function(p){return!r[p[0]].ok}),
   rang=da.slice().sort(function(a,b){return o.fi?b[7]-a[7]:b[3]-a[3]}),erst=rang[0],letzt=rang[n-1],st=function(p){return o.fi?p[7]:p[3]};
- function w(k,p,g,x){if(SPRUECHE[k])W.push([k,p,g/(1+1.4*(opfer[p[0]]||0)),x])} // wer schon viel abbekommen hat, wird eher verschont
+ function w(k,p,g,x){if(SPRUECHE[k]&&(hat(k)||schwarz&&hat(k+"#")))W.push([k,p,g/(1+1.4*(opfer[p[0]]||0)),x])} // wer schon viel abbekommen hat, wird eher verschont
  falsch.forEach(function(p){
   var v=r[p[0]],lauf=z.lauf[p[0]]||0,x={};if(v.a==null){if(q.t!=="x")w("du:lahm",p,3);return}
   if(q.t==="c"){
@@ -110,7 +122,7 @@ function persoenlich(o,z,n){ // z.lauf: Serie je Spieler, z.zeit: Sekunden bis z
 }
 function und(l){l=l.map(function(p){return p[1]});return l.length>3?l.length+" Leute":l.join(", ").replace(/, ([^,]*)$/," und $1")}
 function text(o,neu,z){
- schwarz=o.f.hum==="schwarz";
+ schwarz=o.f.hum==="schwarz";lesen=o.f.mod==="text";
  var f=o.f,l=o.pl.filter(function(p){return p[4]}),n=l.length,q=o.q,wer=function(id){return o.pl.filter(function(p){return p[0]===id})[0]};
  if(o.p==="door"){var t=wer(o.t);if(o.r===1)rang={};var sd=o.r>1&&o.r<f.rn&&!t?stand(o):null;if(sd)return sd;return o.r===1?eins("start"):o.r===f.rn&&f.rn>1?eins("letzte"):t?eins("wahl1",t[1]):eins("wahl")}
  if(o.p==="intro")return eins(SPRUECHE[o.top]?(typ(o.top)==="g"&&Math.random()<.35?"g":o.top):SPRUECHE[typ(o.top)]?typ(o.top):"wahl");
@@ -143,6 +155,7 @@ function text(o,neu,z){
    e=k>1?eins("lug",best[1]):!ok.length&&n>1?eins("rein"):ok.length===n&&n>1?eins("keiner"):null;
   }else if(q.t==="o"&&!ok.length)e=eins("ordfalsch");
   if(!e)e=!ok.length?eins("null"):n===1?eins("solo"):ok.length===n?eins("alle"):ok.length>1?eins("paar",und(ok)):n===2?eins("eine",ok[0][1]):eins("einer",ok[0][1]);
+  if(VIELE&&!lesen&&n>1&&z&&!/[gvy]/.test(q.t)&&!e[1].split("\n").some(function(x){return TON[tonname(x)]&&!nurName(x)})){pe=persoenlich(o,z,n);if(pe)e=pe} // lieber etwas Persönliches mit Ton als ein stummer Spruch
   if(neu){var s=eins("spitze",neu);e=[e[0]+" "+s[0],e[1]+"\n"+s[1]]}
   return e;
  }
