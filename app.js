@@ -223,11 +223,14 @@ function leise(an){duck=an;audio.volume=an?.22:1;if(yt&&yt.setVolume)try{yt.setV
 var redeN=0,redeT=0;
 function rede(o,ich){ // ich: dieses Gerät soll selbst sprechen
  if(!o.sa){if(o.p!=="load"&&redeN){redeN=0;Moderator.still();ruhe()}return}
- if(o.sa[0]===redeN)return;redeN=o.sa[0];clearTimeout(redeT);ruhe();if(!o.sa[2])return;
+ if(o.sa[0]===redeN)return;redeN=o.sa[0];clearTimeout(redeT);ruhe();var neu=redeK!==o.k,p=neu?vorlauf(o):0;redeK=o.k;if(!o.sa[2]){Moderator.still();return}
  var an=function(){leise(true);if(tv)Welt.sprich(true);document.documentElement.classList.add("redet")};
- if(ich&&Moderator.sag(o.sa[2],an,ruhe))return;
+ if(ich&&Moderator.sag(o.sa[2],an,ruhe,p))return;
  if(o.sw==="handy"||o.sw==="text"){if(o.sw==="text")document.documentElement.classList.add("redet");else an();if(tv)Welt.sprich(true);redeT=setTimeout(ruhe,o.sw==="text"?1500:Moderator.dauer(o.sa[2]))} // Mund bewegen, auch wenn das Handy spricht
 }
+var redeK="";
+// Erst der Klang, dann der Herold: So lange wartet er am Anfang einer Phase
+function vorlauf(o){if(o.p==="reveal"){var s=o.me&&o.me.t?o.me.s:"";return{oje:1900,horn:1500,kratz:1350}[s]||(s?1200:800)}return{door:650,ask:450,write:450,pick:350,intro:250,fin:1500,end:2600}[o.p]||0}
 function ruhe(){leise(false);if(tv)Welt.sprich(false);document.documentElement.classList.remove("redet")}
 function spruch(o){return o.sa&&o.sa[1]?box("spruch",[figur(HEROLD,o.p==="end"||o.p==="reveal"&&o.pl.some(function(p){return mood(o,p)==="j"})?"j":"n"),el("p","",o.sa[1])]):null}
 // Bei Bildern und Videos bekommt das Bild fast den ganzen Schirm
@@ -358,7 +361,7 @@ var memeK="",memeT=[];
 function memeKarte(o){var x=o.me,p=x.w&&who(o,x.w);return box("memekarte"+(p?"":" ohne"),[p?figur(p[2],x.l):null,box("",[el("span","",x.t),el("b",x.u.length>26?"lang":"",x.u)])])}
 function memeZeigen(o){
  var k=o.me&&o.me.t?o.k:"";if(k===memeK)return;memeK=k;memeT.forEach(clearTimeout);var d=$("meme");d.hidden=true;d.textContent="";if(!k)return;
- var warte=o.p==="reveal"?1100:300;
+ var warte=o.p==="reveal"?700:300;
  memeT=[setTimeout(function(){if(!O||O.k!==k)return;fill(d,[memeKarte(o)]);d.className="";d.hidden=false;if(o.me.s)play(o.me.s)},warte),setTimeout(function(){d.className="weg"},warte+4200),setTimeout(function(){d.hidden=true},warte+4600)];
 }
 // Reaktionen steigen über der Figur auf, die sie geschickt hat
@@ -369,7 +372,13 @@ function ruf(pid,v){
  if(x==null){x=window.innerWidth*(.15+(++rufN%6)*.14);y=window.innerHeight*.8}
  var s=el("b","r"+v,t);s.style.left=x+"px";s.style.top=y+"px";d.appendChild(s);setTimeout(function(){if(s.parentNode)s.parentNode.removeChild(s)},2300);play("pop");
 }
+// Meist ist die nächste Frage schon geladen. Der Ladetext erscheint deshalb erst, wenn es wirklich dauert, sonst blitzt er nur auf
+var ladeT=0,ladeK="";
 function drawTV(o){
+ if(o.p==="load"&&!gross(o)&&O&&$("stage").hidden===false){if(ladeK===o.k)return;ladeK=o.k;clearTimeout(ladeT);O=o;clockEnd=0;rede(o,o.sw==="tv");memeZeigen(o);$("next").disabled=true;ladeT=setTimeout(function(){if(O&&O.k===o.k)malTV(O)},600);return}
+ clearTimeout(ladeT);malTV(o);
+}
+function malTV(o){
  O=o;if(o.e!=null){clockEnd=Date.now()+o.e*1000;clockLen=o.lim}else clockEnd=0;rede(o,o.sw==="tv");memeZeigen(o);
  if(o.p==="lobby"&&setView){drawSet();return}
  var now=JSON.stringify(o,function(k,v){return k==="e"?undefined:v})+Spiel.code()+vidOn;if(now===drawn)return;drawn=now;
