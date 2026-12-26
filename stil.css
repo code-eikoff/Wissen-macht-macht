@@ -112,6 +112,8 @@ section{position:relative;width:100%}
 .media .zoom{animation:zoom linear both}
 @keyframes zoom{from{transform:scale(5.5)}to{transform:scale(1)}}
 .media.flag{background:#0f2923;padding:1.5rem}
+.media .nah{transform:scale(3.4)}
+.media.emo{display:flex;align-items:center;justify-content:center;gap:3%;padding:1rem 4%;background:var(--karte)}.media.emo img{flex:0 1 26%;min-width:0;width:auto;height:auto;max-height:80%}.media.emo span{font-size:5rem;line-height:1}
 .media.form{padding:1rem;background:var(--karte)}.media.form svg{width:100%;height:100%;display:block}.media.form path{fill:#1e483f;stroke:#1e483f;stroke-width:4;stroke-linejoin:round}
 .media.ton{background:none;border:0}.platte{height:100%;animation:dreh 5s linear infinite}
 @keyframes dreh{to{transform:rotate(360deg)}}
@@ -240,7 +242,7 @@ input[type=text]:focus,textarea:focus{outline:.125rem solid var(--messing);outli
 .mob .card{width:auto;min-height:5rem;margin:0;padding:.75rem 1rem;box-shadow:none;background:none;color:inherit;display:grid;grid-template-columns:3rem minmax(0,1fr);grid-column-gap:1rem;text-align:left;align-items:center;justify-items:start}
 .mob .card .sy{width:3rem;height:3rem;grid-row:1/span 2;color:var(--messing)}.mob .cbtn.on,.mob .cbtn.on .sy,.mob .cbtn.on .card p{color:var(--tinte)}.mob .card h3{margin:0;align-self:end}.mob .card p{font-weight:500;font-size:1rem;align-self:start;margin-top:.125rem;color:var(--matt)}.mob .card .heads{grid-column:2;min-height:0;padding:0;margin:0}
 .mob .card .heads .kopf{width:1.75rem;height:1.75rem;margin-top:.5rem}
-.mob .media{height:15rem;margin-bottom:1rem}.mob .media.img{height:auto}.mob .media.img img{height:auto;max-height:52vh}.mob .media.cut{height:52vh}.mob .media.cut img{height:109%;max-height:none}.media iframe{width:100%;height:100%;border:0;display:block}
+.mob .media{height:15rem;margin-bottom:1rem}.mob .media.emo{height:8rem}.mob .media.emo span{font-size:2.6rem}.mob .media.img{height:auto}.mob .media.img img{height:auto;max-height:52vh}.mob .media.cut{height:52vh}.mob .media.cut img{height:109%;max-height:none}.media iframe{width:100%;height:100%;border:0;display:block}
 .abspielen{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)!important;background:var(--messing);border-color:var(--messing);color:var(--tinte);white-space:nowrap}.abspielen.laut{top:auto;bottom:.5rem;transform:translateX(-50%)!important;font-size:1rem}
 .pad.c,.pad.o{display:flex;flex-direction:column}
 .wahl{display:flex;align-items:center;width:100%;min-height:3.75rem;margin:.3125rem 0;padding:.625rem 1rem;text-align:left;font-size:1.1875rem;background:var(--flaeche);border-color:var(--linie)}

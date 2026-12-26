@@ -48,10 +48,13 @@ Grün ist der Raum, Elfenbein der Inhalt, Messing alles, was man bedient oder wa
 - `bilder.js`: Bilderrätsel (Gemälde von über 80 Malerinnen und Malern aus vier Epochen, Orte, Tiere, Dinge), `laender.js`: Flaggen, Hauptstädte, Umrisse
 - `songs.js`, `songs2.js`: Songliste aus Ohrwurm, `woerter.js`, `woerter2.js`: Fremdwörter aus Wortschwindel
 - `figuren.js`: die 24 Figuren, `modelle.js`: ihre 3D-Modelle
+- `sprueche2.js`: persönliche Sprüche in der Du-Form, je nachdem, was schiefging, und die Liste der Namen, die er aussprechen kann
+- `bilder2.js` bis `bilder5.js`: gut 2.000 weitere Bilder der National Gallery of Art (CC0), nach Lösung gruppiert
+- `emoji.js`: Emoji-Rätsel, gezeichnet mit Twemoji (CC BY 4.0)
 - `sprueche.js`: alles, was Herold Trarabert sagt, mit Regieanweisungen für die Aufnahme
 - `moderator.js`: wann er was sagt, und das Abspielen der Aufnahmen
 - `toene.js`: Verzeichnis der vorhandenen Aufnahmen, wird automatisch geschrieben
-- `stimme/`: nimmt fehlende Sätze auf (GitHub Actions, „Stimme“, braucht das Geheimnis `GEMINI_API_KEY`). Neue Sprüche und Fragen werden beim nächsten Lauf ergänzt, gratis gehen 10 Anfragen am Tag
+- `stimme/`: nimmt fehlende Sätze auf (GitHub Actions, „Stimme“, braucht das Geheimnis `GEMINI_API_KEY`). Neue Sprüche und Fragen werden beim nächsten Lauf ergänzt, gratis gehen je Modell 10 Anfragen am Tag
 - `welt.js`: der Thronsaal in 3D auf dem Fernseher
 - `meme.js`: die Meme-Sprüche, Sticker und Reaktionen. Neue Sprüche einfach in die Listen schreiben
 - `quellen.js`: baut aus den Daten fertige Fragen
