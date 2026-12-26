@@ -377,3 +377,4 @@ input[type=range]::-moz-range-thumb{width:1.875rem;height:1.875rem;border-radius
 @media (min-aspect-ratio:5/4){.mob .figs{grid-template-columns:repeat(12,minmax(0,1fr))}.mob #join h1{display:none}}
 /* Das nächste Video lädt unsichtbar vor. Es behält seine Größe, sonst startet YouTube nicht */
 .vidbox.vorab{left:0;top:0;width:30rem;height:16.875rem;opacity:.01;z-index:-1;pointer-events:none}
+.aendern{display:block;margin:.5rem auto 0;min-width:12rem}
