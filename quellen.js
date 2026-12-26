@@ -110,7 +110,7 @@ var MOTIVE=[[/drache/i,"drache"],[/martin.*mantel/i,"martin"],[/laokoon/i,"laoko
 function motiv(b){var c=b.c.charAt(0);if(c==="g")for(var i=0;i<MOTIVE.length;i++)if(MOTIVE[i][0].test(b.a))return MOTIVE[i][1];return c+plain(b.a)}
 // Zuschnitt (schnitt.js): welcher Rand wird abgeschnitten, damit keine Schrift die Lösung verrät?
 var RAND=null;
-function rand(b){if(!RAND){RAND={};Object.keys(SCHNITT).forEach(function(k){SCHNITT[k][1].split(" ").forEach(function(u){RAND[u]=SCHNITT[k][0]})})}return RAND[b.u.slice(0,8)]||0}
+function rand(b){if(!RAND){RAND={};Object.keys(SCHNITT).forEach(function(k){SCHNITT[k][1].split(" ").forEach(function(u){RAND[u]=SCHNITT[k][0]})});EXAKT.split(";").forEach(function(z){var y=z.split(":"),r=y[0].split(",").map(Number);y[1].split(" ").forEach(function(u){RAND[u]=r})})}return RAND[b.u.slice(0,8)]||0}
 // Handverlesene Bilder (bilder.js) und der große Katalog (bilder2.js bis bilder5.js) in einer Liste
 var ALLE=null;
 function bilder(){
