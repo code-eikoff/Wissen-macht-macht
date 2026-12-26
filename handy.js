@@ -26,7 +26,7 @@ function about(i,laune){var f=FIGUREN[i],k=Modelle.kannGL();if(k)setTimeout(func
 function gesicht(){var g=me.s&&(!O||O.f.selfie)?Selfie.von(my):null;return g?g.c:null}
 function selfie(){Selfie.machen({da:!!me.s,fertig:function(d){me.s=d;keep();Selfie.setz(my,d);fotoAb=0;if(O)draw(O);else setTimeout(drawJoin,60)}})}
 function selfieKnopf(){var b=btn("selfk","",selfie);b.appendChild(A.html("ik",IK.kamera));b.appendChild(el("span","",me.s?"Selfie ändern":"Mit deinem Gesicht spielen"));return b}
-function drawJoin(){A.ich(me.f,my);fill($("jself"),[selfieKnopf()]);figs($("jfigs"),{},function(i){me.f=i;keep();drawJoin()},me.f);fill($("jabout"),[about(me.f)])}
+function drawJoin(){A.ich(me.f,my);fill($("jabout"),[weich(about(me.f),1)])} // Figur und Selfie kommen erst in der Lobby, hier zählt nur der Name
 $("name").value=me.n;show("jcode",!solo&&!CODE.test(code));$("jcodein").value=code;
 $("jgo").textContent=solo?"Spiel eröffnen":"Mitspielen";
 $("jform").onsubmit=function(e){
@@ -87,7 +87,7 @@ function menue(seite){
   var o=O,p=o&&mine(o),chefin=o&&o.c===my,L=[];if(!o||!p){zu();return}
   if(seite==="stand")L=[kopf("Punktestand",1),tabelle(o,99)];
   else if(seite==="regeln")L=[kopf("So geht's",1),box("regeln",[["Mitspielen","Thema wählen, am Handy antworten. Richtig bringt bis zu 1.000 Punkte, schnell bringt mehr."],["Wortschwindel und Memes","Etwas schreiben, danach stimmen alle ab. Jede Stimme zählt."],["Minispiele","Laufen auf jedem Handy gleichzeitig. Es zählt, wie gut du bist."],[o.f.fin?"Finale":"Sieg",o.f.fin?"Punkte werden zu Stufen. Wer zuerst Stufe "+o.f.fin+" erreicht, gewinnt.":"Nach "+o.f.rn+" Runden gewinnt, wer die meisten Punkte hat."]].map(function(x){return box("",[el("b","",x[0]),el("p","",x[1])])}))];
-  else if(seite==="leute")L=[kopf("Dabei sind",1)].concat(o.pl.map(function(x){var c=A.marke(x,!x[4]?"weg":"");if(chefin&&x[0]!==my)c.appendChild(btn("klein","Entfernen",function(){send("kick",{h:x[0]})}));return c}));
+  else if(seite==="leute")L=[kopf("Dabei sind",1)].concat(o.pl.map(function(x){var c=A.marke(x,!x[4]?"weg":"");if(chefin&&x[0]!==my)c.appendChild(btn("klein","Entfernen",function(){A.ask(x[1]+" aus der Runde entfernen?","Behalten",A.unask,"Entfernen",function(){A.unask();send("kick",{h:x[0]})})}));return c}));
   else if(seite==="qr")L=[kopf("Einladen",1),el("p","","QR-Code scannen oder diesen Code eingeben: "+spaced(solo?Spiel.code():code)),solo?qrBox():null];
   else L=[kopf("Menü"),
    A.kannFS?punkt("voll",A.isFS()?"Vollbild beenden":"Vollbild einschalten",function(){var an=!A.isFS();me.fs=an?1:0;keep();A.full(an);zu()}):null,
@@ -101,7 +101,8 @@ function menue(seite){
  }
  blatt={el:B,neu:neu};neu();var f=K.querySelector("button");if(f)f.focus();
 }
-function zu(){if(!blatt)return;var b=blatt.el;blatt=null;if(b.parentNode)b.parentNode.removeChild(b)}
+function zu(){if(!blatt)return;var b=blatt.el;blatt=null;if(b.parentNode)b.parentNode.removeChild(b);$("pmenu").focus()}
+document.addEventListener("keydown",function(e){if(e.keyCode!==27)return;if(!$("over").hidden)$("oa").click();else if(document.querySelector(".selfie")){var b=document.querySelector(".selr .klein");if(b)b.click()}else zu()});
 function einst(){A.openSet({ph:1,get:function(){return O.f},set:function(s,v){send("set",{s:s,v:v})},done:function(){A.screen("phone");draw(O)}})}
 $("pmenu").innerHTML=IK.menu;$("pmenu").onclick=function(){if(blatt)zu();else if(O&&mine(O))menue()};
 // Zurück-Taste und Wischgeste: Menü öffnen statt das Spiel zu verlassen
@@ -142,7 +143,7 @@ function intro(o,p,m){var t=thema(o.top);m.className="mid";fill(m,[A.zeichen(o.t
 function load(o,p,m){m.className="mid";var vi=o.top==="k"&&o.f.vid==="play"&&!o.h;fill(m,[el("p","gross",o.f.meme?Meme.laden():"Gleich geht's los …"),vi?el("p","leise eng","Die Uhr startet erst, wenn das Video läuft."):null])}
 function kopfzeile(o){var m=o.q.m;return[o.h&&m?A.media(m,false,o):null,!o.h&&m?el("p","leise",{vid:"Das Video läuft auf dem Fernseher.",img:"Das Bild ist auf dem Fernseher zu sehen.",flag:"Die Flagge ist auf dem Fernseher zu sehen.",emo:"Die Emojis sind auf dem Fernseher zu sehen.",form:"Der Umriss ist auf dem Fernseher zu sehen.",ton:"Der Song läuft auf dem Fernseher."}[m.k]):null,o.nt?el("p","leise",o.nt):null,el("h2",o.q.q.length>70?"lang":"",o.q.q)]}
 function frage(o,p,m,fresh){
- m.className="";var q=o.q,f=q.t;
+ m.className=o.h&&o.q.m?"mitbild":"";var q=o.q,f=q.t;
  if(!fresh&&m.getAttribute("data-k")===o.k){if(p[5]&&ans==null&&offen!==o.k)ans=pend?pend.v:null;state2(o,p);return}
  m.setAttribute("data-k",o.k);
  if(f==="g")m.className="spielt";

@@ -84,18 +84,18 @@ function start(){
 }
 // Was schon dran war, merken sich auch die Handys (gedaechtnis.js)
 function verschicken(t){if(t&&link&&box)link.send(box.t+"alle",{ged:t})}
-function doors(){ // drei Karten mit verschiedenen Spielarten. Was in dieser Partie oder heute Abend schon dran war, kommt nicht noch einmal
+function doors(){ // vier Karten mit verschiedenen Spielarten. Was in dieser Partie oder heute Abend schon dran war, kommt nicht noch einmal
  var n3=all().length>2,T=THEMEN.filter(function(t){return S.typ.indexOf(typ(t[0]))>=0&&(S.hum==="schwarz"||!dunkel(t[0]))&&(n3||typ(t[0])!=="p")}),H=Quellen.heute(),last=G.old.length?typ(G.old[G.old.length-1]):"",res=[];
  if(!T.length)T=THEMEN.filter(function(t){return typ(t[0])==="w"}); // Partyrunden brauchen drei Leute
  // Wissen, Bilder und Musik: jedes Thema nur einmal am Abend. Die anderen Spielarten haben immer neuen Inhalt, sie kommen einmal pro Partie
  var A=T.filter(function(t){return dunkel(t[0])?G.old.slice(-3).indexOf(t[0])<0:G.old.indexOf(t[0])<0&&(!/[wbmg]/.test(typ(t[0]))||H.t.indexOf(t[0])<0)});
- if(A.length<3){var rest=T.filter(function(t){return A.indexOf(t)<0}).sort(function(a,b){return H.t.lastIndexOf(a[0])-H.t.lastIndexOf(b[0])});A=A.concat(rest.slice(0,Math.max(3-A.length,Math.ceil(rest.length/3))));if(T.length>3)A=A.filter(function(t){return t[0]!==G.old[G.old.length-1]})}
- var frisch=A.filter(function(t){return H.g.slice(-6).indexOf(t[0])<0});if(frisch.length>5)A=frisch; // gerade erst angebotene, nicht gewählte Karten pausieren
+ if(A.length<4){var rest=T.filter(function(t){return A.indexOf(t)<0}).sort(function(a,b){return H.t.lastIndexOf(a[0])-H.t.lastIndexOf(b[0])});A=A.concat(rest.slice(0,Math.max(4-A.length,Math.ceil(rest.length/3))));if(T.length>4)A=A.filter(function(t){return t[0]!==G.old[G.old.length-1]})}
+ var frisch=A.filter(function(t){return H.g.slice(-8).indexOf(t[0])<0});if(frisch.length>6)A=frisch; // gerade erst angebotene, nicht gewählte Karten pausieren
  var types=shuffle("wbmkxsrgp".split("").filter(function(y){return A.some(function(t){return typ(t[0])===y})}));
  types.sort(function(a,b){function c(y){var n=function(l){return l.filter(function(k){return typ(k)===y}).length};return(y===last?9:0)+(n(G.old)+n(H.t))*(y==="w"?.2:y==="b"?.25:y==="g"?.4:.6)}return c(a)-c(b)+(Math.random()-.5)*1.4});
- types.slice(0,3).forEach(function(y){res.push(pick(A.filter(function(t){return typ(t[0])===y}))[0])});
- var D=A.filter(function(t){return dunkel(t[0])&&res.indexOf(t[0])<0});if(D.length&&!res.some(dunkel))res[Math.min(res.length,2)]=pick(D)[0]; // im schwarzen Modus liegt immer etwas Schwarzes auf dem Tisch
- shuffle(A).forEach(function(t){if(res.length<3&&res.indexOf(t[0])<0)res.push(t[0])});
+ types.slice(0,4).forEach(function(y){res.push(pick(A.filter(function(t){return typ(t[0])===y}))[0])});
+ var D=A.filter(function(t){return dunkel(t[0])&&res.indexOf(t[0])<0});if(D.length&&!res.some(dunkel))res[Math.min(res.length,3)]=pick(D)[0]; // im schwarzen Modus liegt immer etwas Schwarzes auf dem Tisch
+ shuffle(A).forEach(function(t){if(res.length<4&&res.indexOf(t[0])<0)res.push(t[0])});
  Quellen.angeboten(res);return shuffle(res);
 }
 function nextRound(){
