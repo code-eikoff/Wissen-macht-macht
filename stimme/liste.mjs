@@ -1,7 +1,7 @@
 // Stellt zusammen, was aufgenommen werden soll: [Dateiname, Text mit Regie, Art]. Erst die Sprüche, dann die Fragen quer durch alle Themen.
 import fs from "fs";import vm from "vm";
 const c={Math,String,Object,Number,JSON,console};c.window=c;vm.createContext(c);
-for(const f of ["sprueche.js","sprueche2.js","sprueche3.js","sprueche4.js","figuren.js","emoji.js","party.js","spiele.js","quellen.js","fragen1.js","fragen2.js","fragen3.js","fragen4.js","schwarz.js","zahlen.js"]){try{vm.runInContext(fs.readFileSync(f,"utf8"),c)}catch(e){if(f!=="figuren.js"||!c.FIGUREN)console.error(f,e.message)}}
+for(const f of ["sprueche.js","sprueche2.js","sprueche3.js","sprueche4.js","sprueche5.js","figuren.js","emoji.js","party.js","spiele.js","quellen.js","fragen1.js","fragen2.js","fragen3.js","fragen4.js","schwarz.js","zahlen.js"]){try{vm.runInContext(fs.readFileSync(f,"utf8"),c)}catch(e){if(f!=="figuren.js"||!c.FIGUREN)console.error(f,e.message)}}
 const aus=[],da={},dazu=(t,a)=>{const n=vm.runInContext("tonname",c)(t);if(da[n]){if(da[n]!==t)console.error("doppelt:",t);return}da[n]=t;aus.push([n,t,a])};
 // Persönliches zuerst: Figuren und Namen, dann die Du-Sprüche, dann der Rest
 for(const f of vm.runInContext("FIGUREN",c)){const n=vm.runInContext("tonname",c)(f.n+"!");da[n]=1;aus.push([n,f.n.replace("R-0-LF","Rolf").replace("404","Vier-Null-Vier")+"!","name"])}for(const n of vm.runInContext("NAMEN",c))dazu(n+"!","name");

@@ -17,7 +17,8 @@ STIL = {"spruch": ROLLE + "Triefend vor Ironie und Sarkasmus: gespielt höflich,
                  "mit einem leicht süffisanten Unterton, als wüsste er schon, dass es gleich keiner weiß.",
         "name": ROLLE + "Ruft einzelne Kandidaten beim Namen auf: kurz, laut und mit süffisantem Tadel, so wie man jemanden anspricht, der gerade Unsinn gemacht hat. "
                 "Jeder Name steht für sich, danach folgt eine deutliche Pause."}
-# Jedes Modell hat sein eigenes Tageskontingent: das ausdrucksstarke für Sprüche und Namen, das einfachere für die Quizfragen
+# Jedes Modell hat sein eigenes Tageskontingent. Sprüche nimmt zuerst das ausdrucksstarke auf. Ist dessen Kontingent leer, springt das einfachere ein,
+# das sonst für die Quizfragen da ist
 STARK, EINFACH = "gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"
 
 def rein(t): return re.sub(r"\s+", " ", re.sub(r"<[^>]*>", " ", t)).strip()
@@ -93,13 +94,13 @@ def sichern():
     subprocess.run("git add stimme toene.js && (git diff --cached --quiet || git commit -qm 'Neue Aufnahmen des Herolds') && git pull -q --rebase && git push -q", shell=True)
 
 L, da = liste(); print("gesamt", len(L), "vorhanden", len(da), flush=True); runde = 0; leer = set()
-GROESSE = {"name": 76, "kurz": 48, "spruch": 24, "frage": 42}  # gratis sind je Modell nur 10 Anfragen am Tag
+GROESSE = {"spruch": 24, "kurz": 48, "name": 76, "frage": 42}  # Reihenfolge = Vorrang: erst alle Sprüche, sonst wiederholt er sich; gratis sind je Modell nur 10 Anfragen am Tag
 try:
     for streng in (.8, .74, .6):  # was beim ersten Mal nicht passt, kommt noch zweimal dran
         offen = [l for l in L if l[0] not in da]; paket = []
         for art in GROESSE: a = [l for l in offen if l[2] == art]; g = GROESSE[art]; paket += [a[i:i + g] for i in range(0, len(a), g)]
         for p in paket:
-            for modell in ((EINFACH, STARK) if p[0][2] == "frage" else (STARK,)):
+            for modell in ((EINFACH, STARK) if p[0][2] == "frage" else (STARK, EINFACH)):
                 if modell in leer: continue
                 if time.time() > ENDE: raise TimeoutError
                 try: neu = aufnehmen(p, streng, modell)
