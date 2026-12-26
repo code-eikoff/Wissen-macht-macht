@@ -24,6 +24,16 @@ Wer eine Partie gewinnt, trägt den Rest des Abends eine kleine Krone neben dem 
 
 Nach der Auflösung kommt, wenn es etwas zu lästern gibt, ein großer Spruch. Die schnellste richtige Antwort bekommt eine Sonnenbrille, wer leer ausgeht einen Sticker. Am Handy gibt es sechs Reaktionsknöpfe, die ihren Ruf auf den Fernseher werfen. Zur Halbzeit und am Ende fasst das Spiel den Abend zusammen. Alles lässt sich unter Einstellungen, „Memes und Sticker“, abschalten.
 
+## Minispiele, Partyrunden und Rabenschwarz
+
+- **Elf Minispiele** (`spiele.js`): laufen auf allen Handys gleichzeitig, der Fernseher zeigt Regeln und Ergebnis
+- **Partyrunden** (`party.js`, ab drei Personen): Wer von euch?, Entweder oder, Meme-Schmiede
+- **Rabenschwarz** (`schwarz.js`): Schalter in der Lobby und unter Einstellungen, Humor. Bringt Morbides Wissen, Böser Lückentext, eine dunkle Ausgabe von Wer von euch? und eigene Sprüche des Herolds
+
+## Selfies
+
+Jeder kann in der Lobby oder im Menü ein Selfie machen, es sitzt dann als Gesicht auf der Figur (`selfie.js`). Das Bild wird nur auf dem eigenen Handy gespeichert und geht Ende-zu-Ende verschlüsselt an die Geräte der laufenden Runde. Unter Einstellungen lässt es sich für alle ausschalten.
+
 ## Spielleiter
 
 Herold Trarabert begrüßt, liest Fragen vor und kommentiert. Seine Sätze sind vorab mit einer Gemini-Stimme („Sadachbia“) aufgenommen und liegen in `stimme/ton`. Weil es Aufnahmen sind, spricht er keine Spielernamen, die stehen in der Sprechblase. Was noch nicht aufgenommen ist, steht nur als Text da. Unter Einstellungen, „Spielleiter“, geht auch nur Text oder ganz aus.
