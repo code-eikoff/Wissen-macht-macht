@@ -34,7 +34,7 @@ function rund(g,x,y,w,h,r,c){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h
 function bildchen(src,cache,k){if(!src)return null;var i=cache[k];if(!i){i=cache[k]=new Image();i.onload=function(){i.da=1;neu()};i.src=src}return i.da?i:null}
 function neu(){for(var k in dinge)if(dinge[k].userData.nach)dinge[k].userData.nach();for(k in akt)if(akt[k].userData.nach)akt[k].userData.nach()}
 function kopf(g,p,x,y,d){ // runder Kopf einer Figur
- g.save();g.beginPath();g.arc(x+d/2,y+d/2,d/2,0,7);g.fillStyle=FIGUREN[p[2]].c;g.fill();g.save();g.clip();var i=bildchen(Modelle.foto(p[2],"n"),kopfbild,p[2]);if(i)g.drawImage(i,x-d*.34,y-d*.1,d*1.68,d*1.68);g.restore();g.lineWidth=Math.max(1.5,d*.035);g.strokeStyle=GOLD;g.stroke();g.restore();
+ g.save();g.beginPath();g.arc(x+d/2,y+d/2,d/2,0,7);g.fillStyle=FIGUREN[p[2]].c;g.fill();g.save();g.clip();var i=bildchen(A.figurBild(p[2],"n"),kopfbild,p[2]+"_"+(p[8]||"")+(Selfie.von(p[0])?1:0)+(A.figurBild(p[2],"n").length%997));if(i)g.drawImage(i,x-d*.34,y-d*.1,d*1.68,d*1.68);g.restore();g.lineWidth=Math.max(1.5,d*.035);g.strokeStyle=GOLD;g.stroke();g.restore();
 }
 function koepfe(g,l,xr,y,h,maxw){var d=Math.min(h,maxw/Math.max(1,1+(l.length-1)*.78));l.forEach(function(p,i){kopf(g,p,xr-d-(l.length-1-i)*d*.78,y+(h-d)/2,d)})}
 function flaeche(w,h,px){ // durchsichtige Ebene, auf die mit dem 2D-Pinsel gemalt wird
@@ -98,9 +98,11 @@ function akteur(p,x){
  U.zeig=function(p,o){
   U.p=p;var s=p[1]+"|"+p[3]+"|"+p[4]+"|"+(o.p==="lobby"?p[5]+"/"+p[6]:"")+(o.fi||0)+p[7];
   if(U.txt!==s){U.txt=s;t.userData.mal(function(g,w,h){text(g,p[1],22,h*.12,w-44,h*.36,40,{c:PAPIER});text(g,o.p==="lobby"?!p[4]?"weg":(p[6]?p[6]+(p[6]>1?" Siege, ":" Sieg, "):"")+(p[5]?"bereit":p[6]?"wählt":"wählt noch"):o.fi?"Stufe "+Math.min(o.f.fin,p[7]):dots(p[3]),22,h*.47,w-44,h*.42,o.p==="lobby"?32:50,{d:o.p!=="lobby",c:o.p==="lobby"&&!p[5]?MATT:GOLD})})}
-  f.userData.grau(p[4]?0:1);
+  f.userData.grau(p[4]?0:1);U.gesicht();
  };
- U.laun=function(l){if(U.laune!==l){U.laune=l;f.userData.laune(l);if(l==="j")U.hop=zeit+2.6}};
+ var ma=null,mh="";
+ U.gesicht=function(){var g=U.p[8]?Selfie.von(U.p[0]):null,h=g?g.h:"";if(h===mh)return;mh=h;if(ma){f.remove(ma);ma.userData.weg();ma=null}if(g){ma=Modelle.maske(U.p[2],g.c);if(ma)f.add(ma)}};
+ U.laun=function(l){if(U.laune!==l){U.laune=l;f.userData.laune(l);if(ma)ma.rotation.z=l==="t"?-.13:l==="j"?.07:0;if(l==="j")U.hop=zeit+2.6}};
  U.hak=function(v){if(U.hv!==v){U.hv=v;feder(h,{s:v?1:.001},{k:160,d:12})}};
  U.plus=function(s,eng){if(U.pk===s)return;U.pk=s;pl.visible=!!s;if(s){pl.userData.mal(function(g,w,h){text(g,s,0,0,w,h,eng?54:66,{d:1,c:PAPIER,rand:1})});var ky=U.grz<1?2.75:3.9;setz(pl,{y:ky-1,s:.4});feder(pl,{y:ky,s:1},{k:90,d:12})}};
  var kp=flaeche(1.9,1.05,96),br=null;kp.position.set(0,1.42,1.3);kp.visible=false;R.add(kp);
@@ -111,12 +113,12 @@ function akteur(p,x){
   var b=new Modelle.Bau(),e=a[0],s=a[3],px=s*.5,hb=Math.max(e*.86,s*1.5),z=0;
   [-e,e].forEach(function(x){b.B(x,px*.45,z,hb*2-px*.3,px*.9,.05,0x0b0b0b,{r:0,o:0}).B(x,-px*.35,z,hb*1.5,px*.75,.05,0x0b0b0b,{r:0,o:0}).B(x,-px*.95,z,hb*.9,px*.5,.05,0x0b0b0b,{r:0,o:0}).B(x-px*.8,px*.4,z+.03,px*.45,px*.4,.02,0xffffff,{r:0,o:0}).B(x-px*.35,0,z+.03,px*.45,px*.4,.02,0xffffff,{r:0,o:0})});
   b.B(0,px*.7,z,e*2+hb*1.9,px*.4,.06,0x0b0b0b,{r:0,o:0});var m=M.farbe();br=Modelle.netz(Modelle.schmelz(b.g.k),m);br.userData.weg=function(){br0.geometry.dispose();m.dispose()};var br0=br.children[0];
-  br.position.set(a[4]||0,a[1]+1.3,a[2]+s*.85);f.add(br);feder(br,{y:a[1]+s*.1},{k:70,d:13,w:.25});
+  br.position.set(a[4]||0,a[1]+1.3,a[2]+s*.85+(ma?1:0));f.add(br);feder(br,{y:a[1]+s*.1},{k:70,d:13,w:.25});
  };
  U.stapel=function(N,u){ // Finale: Stufenblöcke unter dem Podest, der Boden verdeckt, was noch nicht erreicht ist
   if(U.sn===N)return;U.sn=N;if(st){R.remove(st);st.userData.weg();st=null}if(!N)return;
   var b=new Modelle.Bau(),c=new THREE.Color(FIGUREN[p[2]].c),d=c.clone().multiplyScalar(.8);for(var i=0;i<N+1;i++)b.B(0,-(i+.5)*u,0,1.95,u*.93,1.1,(i%2?c:d).getHex(),{r:.05});var m=M.farbe({glanz:.3});st=Modelle.netz(Modelle.schmelz(b.g.k),m);st.userData.weg=function(){st.children[0].geometry.dispose();m.dispose()};R.add(st)};
- U.weg=function(){U.cool(false);kp.userData.weg();pod.userData.weg();t.userData.weg();pl.userData.weg();f.userData.weg();U.stapel(0)};
+ U.weg=function(){U.cool(false);if(ma){f.remove(ma);ma.userData.weg();ma=null}kp.userData.weg();pod.userData.weg();t.userData.weg();pl.userData.weg();f.userData.weg();U.stapel(0)};
  U.nach=function(){};return R;
 }
 function sockel(c){ // Marmorblock mit Messingrand, obenauf ein Samtkissen
@@ -128,7 +130,7 @@ function plaetze(n,x0,x1,max,eng){var a=Math.min(max||3.3,(x1-x0)/Math.max(1,n))
 function truppe(o){
  var P=o.pl,L=o.fi&&o.p!=="end",i,da={},N=o.f.fin||10,u=4.9/N,rg=o.p==="end"?A.rank(o):null,W=o.p==="end"?A.sieger(o).map(function(p){return p[0]}):[];
  var q=L?plaetze(P.length,-2.2,11.5,2.6,2.1):plaetze(P.length,-9.6,9.6);
- var kl=!L&&/^[bk]/.test(o.top||"")&&/load|ask|reveal/.test(o.p); // Bei Bildern und Videos machen sich die Figuren klein, damit mehr zu sehen ist
+ var kl=!L&&(/^[bk]/.test(o.top||"")&&/load|ask|reveal/.test(o.p)||o.top==="p:m"&&/write|pick|reveal/.test(o.p)); // Bei Bildern und Videos machen sich die Figuren klein, damit mehr zu sehen ist
  P.forEach(function(p,i){
   var R=akt[p[0]],nur=!R||R.userData.p[2]!==p[2];da[p[0]]=1;
   if(nur){if(R)tilg(p[0]);R=akt[p[0]]=akteur(p,q.x(i));setz(R,{y:9,s:q.s})}
@@ -204,18 +206,22 @@ function szene(o){
   if(o.top==="k"&&o.f.vid==="play"){W.rahmen=riesig([20.89,11.75]);m=A.box("media vidslot",[])}
   else if(!o.fi)W.kopf=brett(o.f.meme?Meme.laden():"Gleich geht's los …",0,7.5,o.f.meme?14:9,1.5,{seil:1,px:.8});
  }else if(o.p==="write"){
-  W.kopf=brett("Was bedeutet das?",hx,9.9,8.4,.95,{px:.6,d:0});W.wort={key:q.w,x:hx,y:7.7,bau:function(){return tafel(18.6,2.9,GOLD,function(g,X,H){text(g,q.w,30,10,X-60,H-20,150,{d:1})},{seil:1})}};
-  W.sub=brett("Erfindet am Handy eine Erklärung, die alle glauben. 400 Punkte für jeden, der darauf hereinfällt, 800 fürs Erkennen der echten.",hx,4.9,17,1.75,{px:.5,d:0,w:.15});
+  if(q.t==="y"&&!q.m){W.frage=brett(q.q,hx,8,hx?18.6:20,3.9,{seil:1,px:1.2});W.sub=brett("Füllt am Handy die Lücke. Danach stimmen alle ab: 400 Punkte pro Stimme.",hx,4.95,17,1.2,{px:.5,d:0,f:TIEF,c:"#d6ddd3",w:.15})}
+  else if(q.t==="y"){g2=A.mass(q.m,o,11.7,7.6);W.rahmen=rahm(-6.35,6.4,g2[0],g2[1]);m=A.media(q.m,false,o);W.frage=brett(q.q,6.6,8.2,10.6,3.2,{seil:1,px:.95});W.sub=brett("Schreibt am Handy den besten Spruch dazu. Danach stimmen alle ab: 400 Punkte pro Stimme.",6.6,5.1,10.6,1.9,{px:.5,d:0,f:TIEF,c:"#d6ddd3",w:.15})}
+  else{W.kopf=brett("Was bedeutet das?",hx,9.9,8.4,.95,{px:.6,d:0});W.wort={key:q.w,x:hx,y:7.7,bau:function(){return tafel(18.6,2.9,GOLD,function(g,X,H){text(g,q.w,30,10,X-60,H-20,150,{d:1})},{seil:1})}};
+  W.sub=brett("Erfindet am Handy eine Erklärung, die alle glauben. 400 Punkte für jeden, der darauf hereinfällt, 800 fürs Erkennen der echten.",hx,4.9,17,1.75,{px:.5,d:0,w:.15})}
  }else if(o.p==="pick"){
-  W.kopf=brett(q.q,hx,9.9,17,1.05,{seil:1,px:.72});gitter(W,o.l.map(function(s,i){return{z:A.LET.charAt(i),s:s,art:""}}),hx,o.l.length>8?6.5:6.7,gw,o.l.length>8?5.6:5,2);
+  if(q.t==="y"&&q.m){g2=A.mass(q.m,o,11.7,7.6);W.rahmen=rahm(-6.35,6.4,g2[0],g2[1]);m=A.media(q.m,false,o);W.frage=brett("Welcher Spruch ist der beste?",6.8,9.95,11.2,1.05,{seil:1,px:.7});gitter(W,o.l.map(function(s,i){return{z:A.LET.charAt(i),s:s,art:""}}),6.8,6.3,11.2,5.9,o.l.length>6?2:1)}
+  else{W.kopf=brett(q.q,hx,9.9,17,1.05,{seil:1,px:.72});gitter(W,o.l.map(function(s,i){return{z:A.LET.charAt(i),s:s,art:""}}),hx,o.l.length>8?6.5:6.7,gw,o.l.length>8?5.6:5,2)}
  }else if((o.p==="ask"&&!A.gross(o)||o.p==="reveal")&&o.fi){
   W.frage=brett(q.q,-7.2,o.p==="ask"?7.2:9.3,9.8,q.m&&o.p==="ask"?1.7:o.p==="ask"?4.6:2.5,{seil:1,px:.95,key:o.p});
   if(o.p==="ask"){if(q.m){g2=A.mass(q.m,o,9.6,6);if(q.m.k==="ton"){W.platte=plattenspieler(-7.2,5.4);W.platte.s=.88}else W.rahmen=rahm(-7.2,5.5,g2[0],g2[1]);W.frage.y=9.75;m=q.m.k==="ton"?null:A.media(q.m,false,o)}W.sub=zeile("Antwortet am Handy.",q.m?1.75:4.3,-7.2,9.4)}
-  else{if(q.t==="c")gitter(W,q.a.map(function(s,i){return{z:i===o.y?"✓":A.LET.charAt(i),s:s,art:i===o.y?"yes":"no",l:tipp(o,i)}}),-7.2,5.4,9.8,4.9,1);if(q.t==="o")gitter(W,folge(o),-7.2,5.4,9.8,4.9,1);if(q.t==="n"){W.wert=wert(o,-7.2,6.9,9.8);W.lin=lineal(o,-7.2,5.4,8.2,3)}dazu(W,"zus",zeile(o.i,q.t==="n"?1.55:2.45,-7.2,9.4))}
+  else{if(/[gvy]/.test(q.t))gitter(W,A.raster(o),-7.2,5.4,9.8,4.9,o.pl.length>5?2:1);if(q.t==="c")gitter(W,q.a.map(function(s,i){return{z:i===o.y?"✓":A.LET.charAt(i),s:s,art:i===o.y?"yes":"no",l:tipp(o,i)}}),-7.2,5.4,9.8,4.9,1);if(q.t==="o")gitter(W,folge(o),-7.2,5.4,9.8,4.9,1);if(q.t==="n"){W.wert=wert(o,-7.2,6.9,9.8);W.lin=lineal(o,-7.2,5.4,8.2,3)}dazu(W,"zus",zeile(o.i,q.t==="n"?1.55:2.45,-7.2,9.4))}
  }else if(o.p==="ask"&&A.gross(o)){W.rahmen=riesig(A.mass(q.m,o,23.4,11.75));m=A.media(q.m,false,o);
  }else if(o.p==="ask"){
-  var hi=o.nt||({c:"Die Antworten stehen auf eurem Handy.",n:"Schätzt am Handy. Wer am nächsten dran ist, bekommt extra.",o:"Bringt die vier Dinge am Handy in die richtige Reihenfolge."}[q.t]);
-  if(q.m){
+  var hi=o.nt||({c:"Die Antworten stehen auf eurem Handy.",n:"Schätzt am Handy. Wer am nächsten dran ist, bekommt extra.",o:"Bringt die vier Dinge am Handy in die richtige Reihenfolge.",v:q.id?"Stimmt am Handy ab. Wer mit der Mehrheit stimmt, bekommt 600 Punkte.":"Wählt am Handy, was die meisten nehmen."}[q.t]);
+  if(q.t==="g"){W.frage=brett(q.q,hx,8.7,hx?16:18,2.5,{seil:1,px:1.5});W.sub=brett(q.h,hx,5.75,hx?16:18,2.3,{px:.72,d:0,f:TIEF,c:"#d6ddd3",w:.15})}
+  else if(q.m){
    W.platte=plattenspieler(hx?-3.9:-6,7.15);
    W.frage=brett(q.q,hx?6.7:7.1,8.3,10.2,3.8,{seil:1,px:1.05});W.sub=brett(hi,hx?6.7:7.1,5.2,10.2,1.6,{px:.5,d:0,f:TIEF,c:"#d6ddd3",w:.15});
   }else{W.frage=brett(q.q,hx,7.95,hx?18.8:20.5,4.3,{seil:1,px:1.25});W.sub=zeile(hi,4.95,hx,14)}
@@ -224,6 +230,7 @@ function szene(o){
   if(M2){if(M2.k==="ton"&&!M2.art)W.platte=plattenspieler(hx?-4.3:-6.3,7.1);else{g2=kl?A.mass(M2,o,11.7,7.3):[6.2,6.2];W.rahmen=rahm(kl||!hx?-6.35:-4.4,kl?6.6:7.1,g2[0],g2[1]);m=A.media(M2,true,o)}}
   W.frage=brett(q.q,bx,9.85,M2?bw:hx?18.6:20,1.1,{seil:1,px:.68,key:"r"});
   if(q.t==="c")gitter(W,q.a.map(function(s,i){return{z:i===o.y?"✓":A.LET.charAt(i),s:s,art:i===o.y?"yes":"no",l:tipp(o,i)}}),bx,kl?6.2:M2?6.75:6.72,bw,kl?5.3:M2?4.3:3.8,M2?1:2);
+  if(/[gvy]/.test(q.t)){var ra=A.raster(o);gitter(W,ra,bx,kl?6.2:6.6,bw,kl?5.6:4.7,M2&&ra.length<7||ra.length<3?1:2)}
   if(q.t==="o")gitter(W,folge(o),bx,6.72,Math.min(bw,16),4.4,1);
   if(q.t==="x")gitter(W,o.l.map(function(x,i){return{z:x[3]?"✓":A.LET.charAt(i),s:x[0],u:x[3]?"Die echte Erklärung":x[1].length?"erfunden von "+A.names(x[1].map(function(i){return A.who(o,i)}).filter(Boolean)):"aus dem Hut gezaubert",art:x[3]?"yes":"no",l:x[2].map(function(i){return A.who(o,i)}).filter(Boolean)}}),hx,o.l.length>8?6.45:6.8,gw,o.l.length>8?5.6:4.6,2);
   if(q.t==="n"){W.wert=wert(o,bx,kl?7.95:8.1,M2?bw:13);W.lin=lineal(o,bx,kl?6.3:6.55,M2?hx&&!kl?9:9.6:hx?16.6:19,kl?3.4:0)}
@@ -232,7 +239,7 @@ function szene(o){
   W.kopf=brett("Der Weg zum Thron",-7.2,9.6,9.4,1.6,{seil:1,px:.9,f:GOLD});W.sub=brett("Richtige Antwort: eine Stufe höher.\nDie schnellste: zwei Stufen.\nWer zuerst oben ist, gewinnt.\nEure Punkte geben den Vorsprung.",-7.2,5.9,9.4,4.3,{px:.52,d:0,w:.12});
  }
  if(o.fi&&/fin|ask|load|reveal/.test(o.p)&&!A.gross(o))W.ziel=ziellinie(o);
- if(hx&&/door|intro|write|pick/.test(o.p)||hx&&!o.fi&&(o.p==="ask"&&!A.gross(o)||o.p==="reveal"&&!kl||o.p==="load"&&!W.rahmen))herold(W,o,-10.7,4.35,0,1);
+ if(hx&&/door|intro|write|pick/.test(o.p)&&!W.rahmen||hx&&!o.fi&&(o.p==="ask"&&!A.gross(o)||o.p==="reveal"&&!kl||o.p==="load"&&!W.rahmen))herold(W,o,-10.7,4.35,0,1);
  if(!W.rahmen)rahmen=null;soll(W);bild3(m);
 }
 function ziellinie(o){return{key:"ziel",x:4.65,y:4.65,z:.4,von:{y:16},bau:function(){var b=new Modelle.Bau();b.B(0,0,-.4,13.6,.2,.5,0xffc83a,{r:.05});var m=M.farbe(),G=Modelle.netz(Modelle.schmelz(b.g.k),m),t=thronbau();setz(t,{y:.02,z:-1.2,s:.82});G.add(t);G.userData={weg:function(){m.dispose()}};return G}}}
@@ -315,6 +322,7 @@ return{
   if(o.p==="lobby"||o.p==="end"){rahmen=null;var w={};if(o.p==="end"&&o.sw!=="aus")herold(w,o,8.1,3.1,-1,.86);soll(w);bild3(null)}else if(erst||o.p==="door"||o.p==="intro")szene(o);
   konf(o.p==="end");modus=o.k;kamera();
  },
+ gesichter:function(){if(!laeuft)return;for(var i in akt)if(akt[i].userData.gesicht)akt[i].userData.gesicht();neu()}, // ein Selfie ist angekommen
  leer:function(){if(!laeuft)return;for(var i in akt)tilg(i);soll({});rahmen=null;bild3(null);konf(false);O=null;modus="";spaeter(1.1,Welt.parade)},
  info:function(){return ren?{g:ren.info.memory.geometries,t:ren.info.memory.textures,d:ren.info.render.calls,n:ren.info.render.triangles,frei:frei.length}:null},stopp:function(){if(laeuft)ende()},groesse:function(){if(laeuft)groesse()}
 };

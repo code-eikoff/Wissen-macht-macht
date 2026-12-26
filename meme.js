@@ -14,7 +14,17 @@ function aufloesung(G,P,res,q){
  P.forEach(function(p){if(!res[p.id])return;p.lauf=res[p.id].ok?Math.max(0,p.lauf||0)+1:Math.min(0,p.lauf||0)-1});
  var heiss=ok.filter(function(p){return p.lauf===3||p.lauf===6||p.lauf===10})[0],kalt=falsch.filter(function(p){return p.lauf===-4||p.lauf===-8})[0];
 
- if(!n)M=m("Niemand:","Absolut niemand:","","n","oje");
+ if(q.t==="g"&&n){
+  var sg=SPIELE[q.g],L=da.slice().sort(function(a,b){return sg.gut(res[b.id].a,q.d)-sg.gut(res[a.id].a,q.d)}),e1=L[0],l1=L[L.length-1];
+  if(res[e1.id].b&&(n<3||Math.random()<.55))M=m(e1.name+": "+sg.wert(res[e1.id].a,q.d),eins("gg",["Daumen aus Stahl","Bitte zur Dopingprobe","Profi. Oder arbeitslos","Tastengott"]),e1.id,"j","horn");
+  else if(n>1)M=m(l1.name+": "+sg.wert(res[l1.id].a,q.d),eins("gv",["Hat das Handy verkehrt herum gehalten","Zwei linke Daumen","War kurz woanders","Gebt der Person Zeit"]),l1.id,"t","oje");
+ }
+ else if(q.t==="v"){
+  if(q.wer&&G.top0&&G.top0.length===1){var wp=P.filter(function(p){return p.id===q.id[G.top0[0]]})[0];if(wp)M=m("Der Hof hat entschieden:",wp.name+". Eindeutig "+eins("gw",["schuldig","verdächtig","ertappt"]),wp.id,"t","horn")}
+  else M=m("Der Hof ist sich",G.top0&&G.top0.length===1?"erstaunlich einig":"überhaupt nicht einig","","n","kratz");
+ }
+ else if(q.t==="y"){var me0=P.filter(function(p){return res[p.id]&&res[p.id].ok})[0];if(me0&&res[me0.id].tr)M=m(me0.name+" liefert:",eins("ym",["Bitte sofort ausdrucken","Kunst. Echte Kunst","Das Internet verneigt sich"]),me0.id,"j","horn")}
+ else if(!n)M=m("Niemand:","Absolut niemand:","","n","oje");
  else if(q.t==="x"){
   var lu=P.filter(function(p){return res[p.id]&&res[p.id].tr}).sort(function(a,b){return res[b.id].tr-res[a.id].tr})[0];
   if(lu&&res[lu.id].tr>1)M=m(lu.name+" lügt",eins("lug",["wie gedruckt","ohne rot zu werden","hauptberuflich"]),lu.id,"j","horn");
@@ -42,10 +52,10 @@ function aufloesung(G,P,res,q){
  }
  if(!M&&heiss)M=m(heiss.name+" hat einen Lauf:",heiss.lauf+eins("heiss",[" in Folge. Dopingprobe!"," in Folge. Unheimlich"]),heiss.id,"j","horn");
  if(!M&&kalt)M=m(kalt.name+", "+(-kalt.lauf)+"-mal daneben:",eins("kalt",["Charakterentwicklung folgt","bleibt optimistisch","sammelt Erfahrung"]),kalt.id,"t","oje");
- if(!M&&n>1&&Math.random()<.45)M=m(ok.length+" von "+n+" richtig.",eins("mittel",["Solide Leistung. Fast","Mittelmaß mit Stil","Der Hof hat Fragen","Kann man so machen"]),"","n","");
+ if(!M&&n>1&&!/[gvy]/.test(q.t)&&Math.random()<.45)M=m(ok.length+" von "+n+" richtig.",eins("mittel",["Solide Leistung. Fast","Mittelmaß mit Stil","Der Hof hat Fragen","Kann man so machen"]),"","n","");
  if(!M)M=m("","");
  // Sticker für alle, die leer ausgehen, Sonnenbrille für die schnellste oder beste Antwort
- P.forEach(function(p){var r=res[p.id];if(!r)return;if(r.a==null){if(q.t!=="x")M.k[p.id]="Zzz"}else if(!r.ok&&!r.p&&!r.up)M.k[p.id]=eins("kl",["OOF","NÖ","HÄ?","UPS","AUA"])});
+ P.forEach(function(p){var r=res[p.id];if(!r)return;if(r.a==null){if(!/[xy]/.test(q.t))M.k[p.id]="Zzz"}else if(!r.ok&&!r.p&&!r.up&&!/[vy]/.test(q.t))M.k[p.id]=eins("kl",["OOF","NÖ","HÄ?","UPS","AUA"])});
  var cool=ok.filter(function(p){return res[p.id].f||res[p.id].b})[0];if(cool)M.b=cool.id;
  merke(G,P,res,q,da,falsch);
  return M;
@@ -69,7 +79,7 @@ function runde(G,P,rn){
 }
 function finale(){return m("Ab jetzt:",eins("boss",["Boss-Level","Keine Freundschaften mehr","Schwitzen erlaubt"]),"","n","horn")}
 function laden(){return eins("laden",["Der Herold sucht seine Brille …","Gehirne werden vorgeglüht …","Die Krone wird noch poliert …","Bitte nicht googeln …","Lädt. Anders als euer Wissen …","Kurz so tun, als wüsste man's …"])}
-function ich(r,q){return r.a==null&&q.t!=="x"?eins("iz",["Eingeschlafen?","War was?","Funkstille."]):r.ok||r.p>=700?eins("ig",["Big Brain.","Läuft bei dir.","Genie, laut eigener Aussage.","Das saß."]):r.p?eins("im",["Nah dran zählt auch.","Halb gewusst, ganz gefeiert."]):eins("if",["Das Gehirn lädt noch.","Mut war da.","Knapp. Also gar nicht.","Sag einfach, du hast dich vertippt."])}
+function ich(r,q){return q.t==="v"||q.t==="y"?"":r.a==null&&q.t!=="x"?eins("iz",["Eingeschlafen?","War was?","Funkstille."]):r.ok||r.p>=700?eins("ig",["Big Brain.","Läuft bei dir.","Genie, laut eigener Aussage.","Das saß."]):r.p?eins("im",["Nah dran zählt auch.","Halb gewusst, ganz gefeiert."]):eins("if",["Das Gehirn lädt noch.","Mut war da.","Knapp. Also gar nicht.","Sag einfach, du hast dich vertippt."])}
 return{aufloesung:aufloesung,rueckblick:rueckblick,runde:runde,finale:finale,laden:laden,ich:ich,
  // Reaktionen, die man vom Handy auf den Fernseher werfen kann
  RUFE:["Ehre!","Bruh","LOL","Skill!","Betrug!","Oha"]};
