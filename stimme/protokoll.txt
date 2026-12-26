@@ -11,20 +11,11 @@ No containers need to be restarted.
 No user sessions are running outdated binaries.
 
 No VM guests are running outdated hypervisor (qemu) binaries on this host.
-gesamt 2419 vorhanden 1585
-  Namen im Schnitt 0.71
-Anfrage 1 flash-tts name : 12 von 12 | insgesamt 1597
-  verworfen 0.60 6/s: Och nö. | Ach ne.
-  verworfen 0.29 13/s: Oh weh, oh weh. | O V.O.V.
-  verworfen 0.34 21/s: Komm mal kurz her. | Komm, ich will dich.
-Anfrage 2 flash-tts kurz : 0 von 3 | insgesamt 1597
-429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 20h30m53s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+gesamt 2502 vorhanden 1722
+Anfrage 1 flash-tts spruch : 24 von 24 | insgesamt 1746
+Anfrage 2 flash-tts spruch : 24 von 24 | insgesamt 1770
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-tts (limit: 10 requests per day on Free Tier). Please retry in 17h42m2s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
 Kontingent verbraucht: gemini-3.8-flash-tts
-Anfrage 3 flash-lite-tts frage : 42 von 42 | insgesamt 1639
-Anfrage 4 flash-lite-tts frage : 42 von 42 | insgesamt 1681
-/project/sherpa-onnx/csrc/offline-whisper-greedy-search-decoder.cc:Decode:307 Warning: the decode stopped at the token limit (6 tokens for 1.16 s of audio, max_tokens_per_second=6, max_context_tokens=224) rather than at an end-of-text token. The text may be truncated. Set the per-stream options 'max_tokens_per_second' and/or 'max_context_tokens' to allow more tokens.
-  fehlt: Von wenig nach viel Saiten
-Anfrage 5 flash-lite-tts frage : 41 von 42 | insgesamt 1722
-429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-lite-tts (limit: 10 requests per day on Free Tier). Please retry in 20h21m57s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
+429 {"error":{"message":"Rate limit exceeded for model gemini-3.8-flash-lite-tts (limit: 10 requests per day on Free Tier). Please retry in 17h42m2s or upgrade your tier at https://aistudio.google.com/rate-limit.","code":"too_many_requests"}}
 Kontingent verbraucht: gemini-3.8-flash-lite-tts
-vorhanden 1722 von 2419
+vorhanden 1770 von 2502
