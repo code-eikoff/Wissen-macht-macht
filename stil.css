@@ -307,7 +307,7 @@ input[type=range]::-moz-range-thumb{width:1.875rem;height:1.875rem;border-radius
 .mob #join{height:var(--h);overflow:hidden;padding:.75rem 1rem;display:flex;flex-direction:column}.mob #jform{margin:auto 0;width:100%}.mob #join h1{margin:0 0 .25rem;font-size:1.75rem}.mob #join label{margin:.5rem 0 .25rem}.mob #join h2{margin:.75rem 0 .5rem;font-size:1.375rem}.mob #jmsg{margin:.25rem 0;min-height:1.25rem}.mob #jgo{width:100%}
 .mob .figs{grid-template-columns:repeat(6,minmax(0,1fr));grid-gap:.375rem}
 .mob .fsel{padding:.125rem;min-height:0}
-.selfk{display:flex;width:100%;align-items:center;justify-content:center;margin:.5rem 0}.selfk span{margin-left:.625rem}.mob #jself{margin:.5rem 0 0}
+.selfk{display:flex;width:100%;align-items:center;justify-content:center;margin:.5rem 0}.selfk span{margin-left:.625rem}
 .lob .koepfe{display:flex;flex-wrap:wrap;justify-content:center;margin:.625rem -.1875rem .25rem}.lob .koepfe .kopf{width:2.25rem;height:2.25rem;margin:.1875rem;opacity:.45}.lob .koepfe .ok{opacity:1;box-shadow:0 0 0 .125rem var(--gut)}.lob .koepfe .off{opacity:.2}.lob .lkopf h2{margin:0 0 .5rem}.lob .leise{text-align:center}
 /* Menü */
 .blatt{position:fixed;left:0;right:0;top:0;bottom:0;z-index:40;background:rgba(5,14,12,.72);display:flex;align-items:flex-end;justify-content:center}
@@ -378,3 +378,27 @@ input[type=range]::-moz-range-thumb{width:1.875rem;height:1.875rem;border-radius
 /* Das nächste Video lädt unsichtbar vor. Es behält seine Größe, sonst startet YouTube nicht */
 .vidbox.vorab{left:0;top:0;width:30rem;height:16.875rem;opacity:.01;z-index:-1;pointer-events:none}
 .aendern{display:block;margin:.5rem auto 0;min-width:12rem}
+/* Vier Themenkarten */
+.doors .card{margin:0 .75rem}
+@media (min-aspect-ratio:5/4){.mob .doors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:.5rem}.mob .doors .cbtn{margin:0}}
+/* Feinschliff: Knöpfe bleiben fingergroß und Schrift lesbar, auch wenn fit() alles verkleinert */
+.mob button,.mob input[type=text]{min-height:44px}.mob #pmenu{width:44px;min-width:44px}.mob .mix button{min-width:48px}
+.mob .fsel{min-height:0}.mob .fsel small{font-size:12px;line-height:1.2}
+.mob #join label,.mob .leise,.mob small{font-size:max(12px,.9375rem)}
+.mob #jabout{margin:.5rem 0}
+.mob #settings .reihe{flex-wrap:nowrap}.mob #settings .reihe button{flex:1;margin:0 .25rem;padding:.25rem .5rem}
+/* Einstellungen am Fernseher: ein Reiter statt zwei voller Spalten, dafür aus drei Metern lesbar */
+html:not(.mob) #setl{-webkit-columns:auto;columns:auto;max-width:76rem}html:not(.mob) .reiter{margin-bottom:1rem}html:not(.mob) .reiter button{font-size:1.375rem;min-height:3.25rem}
+html:not(.mob) .srow{grid-template-columns:20rem minmax(0,1fr);padding:.75rem 0;font-size:1.375rem}html:not(.mob) .srow small{font-size:1.125rem}html:not(.mob) .mix button{font-size:1.25rem;margin:.25rem .5rem .25rem 0}
+/* Am Handy ist Mitspielen der naheliegende Weg */
+@media (max-width:500px){.wahlen{display:flex;flex-direction:column}#play1{order:-1;background:var(--messing);border-color:var(--messing);color:var(--tinte)}.d3 .wahlen #play1{background:var(--messing)}.wahlen #host{background:rgba(12,33,29,.86);color:var(--text);border-color:var(--linie2)}.wahlen button{min-height:48px}}
+.mob #setl .mix button,.mob header #pmenu,.mob #phone #pmenu{min-height:44px}.mob #phone .klein{min-height:44px}
+html:not(.mob) #settings .reihe button{font-size:1.375rem}
+/* Handy quer: volle Breite, Antworten in zwei Spalten */
+@media (min-aspect-ratio:5/4){.mob #phone{max-width:none}.mob .pad.c,.mob .pad.c.eins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:.375rem .5rem}.mob .pad.c .wahl{margin:0;min-height:44px;padding:.25rem .75rem}/* mit Bild: links das Bild in voller Höhe, rechts Frage und Antworten */
+ #phone>#pmain.mitbild{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:1fr auto auto auto 1fr;grid-column-gap:1rem}#phone>#pmain.mitbild>*{grid-column:2;margin-top:0;margin-bottom:.5rem;min-width:0}#phone>#pmain.mitbild>.media{grid-column:1;grid-row:1/-1;height:100%;max-height:calc(var(--h) - 90px);min-height:0;margin:0}#phone>#pmain.mitbild .media img,#phone>#pmain.mitbild .media svg{width:100%;height:100%;max-height:100%;object-fit:contain}#phone>#pmain.mitbild .media.emo img{width:auto;height:auto;max-width:30%}
+ #phone>#pmain.mitbild>h2{align-self:end;grid-row:1}#phone>#pmain.mitbild>.pad{grid-row:3}#phone>#pmain.mitbild>.nach{grid-row:4}#phone>#pmain.mitbild .wahl{font-size:1rem;line-height:1.2;padding:.25rem .5rem}#phone>#pmain.mitbild .wahl>b{width:1.25rem;margin-right:.375rem}}
+.wahl>span{-webkit-hyphens:auto;hyphens:auto}@media (min-aspect-ratio:5/4){#phone>#pmain.mitbild .wahl{font-size:.875rem}}
+.mob .knapp #pmain .media{height:23vh;min-height:0}.mob .knapp #pmain .media.img img{max-height:23vh}
+@media (min-aspect-ratio:5/4){.mob .knapp #pmain.mitbild .media,.mob .knapp #pmain.mitbild .media.img img{height:100%;max-height:100%}
+#phone>#pmain.lob{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-column-gap:1.25rem;align-content:center}#phone>#pmain.lob>*{grid-column:2;margin:.25rem 0;min-width:0}#phone>#pmain.lob>.figs{grid-column:1;grid-row:1/span 9;align-self:center;grid-template-columns:repeat(6,minmax(0,1fr))}}
